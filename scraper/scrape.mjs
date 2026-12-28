@@ -36,6 +36,8 @@ async function runStore(browser, id, store) {
 
   const metaFile = path.join(DATA, `${id}.meta.json`);
   const prevMeta = readJson(metaFile, null);
+  // prekinuto citanje (blokada na pola): ako vec imamo podatke, ne gazimo ih polovicnim
+  if (res.partial && prevMeta && prevMeta.updated) { log(`${store.name}: citanje prekinuto blokadom, stari podaci ostaju`); res.items = []; }
   if (res.items.length === 0) {
     // nista procitano (blokada ili izmena sajta): stari podaci ostaju, samo belezimo problem
     const m = prevMeta || { id, name: store.name, profiles: [], cats: [], counts: {}, updated: 0 };

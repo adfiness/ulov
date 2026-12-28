@@ -50,9 +50,16 @@ export async function tailInfo(page) {
 }
 
 async function open(page, url) {
-  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  // sajt ponekad privremeno odbije (403/429/451): sacekaj pa probaj ponovo, do tri puta
+  let st = 0;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    st = resp ? resp.status() : 0;
+    if (![403, 429, 451].includes(st)) break;
+    await sleep(40000 + attempt * 30000);
+  }
   await page.waitForSelector('article', { timeout: 15000 }).catch(() => {});
-  return resp ? resp.status() : 0;
+  return st;
 }
 
 function groupOf(cfg, slug, label) {
@@ -199,11 +206,12 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
       } catch (e) {
         log(`  greska ${url}: ${e.message.split('\n')[0]}`);
       }
-      await sleep(700 + Math.random() * 900);
+      await sleep((store.delayMs || 700) + Math.random() * 900);
     }
     await page.close();
   }
-  await Promise.all(Array.from({ length: cfg.concurrency || 3 }, worker));
+  const total = tasks.length;
+  await Promise.all(Array.from({ length: store.concurrency || cfg.concurrency || 3 }, worker));
   log(`${store.name}: procitano ${pagesRead} strana, ${items.size} artikala`);
-  return { items: [...items.values()], cats, blocked };
+  return { items: [...items.values()], cats, blocked, partial: blocked && pagesRead < total * 0.8 };
 }

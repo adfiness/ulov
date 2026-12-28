@@ -52,7 +52,9 @@
         "pogledaj-sve",
         "bestsellers-ro",
         "bestsellers"
-      ]
+      ],
+      "concurrency": 1,
+      "delayMs": 2500
     },
     "cropp": {
       "name": "Cropp",
