@@ -98,7 +98,7 @@ async function discoverSizes(page) {
   }
 }
 
-export async function scrapeLpp(ctx, storeId, store, cfg, log) {
+export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
   const tasks = [];      // { profile, cat, size|null }
   const cats = [];       // katalog kategorija za aplikaciju
   const items = new Map();

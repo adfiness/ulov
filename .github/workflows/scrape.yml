@@ -5,8 +5,12 @@ on:
     - cron: "17 */3 * * *"   # na svaka 3 sata
   workflow_dispatch:           # i rucno, dugmetom "Run workflow"
     inputs:
+      store:
+        description: "Samo jedna radnja (id iz config.json); prazno = sve"
+        required: false
+        default: ""
       only:
-        description: "Probni rad samo za neke kategorije, npr. m:jakne,z:jeans (prazno = sve)"
+        description: "Probni rad samo za neke kategorije, npr. m:jakne,z:jeans (nista se ne upisuje)"
         required: false
         default: ""
 
@@ -14,13 +18,33 @@ permissions:
   contents: write
 
 concurrency:
-  group: ulov-scrape
+  group: ulov-scrape-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  scrape:
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    outputs:
+      stores: ${{ steps.s.outputs.stores }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: |
+          node -e "
+          const c=require('./scraper/config.json'); const w=process.env.WANT||'';
+          const ids=Object.keys(c.stores).filter(k=>w?w===k:c.stores[k].enabled);
+          require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'stores='+JSON.stringify(ids)+'\n');"
+        env:
+          WANT: ${{ github.event.inputs.store }}
+
+  scrape:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJson(needs.list.outputs.stores) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,9 +54,31 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scraper/scrape.mjs
         env:
+          STORE: ${{ matrix.store }}
           ULOV_ONLY: ${{ github.event.inputs.only }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.only == '' }}
+        with:
+          name: store-${{ matrix.store }}
+          path: |
+            docs/data/${{ matrix.store }}-*.json
+            docs/data/${{ matrix.store }}.meta.json
+            data/history/${{ matrix.store }}.json
+          if-no-files-found: ignore
+
+  publish:
+    needs: scrape
+    if: ${{ always() && github.event.inputs.only == '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: store-*
+          merge-multiple: true
+          path: .
+      - run: node scraper/index.mjs
       - name: Sacuvaj podatke
-        if: always()
         run: |
           git config user.name "ulov-bot"
           git config user.email "ulov-bot@users.noreply.github.com"

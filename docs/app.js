@@ -11,7 +11,7 @@
   var P = store.get('prefs', null) || DEF;
   for (var k0 in DEF) if (!(k0 in P)) P[k0] = DEF[k0];
   var S = {
-    data: { updated: 0, items: [], cats: [], stores: {}, planned: [], report: {} },
+    data: { updated: 0, items: [], cats: [], stores: {}, planned: [] }, loaded: {}, loading: false,
     saved: store.get('saved', {}), hidden: store.get('hidden', {}), watch: store.get('watch', {}),
     storeFilter: 'all', sort: 'score', q: '', prevVisit: store.get('lastVisit', 0), error: ''
   };
@@ -119,13 +119,19 @@
       var c = cats[it.cat]; c.n++; if (isNew(it)) c.fresh++; c.max = Math.max(c.max, it.off || 0);
     });
     order.sort(function (a, b) { return cats[b].n - cats[a].n; });
-    var best = items.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 12);
+    // najjaci ulov: najbolje ocenjeni, ali najvise dva po kategoriji i bez sitnih dodataka dok ima odece
+    var best = [], perCat = {}, sorted = items.slice().sort(function (a, b) { return b.score - a.score; });
+    for (var pass = 0; pass < 2 && best.length < 12; pass++) sorted.forEach(function (it) {
+      if (best.length >= 12 || best.indexOf(it) >= 0) return;
+      if (pass === 0 && (it.group === 'none' || (perCat[it.cat] || 0) >= 2)) return;
+      perCat[it.cat] = (perCat[it.cat] || 0) + 1; best.push(it);
+    });
     var nUlov = items.filter(function (i) { return i.ulov; }).length, hasNew = fresh.length > 0;
     var h = '<div class="top"><div class="brand">' + LOGO + '<b>ULOV</b></div><a class="sq" href="#settings" aria-label="Podešavanja" style="display:flex;align-items:center;justify-content:center;font-size:15px">' + (P.gender === 'm' ? 'M' : 'Ž') + '</a></div>';
     h += '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><input id="q" type="search" placeholder="Traži: jakna, farmerke, patike…" value="' + esc(S.q) + '" aria-label="Pretraga"></div>';
     if (S.error) h += '<div class="row"><div>Podaci nisu učitani<small>' + esc(S.error) + '</small></div></div>';
     if (S.q.trim()) return h + '<div class="sec"><h2>REZULTATI</h2><span class="mute">' + items.length + ' artikala</span></div>' + (items.length ? grid(items) : empty('NEMA', 'Ništa ne odgovara pretrazi u tvojim veličinama.'));
-    if (!items.length) return h + empty('NEMA ULOVA', S.data.items.length ? 'Za izabrane veličine i radnje trenutno nema artikala. Proveri <a class="lime" href="#settings">podešavanja</a>.' : 'Još nema podataka. Prva provera cena stiže za najviše tri sata.');
+    if (!items.length) return h + empty('NEMA ULOVA', S.loading ? 'Učitavam artikle…' : S.data.items.length ? 'Za izabrane veličine i radnje trenutno nema artikala. Proveri <a class="lime" href="#settings">podešavanja</a>.' : 'Još nema podataka. Prva provera cena stiže za najviše tri sata.');
     h += '<a class="hero" href="#' + (hasNew ? 'new' : 'best') + '"><div class="r1"><div class="n d' + String(hasNew ? fresh.length : nUlov).length + '">' + (hasNew ? fresh.length : nUlov) + '</div><div class="t"><small>' + (hasNew ? 'DANAŠNJI ULOV' : 'TRENUTNO U PONUDI') + '</small><b>' +
       (hasNew ? (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') : 'DOBRIH ULOVA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
       '<div class="r2"><span>AŽURIRANO ' + ago(S.data.updated).toUpperCase() + (maxOff ? ' · NAJVEĆE <span class="lime">−' + maxOff + '%</span>' : '') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>' +
@@ -197,14 +203,14 @@
   }
   function tog(on, act, id) { return '<button class="tg' + (on ? ' on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"><i></i></button>'; }
   function settings() {
-    var rep = S.data.report || {}, nHidden = Object.keys(S.hidden).length;
+    var rep = S.data.stores, nHidden = Object.keys(S.hidden).length;
     var h = top('PODEŠAVANJA') + '<div class="cols"><div><div class="grp" style="margin-top:0">ZA KOGA</div>' + genderPicker() + '<div class="grp">MOJE VELIČINE</div><p class="mute" style="font-size:12px;margin:0">Više veličina odjednom je u redu. Prazna grupa znači: prikaži sve.</p>' + sizePicker();
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><div>Samo dobri ulovi<small>prikaži samo ono što je ocenjeno kao dobra kupovina</small></div>' + tog(P.onlyUlov, 'onlyulov', '') + '</div>' +
       '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="unhide">VRATI SVE</button></div></div></div><div>';
     h += '<div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }).map(function (id) {
-      var r = rep[id] || {}, n = S.data.items.filter(function (i) { return i.store === id && i.profile === P.gender; }).length;
+      var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0;
       return '<div class="row"><div>' + esc(storeName(id)) + '<small>' + (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala na sniženju') + '</small></div>' + tog(!P.storesOff[id], 'storetog', id) + '</div>';
     }).join('') + (S.data.planned || []).map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>' +
       '<p class="mute" style="font-size:12px">Nova radnja se ne dodaje ovde: za svaki sajt mora da se napiše čitač. Javi koju želiš i pojaviće se u ovoj listi.</p>';
@@ -261,7 +267,7 @@
     if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; } } store.set('saved', S.saved); }
     else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); if (b.getAttribute('data-back')) { history.back(); return; } }
     else if (act === 'unhide') { S.hidden = {}; store.set('hidden', S.hidden); }
-    else if (act === 'gender') { P.gender = id; P.sizes = { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; savePrefs(); }
+    else if (act === 'gender') { P.gender = id; P.sizes = { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; savePrefs(); loadGender(id).then(function () { route(); }); }
     else if (act === 'size') { var pr = id.split('|'), arr = P.sizes[pr[0]] || (P.sizes[pr[0]] = []), ix = arr.indexOf(pr[1]); if (ix >= 0) arr.splice(ix, 1); else arr.push(pr[1]); savePrefs(); }
     else if (act === 'finish') { P.done = true; savePrefs(); location.hash = ''; route(true); window.scrollTo(0, 0); return; }
     else if (act === 'store') S.storeFilter = id;
@@ -295,10 +301,23 @@
     setTimeout(function () { var i = document.getElementById('intro'); if (i) { i.classList.add('out'); setTimeout(function () { i.remove(); }, 400); } }, wait);
     store.set('lastVisit', Date.now());
   }
-  function adopt(d) { S.data = d; ['items', 'cats', 'planned'].forEach(function (k) { if (!S.data[k]) S.data[k] = []; }); if (!S.data.stores) S.data.stores = {}; }
-  fetch('data/items.json?t=' + Date.now(), { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function (d) { adopt(d); })
+  function getJson(u) { return fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  // artikli se ucitavaju po radnji i polu: samo ono sto ovom korisniku treba
+  function loadGender(g) {
+    var groupOf = {};
+    S.data.cats.forEach(function (c) { groupOf[c.id] = c.group; });
+    var jobs = Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(g) >= 0 && !S.loaded[id + '-' + g]; }).map(function (id) {
+      S.loaded[id + '-' + g] = 1;
+      return getJson('data/' + id + '-' + g + '.json').then(function (d) {
+        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = groupOf[id + ':' + g + ':' + it.cat] || 'top'; if (!it.sizes) it.sizes = []; S.data.items.push(it); });
+      }).catch(function () { delete S.loaded[id + '-' + g]; });
+    });
+    if (!jobs.length) return Promise.resolve();
+    S.loading = true;
+    return Promise.all(jobs).then(function () { S.loading = false; S.data.items.sort(function (a, b) { return b.score - a.score; }); });
+  }
+  getJson('data/index.json')
+    .then(function (d) { S.data.updated = d.updated || 0; S.data.stores = d.stores || {}; S.data.planned = d.planned || []; S.data.cats = d.cats || []; return loadGender(P.gender); })
     .catch(function (e) { S.error = 'Proveri internet vezu (' + e.message + ').'; })
     .then(done);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});

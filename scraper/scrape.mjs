@@ -1,90 +1,94 @@
-// ULOV - prolazi kroz snizenja svih ukljucenih radnji i pise docs/data/items.json
-// Cita SVE velicine; aplikacija posle filtrira po onome sto korisnik izabere.
+// ULOV - cita snizenja jedne radnje (STORE=id) ili svih, i pise:
+//   docs/data/<radnja>-<pol>.json  artikli (sve velicine; aplikacija filtrira)
+//   docs/data/<radnja>.meta.json   stanje i kategorije radnje
+//   data/history/<radnja>.json     istorija cena
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scrapeLpp } from './lpp.mjs';
 import { scoreItems } from './score.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scraper/config.json'), 'utf8'));
-const HIST_FILE = path.join(ROOT, 'data/history.json');
-const OUT_FILE = path.join(ROOT, 'docs/data/items.json');
+const DATA = path.join(ROOT, 'docs/data'), HIST = path.join(ROOT, 'data/history');
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
-const ENGINES = { lpp: scrapeLpp };
-const now = Date.now();
 const log = (m) => console.log(m);
+const now = Date.now();
 
-async function main() {
-  const history = readJson(HIST_FILE, {});
-  const prev = readJson(OUT_FILE, { items: [], cats: [] });
-  const prevById = new Map((prev.items || []).map((i) => [i.id, i]));
-  const prevStores = new Set((prev.items || []).filter((i) => Array.isArray(i.sizes)).map((i) => i.store + ':' + i.profile));
-  const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
+async function runStore(browser, id, store) {
+  const engine = (await import(`./${store.engine}.mjs`)).default;
   const ctx = await browser.newContext({
     locale: 'sr-RS', timezoneId: 'Europe/Belgrade', viewport: { width: 1366, height: 900 },
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   });
   // slike nam ne trebaju za citanje: brze je i laksie za sajt
   await ctx.route('**/*', (r) => (['image', 'media', 'font'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
+  let res = { items: [], cats: [], blocked: false };
+  try { res = await engine(ctx, id, store, CFG, log); }
+  catch (e) { log(`${store.name}: greska ${e.message.split('\n')[0]}`); }
+  await ctx.close();
 
-  let items = [], cats = [];
-  const report = {}, stores = {};
-  for (const [id, store] of Object.entries(CFG.stores)) {
-    if (!store.enabled) continue;
-    stores[id] = { name: store.name, profiles: store.sections.map((s) => s.profile) };
-    let res = { items: [], cats: [], blocked: false };
-    try { res = await ENGINES[store.engine](ctx, id, store, CFG, log); }
-    catch (e) { log(`${store.name}: greska ${e.message}`); }
-    report[id] = { name: store.name, items: res.items.length, blocked: !!res.blocked };
-    if (res.items.length === 0) {
-      // nista procitano (blokada ili izmena sajta): zadrzi prosle podatke za ovu radnju
-      const oldI = (prev.items || []).filter((i) => i.store === id), oldC = (prev.cats || []).filter((c) => c.store === id);
-      if (oldI.length) { items.push(...oldI); cats.push(...oldC); report[id].stale = true; }
-    } else { items.push(...res.items); cats.push(...res.cats); }
+  if (process.env.ULOV_ONLY) { log(`Probni rad ${store.name} (${process.env.ULOV_ONLY}): ${res.items.length} artikala, nista nije upisano`); log(JSON.stringify(res.cats).slice(0, 1500)); if (res.items[0]) log(JSON.stringify(res.items.slice(0, 2))); return; }
+
+  const metaFile = path.join(DATA, `${id}.meta.json`);
+  const prevMeta = readJson(metaFile, null);
+  if (res.items.length === 0) {
+    // nista procitano (blokada ili izmena sajta): stari podaci ostaju, samo belezimo problem
+    const m = prevMeta || { id, name: store.name, profiles: [], cats: [], counts: {}, updated: 0 };
+    m.stale = true; m.blocked = !!res.blocked; m.checked = now;
+    fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(metaFile, JSON.stringify(m));
+    log(`${store.name}: 0 artikala, stari podaci ostaju`);
+    return;
   }
-  await browser.close();
-
-  for (const it of items) {
+  const histFile = path.join(HIST, `${id}.json`);
+  const history = readJson(histFile, {});
+  const profiles = [...new Set(res.items.map((i) => i.profile))];
+  const prev = new Map(), hadProfile = new Set();
+  for (const p of profiles) {
+    const old = readJson(path.join(DATA, `${id}-${p}.json`), null);
+    if (old) { hadProfile.add(p); for (const i of old.items) prev.set(i.id, i); }
+  }
+  for (const it of res.items) {
     const h = history[it.id] || { first: now, min: it.price, max: it.price, pts: [] };
-    const lastPt = h.pts[h.pts.length - 1];
-    if (!lastPt || lastPt[1] !== it.price) h.pts.push([now, it.price]);
+    const last = h.pts[h.pts.length - 1];
+    if (!last || last[1] !== it.price) h.pts.push([now, it.price]);
     if (h.pts.length > 40) h.pts = h.pts.slice(-40);
     h.last = now;
-    const p = prevById.get(it.id);
-    // pri prvoj proveri sekcije nista nije "novo", inace bi sve bilo oznaceno
-    const firstRun = !prevStores.has(it.store + ':' + it.profile);
-    it.changedAt = !p ? (firstRun ? 0 : now) : it.price < p.price ? now : p.changedAt || 0;
+    const p = prev.get(it.id);
+    // pri prvoj proveri nista nije "novo", inace bi sve bilo oznaceno
+    it.changedAt = !p ? (hadProfile.has(it.profile) ? now : 0) : it.price < p.price ? now : p.changedAt || 0;
     history[it.id] = h;
   }
-  scoreItems(items, history);
-  const thr = {};
-  for (const prof of new Set(items.map((i) => i.profile))) {
-    const sc = items.filter((i) => i.profile === prof).map((i) => i.score).sort((x, y) => y - x);
-    thr[prof] = Math.max(CFG.ulovMinScore, sc[Math.max(0, Math.ceil(sc.length * CFG.ulovTopShare) - 1)] ?? 100);
-  }
-  for (const it of items) {
-    const h = history[it.id];
-    h.min = Math.min(h.min, it.price);
-    h.max = Math.max(h.max, it.price); // samo cene koje smo stvarno videli
-    it.ulov = it.score >= thr[it.profile];
+  scoreItems(res.items, history);
+  const counts = {};
+  for (const p of profiles) {
+    const list = res.items.filter((i) => i.profile === p);
+    const sc = list.map((i) => i.score).sort((x, y) => y - x);
+    const thr = Math.max(CFG.ulovMinScore, sc[Math.max(0, Math.ceil(sc.length * CFG.ulovTopShare) - 1)] ?? 100);
+    for (const it of list) {
+      const h = history[it.id];
+      h.min = Math.min(h.min, it.price); h.max = Math.max(h.max, it.price);
+      it.ulov = it.score >= thr;
+    }
+    list.sort((a, b) => b.score - a.score);
+    counts[p] = list.length;
+    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand }));
+    fs.mkdirSync(DATA, { recursive: true });
+    fs.writeFileSync(path.join(DATA, `${id}-${p}.json`), JSON.stringify({ updated: now, items: slim }));
   }
   const cutoff = now - CFG.historyDays * 864e5;
-  for (const id of Object.keys(history)) if ((history[id].last || 0) < cutoff) delete history[id];
-
-  items.sort((a, b) => b.score - a.score);
-  // u katalogu ostaju samo kategorije koje imaju artikle
-  const used = new Set(items.map((i) => `${i.store}:${i.profile}:${i.cat}`));
-  cats = cats.filter((c) => used.has(c.id)).map(({ url, ...c }) => c);
-  if (process.env.ULOV_ONLY) { log(`Probni rad (${process.env.ULOV_ONLY}): ${items.length} artikala, nista nije upisano`); log(JSON.stringify(cats)); return; }
-  fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
-  fs.mkdirSync(path.dirname(HIST_FILE), { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify({ v: 2, updated: now, report, stores, planned: CFG.planned || [], cats, items }));
-  fs.writeFileSync(HIST_FILE, JSON.stringify(history));
-  log(`Gotovo: ${items.length} artikala, ${items.filter((i) => i.ulov).length} ulova, ${cats.length} kategorija`);
-  log(JSON.stringify(report));
-  if (items.length === 0) process.exitCode = 1;
+  for (const k of Object.keys(history)) if ((history[k].last || 0) < cutoff) delete history[k];
+  fs.mkdirSync(HIST, { recursive: true }); fs.writeFileSync(histFile, JSON.stringify(history));
+  const used = new Set(res.items.map((i) => `${id}:${i.profile}:${i.cat}`));
+  const cats = res.cats.filter((c) => used.has(c.id)).map(({ url, ...c }) => c);
+  fs.writeFileSync(metaFile, JSON.stringify({ id, name: store.name, profiles, cats, counts, updated: now, checked: now, stale: false, blocked: false }));
+  log(`${store.name}: upisano ${res.items.length} artikala ${JSON.stringify(counts)}, ${cats.length} kategorija`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+const want = (process.env.STORE || '').trim();
+const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
+for (const [id, store] of Object.entries(CFG.stores)) {
+  if (want ? want !== id : !store.enabled) continue; // izricito trazena radnja ide i kad je iskljucena (proba)
+  await runStore(browser, id, store);
+}
+await browser.close();

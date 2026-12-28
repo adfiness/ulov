@@ -9,15 +9,100 @@
       "engine": "lpp",
       "enabled": true,
       "sections": [
-        { "profile": "m", "base": "https://www.reserved.com/rs/sr/snizenje/muskarci" },
-        { "profile": "z", "base": "https://www.reserved.com/rs/sr/snizenje/zene" }
+        {
+          "profile": "m",
+          "base": "https://www.reserved.com/rs/sr/snizenje/muskarci"
+        },
+        {
+          "profile": "z",
+          "base": "https://www.reserved.com/rs/sr/snizenje/zene"
+        }
       ],
-      "skipSlugs": ["see-all", "pogledaj-sve"]
+      "skipSlugs": [
+        "see-all",
+        "pogledaj-sve"
+      ],
+      "kind": "moda"
+    },
+    "house": {
+      "name": "House",
+      "engine": "lpp",
+      "kind": "moda",
+      "enabled": false,
+      "sections": [
+        {
+          "profile": "m",
+          "base": "https://www.housebrand.com/rs/sr/sale/muska-odeca"
+        },
+        {
+          "profile": "m",
+          "base": "https://www.housebrand.com/rs/sr/sale/muski-modni-dodaci"
+        },
+        {
+          "profile": "z",
+          "base": "https://www.housebrand.com/rs/sr/sale/zenska-odeca"
+        },
+        {
+          "profile": "z",
+          "base": "https://www.housebrand.com/rs/sr/sale/zenski-modni-dodaci"
+        }
+      ],
+      "skipSlugs": [
+        "vidi-sve",
+        "pogledaj-sve",
+        "bestsellers-ro",
+        "bestsellers"
+      ]
+    },
+    "cropp": {
+      "name": "Cropp",
+      "engine": "lpp",
+      "kind": "moda",
+      "enabled": false,
+      "sections": [
+        {
+          "profile": "m",
+          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega"
+        },
+        {
+          "profile": "z",
+          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju"
+        }
+      ],
+      "skipSlugs": [
+        "vidi-sve",
+        "pogledaj-sve",
+        "bestsellers"
+      ]
+    },
+    "mohito": {
+      "name": "Mohito",
+      "engine": "lpp",
+      "kind": "moda",
+      "enabled": false,
+      "sections": [
+        {
+          "profile": "z",
+          "base": "https://www.mohito.com/rs/sr/sale"
+        }
+      ],
+      "skipSlugs": [
+        "vidi-sve",
+        "pogledaj-sve",
+        "premium",
+        "bestsellers"
+      ]
     }
   },
   "planned": [
-    { "id": "bershka", "name": "Bershka" },
-    { "id": "ff", "name": "Fashion&Friends" }
+    {
+      "id": "bershka",
+      "name": "Bershka"
+    },
+    {
+      "id": "ff",
+      "name": "Fashion&Friends"
+    }
   ],
   "groups": {
     "shoes": "shoes|cipele|obuc|patike|cizme|sandale",
@@ -25,7 +110,61 @@
     "none": "accessor|dodaci|torb|kape|nakit|carape|parfem|kozmet|donji-ves|pidzam|underwear"
   },
   "fallbackSizes": {
-    "m": { "top": ["XS", "S", "M", "L", "XL", "XXL"], "bottom": ["28", "29", "30", "31", "32", "33", "34", "36", "38"], "shoes": ["40", "41", "42", "43", "44", "45", "46"] },
-    "z": { "top": ["XS", "S", "M", "L", "XL"], "bottom": ["32", "34", "36", "38", "40", "42", "44"], "shoes": ["36", "37", "38", "39", "40", "41"] }
+    "m": {
+      "top": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "bottom": [
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "36",
+        "38"
+      ],
+      "shoes": [
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46"
+      ]
+    },
+    "z": {
+      "top": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "bottom": [
+        "32",
+        "34",
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "shoes": [
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41"
+      ]
+    }
   }
 }
