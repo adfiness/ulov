@@ -15,7 +15,8 @@ export function extractInPage() {
     const h = art.querySelector('h1,h2,h3,h4');
     const name = (h ? h.textContent : a.getAttribute('title') || a.textContent || '').trim().replace(/\s+/g, ' ');
     const prices = [];
-    const text = art.innerText || art.textContent || '';
+    // "jeftinije za 450.00 RSD" je iznos ustede, a ne cena: izbaci ga pre citanja cena
+    const text = (art.innerText || art.textContent || '').replace(/jeftinije za[^R]*RSD/gi, ' ').replace(/([.,]\d{2})(?=[ \u00a0]*RSD)/g, '');
     for (const m of text.matchAll(/(\d[\d .\u00a0]*\d|\d)[ \u00a0]*RSD/g)) {
       const n = num(m[1]);
       if (Number.isFinite(n) && n > 0) prices.push(n);
