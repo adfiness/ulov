@@ -102,7 +102,7 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
   const tasks = [];      // { profile, cat, size|null }
   const cats = [];       // katalog kategorija za aplikaciju
   const items = new Map();
-  let blocked = false, pagesRead = 0, tailLogged = false;
+  let blocked = false, pagesRead = 0, tailLogged = false, pageLogged = false;
   const only = (process.env.ULOV_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
 
   const page0 = await ctx.newPage();
@@ -149,18 +149,31 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
         }
         if (blocked) break;
         if (n > 0 && ok) {
-          const rows = await page.evaluate(extractInPage);
-          for (const r of rows) {
-            if (!r.url || !r.name || !(r.price > 0)) continue;
-            const id = idFromUrl(storeId, r.url);
-            let it = items.get(id);
-            if (!it) {
-              it = { id, store: storeId, profile: t.cat.profile, cat: t.cat.slug, group: t.cat.group, name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, sizes: [] };
-              items.set(id, it);
+          // lista ide po stranama od 150: citaj stranu, pa "Vise proizvoda" dok ga ima
+          for (let pg = 1; pg <= 12; pg++) {
+            const rows = await page.evaluate(extractInPage);
+            for (const r of rows) {
+              if (!r.url || !r.name || !(r.price > 0)) continue;
+              const id = idFromUrl(storeId, r.url);
+              let it = items.get(id);
+              if (!it) {
+                it = { id, store: storeId, profile: t.cat.profile, cat: t.cat.slug, group: t.cat.group, name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, sizes: [] };
+                items.set(id, it);
+              }
+              if (t.size && !it.sizes.includes(t.size)) it.sizes.push(t.size);
             }
-            if (t.size && !it.sizes.includes(t.size)) it.sizes.push(t.size);
+            const more = page.getByRole('link', { name: /vi[sš]e proizvoda/i }).first();
+            if (!(await more.isVisible().catch(() => false))) break;
+            const before = await page.evaluate(() => location.href + '|' + document.querySelectorAll('article').length);
+            await more.click({ timeout: 5000 }).catch(() => {});
+            await sleep(1500);
+            await page.waitForSelector('article', { timeout: 15000 }).catch(() => {});
+            await loadAll(page);
+            const after = await page.evaluate(() => location.href + '|' + document.querySelectorAll('article').length);
+            const still = !t.size || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+            if (after === before || !still) { if (!still && !tailLogged) { tailLogged = true; log(`  ${t.cat.slug} ${t.size}: filter se izgubio na strani ${pg + 1} (${after})`); } break; }
+            if (pg === 1 && !pageLogged) { pageLogged = true; log(`  ${t.cat.slug} ${t.size || ''}: strana 2 ucitana (${before} -> ${after})`); }
           }
-          if (n >= 150 && !tailLogged) { tailLogged = true; log(`  ${t.cat.slug} ${t.size || ''}: ${n} artikala, dno strane: ${JSON.stringify(await tailInfo(page))}`); }
         } else if (t.size) {
           // velicina vise ne postoji u ovoj kategoriji
           t.cat.sizes = t.cat.sizes.filter((s) => s !== t.size);
