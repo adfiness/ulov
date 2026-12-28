@@ -87,7 +87,8 @@ async function discoverSizes(page) {
       for (const c of document.querySelectorAll('input[type=checkbox]')) {
         const box = c.closest('li') || c.parentElement;
         const t = ((box && box.innerText) || '').trim().split(/\n/)[0].trim();
-        if (t && t.length <= 8 && !out.includes(t)) out.push(t);
+        // na nekim sajtovima su u istoj listi i boje: zadrzi samo ono sto lici na velicinu
+        if (t && !out.includes(t) && /^(\d{2,3}([-\/]\d{2,3})?|[2-6]?X{0,3}[SML]|XXS|\d{2,3}[A-G]|ONE ?SIZE|UNI)$/i.test(t)) out.push(t);
       }
       return out;
     });
@@ -102,12 +103,12 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
   const tasks = [];      // { profile, cat, size|null }
   const cats = [];       // katalog kategorija za aplikaciju
   const items = new Map();
-  let blocked = false, pagesRead = 0, tailLogged = false, pageLogged = false;
+  let blocked = false, pagesRead = 0, tailLogged = false, pageLogged = false, dbg = 0;
   const only = (process.env.ULOV_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
 
   const page0 = await ctx.newPage();
   for (const sec of store.sections) {
-    const st = await open(page0, sec.base);
+    const st = await open(page0, sec.discoverAt || sec.base);
     if (st === 403 || st === 429) { blocked = true; break; }
     if (!cats.length) await dismissCookies(page0);
     const list = await discoverCategories(page0, sec.base, store.skipSlugs || []);
@@ -118,7 +119,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
       const cat = { id: `${storeId}:${sec.profile}:${c.slug}`, store: storeId, profile: sec.profile, slug: c.slug, label: c.label, group, sizes: [], url: `${sec.base}/${c.slug}` };
       await open(page0, cat.url);
       let sizes = group === 'none' ? [] : await discoverSizes(page0);
-      if (sizes === null) { sizes = (cfg.fallbackSizes[sec.profile] || {})[group] || []; log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
+      if (group !== 'none' && (sizes === null || !sizes.length)) { sizes = (cfg.fallbackSizes[sec.profile] || {})[group] || []; log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
       sizes = sizes.filter((s) => !s.includes('/'));
       cat.sizes = sizes;
       cats.push(cat);
@@ -148,6 +149,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
           if (n > 0 && ok) break;
         }
         if (blocked) break;
+        if (only.length && dbg++ < 6) log(`  proba ${url} -> artikala ${n}, filter ${ok}, tekst: ${(await page.evaluate(() => { const m = (document.body.innerText || '').match(/.{0,60}(izbri|obri|o[cč]isti|poni[sš]ti|ukloni)[^\n]{0,40}/i); return m ? m[0].replace(/\s+/g, ' ') : 'nema dugmeta za brisanje filtera'; }))}`);
         if (n > 0 && ok) {
           // lista ide po stranama od 150: citaj stranu, pa "Vise proizvoda" dok ga ima
           for (let pg = 1; pg <= 12; pg++) {

@@ -62,11 +62,13 @@
       "sections": [
         {
           "profile": "m",
-          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega"
+          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega",
+          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega/vidi-sve"
         },
         {
           "profile": "z",
-          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju"
+          "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju",
+          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju/vidi-sve"
         }
       ],
       "skipSlugs": [
