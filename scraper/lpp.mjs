@@ -117,7 +117,8 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
     const st = await open(page0, sec.discoverAt || sec.base);
     if (st === 403 || st === 429 || st === 451) { blocked = true; break; }
     if (!cats.length) await dismissCookies(page0);
-    const list = await discoverCategories(page0, sec.base, store.skipSlugs || []);
+    // kategorije su ili zadate u podesavanjima ili se otkrivaju sa strane
+    const list = sec.categories || await discoverCategories(page0, sec.base, store.skipSlugs || []);
     log(`${store.name} ${sec.profile}: ${list.length} kategorija (${list.map((c) => c.slug).join(', ')})`);
     for (const c of list) {
       if (only.length && !only.includes(`${sec.profile}:${c.slug}`)) continue;

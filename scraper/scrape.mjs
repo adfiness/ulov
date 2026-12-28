@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreItems } from './score.mjs';
+import { classify, groupOf } from './classify.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scraper/config.json'), 'utf8'));
@@ -27,6 +28,9 @@ async function runStore(browser, id, store) {
   try { res = await engine(ctx, id, store, CFG, log); }
   catch (e) { log(`${store.name}: greska ${e.message.split('\n')[0]}`); }
   await ctx.close();
+  // jedinstvena kategorija i grupa velicina, iste za sve radnje
+  const labelOf = Object.fromEntries(res.cats.map((c) => [c.id, c.label + ' ' + c.slug]));
+  for (const it of res.items) { it.storeCat = it.cat; it.cat = classify(it.name, labelOf[`${id}:${it.profile}:${it.cat}`] || it.cat); it.group = groupOf(it.cat); }
 
   if (process.env.ULOV_ONLY) { log(`Probni rad ${store.name} (${process.env.ULOV_ONLY}): ${res.items.length} artikala, nista nije upisano`); log(JSON.stringify(res.cats).slice(0, 1500)); if (res.items[0]) log(JSON.stringify(res.items.slice(0, 2))); return; }
 
@@ -79,8 +83,7 @@ async function runStore(browser, id, store) {
   const cutoff = now - CFG.historyDays * 864e5;
   for (const k of Object.keys(history)) if ((history[k].last || 0) < cutoff) delete history[k];
   fs.mkdirSync(HIST, { recursive: true }); fs.writeFileSync(histFile, JSON.stringify(history));
-  const used = new Set(res.items.map((i) => `${id}:${i.profile}:${i.cat}`));
-  const cats = res.cats.filter((c) => used.has(c.id)).map(({ url, ...c }) => c);
+  const cats = []; // kategorije su sada jedinstvene i stoje u aplikaciji
   fs.writeFileSync(metaFile, JSON.stringify({ id, name: store.name, profiles, cats, counts, updated: now, checked: now, stale: false, blocked: false }));
   log(`${store.name}: upisano ${res.items.length} artikala ${JSON.stringify(counts)}, ${cats.length} kategorija`);
 }
