@@ -45,14 +45,15 @@ export default async function scrapeNb(ctx, storeId, store, cfg, log) {
         try {
           // sajt povremeno vrati gresku 500 kad mu se obracamo prebrzo: sacekaj i ponovi
           let st = 0;
-          for (let attempt = 0; attempt < 4; attempt++) {
+          // strana posle poslednje takodje vraca 500: tada ne ponavljamo, lista je gotova
+          for (let attempt = 0; attempt < (pg === 1 ? 4 : 1); attempt++) {
             const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
             st = resp ? resp.status() : 0;
             if (st < 500) break;
             await sleep(8000 + attempt * 8000);
           }
           if ([403, 429, 451].includes(st)) { blocked = true; break; }
-          if (st >= 500) { log(`  ${url}: sajt vraca ${st} i posle ponavljanja`); break; }
+          if (st >= 500) { if (pg === 1) log(`  ${url}: sajt vraca ${st} i posle ponavljanja`); break; }
           await page.waitForSelector('.nb-product-card, .product-item', { timeout: 12000 }).catch(() => {});
           for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, 4000); await sleep(350); }
           const res = await page.evaluate(extractCards);
@@ -60,7 +61,7 @@ export default async function scrapeNb(ctx, storeId, store, cfg, log) {
           if (only.length && dbg++ < 5) log(`  proba ${url} -> http ${st}, kartica ${res.rows.length}, ukupno "${res.total}", sledece: ${res.next.slice(0, 4).join(' ')}`);
           let fresh = 0;
           for (const r of res.rows) {
-            if (!r.url || !r.name || !(r.price > 0)) continue;
+            if (!r.url || !r.name || !(r.price > 0) || !(r.old > r.price)) continue; // samo snizeno
             const m = r.url.match(/\/(\d{5,})-/);
             const id = storeId + ':' + (m ? m[1] : r.url.split('/').pop());
             let it = items.get(id);

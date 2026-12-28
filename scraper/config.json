@@ -145,7 +145,7 @@
       "name": "Sport Vision",
       "engine": "nb",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "sizeParam": "sizeEU",
       "sections": [
         {
@@ -328,12 +328,16 @@
   },
   "planned": [
     {
-      "id": "sportvision",
-      "name": "Sport Vision"
-    },
-    {
       "id": "buzz",
       "name": "Buzz"
+    },
+    {
+      "id": "nsport",
+      "name": "N Sport"
+    },
+    {
+      "id": "djak",
+      "name": "Đak Sport"
     },
     {
       "id": "ff",
