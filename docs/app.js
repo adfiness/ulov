@@ -126,7 +126,7 @@
     if (S.error) h += '<div class="row"><div>Podaci nisu učitani<small>' + esc(S.error) + '</small></div></div>';
     if (S.q.trim()) return h + '<div class="sec"><h2>REZULTATI</h2><span class="mute">' + items.length + ' artikala</span></div>' + (items.length ? grid(items) : empty('NEMA', 'Ništa ne odgovara pretrazi u tvojim veličinama.'));
     if (!items.length) return h + empty('NEMA ULOVA', S.data.items.length ? 'Za izabrane veličine i radnje trenutno nema artikala. Proveri <a class="lime" href="#settings">podešavanja</a>.' : 'Još nema podataka. Prva provera cena stiže za najviše tri sata.');
-    h += '<a class="hero" href="#' + (hasNew ? 'new' : 'best') + '"><div class="r1"><div class="n">' + (hasNew ? fresh.length : nUlov) + '</div><div class="t"><small>' + (hasNew ? 'DANAŠNJI ULOV' : 'TRENUTNO U PONUDI') + '</small><b>' +
+    h += '<a class="hero" href="#' + (hasNew ? 'new' : 'best') + '"><div class="r1"><div class="n d' + String(hasNew ? fresh.length : nUlov).length + '">' + (hasNew ? fresh.length : nUlov) + '</div><div class="t"><small>' + (hasNew ? 'DANAŠNJI ULOV' : 'TRENUTNO U PONUDI') + '</small><b>' +
       (hasNew ? (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') : 'DOBRIH ULOVA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
       '<div class="r2"><span>AŽURIRANO ' + ago(S.data.updated).toUpperCase() + (maxOff ? ' · NAJVEĆE <span class="lime">−' + maxOff + '%</span>' : '') + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>' +
       '<div class="stats"><div><b>' + nUlov + '</b><small>DOBRIH ULOVA</small></div><div><b>−' + maxOff + '%</b><small>NAJVEĆI POPUST</small></div><div><b>' + items.length + '</b><small>ARTIKALA U TVOJOJ VELIČINI</small></div></div></a>';
@@ -145,7 +145,7 @@
     }).join('') + '</div>';
     h += '<div class="sec"><h2>KATEGORIJE</h2><span class="mute">' + order.length + '</span></div><div class="cats">' + order.map(function (k) {
       var c = cats[k];
-      return '<a class="cat' + (c.fresh ? ' new' : '') + '" href="#c-' + esc(c.id) + '"><div><b>' + esc(c.label) + '</b><small>' + c.n + ' artikala' + (c.fresh ? ' · ' + c.fresh + ' novo' : '') + '</small></div><i>−' + c.max + '%</i></a>';
+      return '<a class="cat' + (c.fresh ? ' new' : '') + '" href="#c-' + esc(c.id) + '"><div><b>' + esc(c.label) + '</b><small>' + c.n + ' artikala</small></div><i>−' + c.max + '%</i></a>';
     }).join('') + '</div>';
     return h;
   }

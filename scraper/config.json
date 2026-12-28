@@ -22,7 +22,7 @@
   "groups": {
     "shoes": "shoes|cipele|obuc|patike|cizme|sandale",
     "bottom": "jeans|farmer|trousers|pantalon|sorc|short|skirt|sukn|helank|leggings",
-    "none": "accessor|dodaci|torb|kape|nakit|carape|parfem|kozmet"
+    "none": "accessor|dodaci|torb|kape|nakit|carape|parfem|kozmet|donji-ves|pidzam|underwear"
   },
   "fallbackSizes": {
     "m": { "top": ["XS", "S", "M", "L", "XL", "XXL"], "bottom": ["28", "29", "30", "31", "32", "33", "34", "36", "38"], "shoes": ["40", "41", "42", "43", "44", "45", "46"] },

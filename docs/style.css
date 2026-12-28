@@ -37,7 +37,8 @@ h1,h2{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:.05em}
 .hero{display:block;background:var(--lime);color:var(--bg);margin-bottom:12px}
 .hero .r1{display:flex;align-items:flex-end;gap:12px;padding:12px 14px 4px}
 .hero .n{font-family:var(--disp);font-size:118px;line-height:.86}
-.hero .t{flex:1;padding-bottom:8px}
+.hero .n.d3{font-size:96px}.hero .n.d4{font-size:74px}.hero .n.d5{font-size:60px}
+.hero .t{flex:1;min-width:0;padding-bottom:8px}
 .hero .t small{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;margin-bottom:4px}
 .hero .t b{display:block;font-family:var(--disp);font-weight:400;font-size:23px;line-height:1.05;letter-spacing:.02em}
 .hero .r2{display:flex;justify-content:space-between;align-items:center;background:var(--bg);color:var(--ink);
@@ -56,20 +57,21 @@ h1,h2{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:.05em}
 .sec a,.sec span{font-size:11px;font-weight:700;letter-spacing:.06em}
 
 /* najjaci ulov */
-.rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+.rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail a{flex:none;width:31%;min-width:108px;scroll-snap-align:start}
 .rail .ph{position:relative;aspect-ratio:3/4;overflow:hidden}
-.rail .nm{font-size:11px;font-weight:600;line-height:1.25;height:28px;overflow:hidden;margin:6px 0 4px}
+.rail .nm{font-size:11px;font-weight:600;line-height:1.25;height:28px;overflow:hidden;margin:6px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .rail .pr{font-size:13px;font-weight:700}.rail .pr s{font-size:10px;font-weight:400;color:var(--mute);margin-left:5px}
 
 /* kategorije */
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.cat{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:68px;padding:8px 10px 8px 12px;background:var(--panel);border-bottom:3px solid #2a2a2e}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:68px;padding:8px 12px;background:var(--panel);border-bottom:3px solid #2a2a2e}
+.cat>div{min-width:0}
 .cat.new{border-bottom-color:var(--lime)}
-.cat b{display:block;font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
-.cat small{font-size:11px;color:#b9b9b4}
-.cat i{font-style:normal;font-family:var(--disp);font-size:22px;color:var(--lime)}
+.cat b{display:block;font-family:var(--disp);font-weight:400;font-size:17px;line-height:1.15;letter-spacing:.04em;overflow:hidden;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cat small{display:block;font-size:11px;color:#b9b9b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.cat i{font-style:normal;font-family:var(--disp);font-size:22px;line-height:1;color:var(--lime);white-space:nowrap}
 
 /* mreza artikala */
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}
@@ -81,7 +83,7 @@ h1,h2{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:.05em}
 .ib svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;filter:drop-shadow(0 0 3px #000)}
 .ib.heart{top:0;right:0}.ib.heart.on svg{fill:var(--lime);stroke:var(--lime)}
 .ib.hide{bottom:0;right:0}
-.card .nm{font-size:13px;font-weight:500;line-height:1.3;height:34px;overflow:hidden;margin:8px 0 4px}
+.card .nm{font-size:13px;font-weight:500;line-height:1.3;height:34px;overflow:hidden;margin:8px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .card .pr{font-size:17px;font-weight:700}.card .pr s{font-size:12px;font-weight:400;color:var(--mute);margin-left:8px}
 .card .nt{font-size:11px;font-weight:600;color:var(--mute);margin-top:4px;min-height:14px}
 .nt.lime{color:var(--lime)}
@@ -94,8 +96,8 @@ h1,h2{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:.05em}
 .item .st{position:absolute;right:12px;bottom:12px;font-size:10px;font-weight:700;letter-spacing:.1em;background:var(--bg);padding:4px 6px}
 .item .bd{padding:16px}
 .item h1{font-family:var(--body);font-weight:600;font-size:18px;letter-spacing:0;line-height:1.25}
-.item .big{font-family:var(--disp);font-size:34px;line-height:1;margin:10px 0 8px}
-.item .big s{font-family:var(--body);font-size:14px;color:var(--mute);margin-left:10px}
+.item .big{font-family:var(--disp);font-size:34px;line-height:1.1;margin:10px 0 8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.item .big s{font-family:var(--body);font-size:14px;color:var(--mute);white-space:nowrap}
 .item .lab{font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 14px;background:var(--panel);margin-bottom:8px;font-size:13px}
 .row small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
@@ -206,7 +208,16 @@ body.nonav #nav{display:none}body.nonav{padding-left:0!important}
   #nav a:hover{color:var(--ink)}
   .card .nm{transition:color .15s}.card:hover .nm{color:var(--lime)}
 }
-@media (min-width:960px){
+@media (min-width:700px) and (max-width:1199px){
+  #app{max-width:900px;padding-left:28px;padding-right:28px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 12px}
+  .cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rail a{width:22%}
+  .rail,.tick{margin-left:-28px;margin-right:-28px}.rail{padding:0 28px;scroll-padding:0 28px}
+  .item{margin-left:-28px;margin-right:-28px}.item .ph{max-height:56vh}.item .bd{padding:20px 28px}
+  #nav{grid-template-columns:repeat(4,minmax(0,160px));justify-content:center}
+}
+@media (min-width:1200px){
   body{padding-left:248px}
   #app{max-width:1320px;padding:36px 44px 64px}
   #nav{top:0;right:auto;width:248px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 0 24px}
@@ -221,8 +232,8 @@ body.nonav #nav{display:none}body.nonav{padding-left:0!important}
   .top{display:none}
   .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:0;margin-bottom:0}
   .hero .r1{padding:28px 32px 12px;gap:28px;align-items:flex-end}
-  .hero .n{font-size:clamp(120px,13vw,200px)}
-  .hero .t{padding-bottom:22px}.hero .t small{font-size:13px;margin-bottom:10px}.hero .t b{font-size:clamp(26px,2.7vw,44px);white-space:nowrap}
+  .hero .n,.hero .n.d3{font-size:clamp(120px,13vw,200px)}.hero .n.d4,.hero .n.d5{font-size:clamp(96px,9.5vw,150px)}
+  .hero .t{padding-bottom:22px}.hero .t small{font-size:13px;margin-bottom:10px}.hero .t b{font-size:clamp(24px,2.4vw,44px)}
   .hero .stats{display:grid;grid-template-columns:repeat(3,1fr);align-self:stretch;border-left:3px solid var(--bg);grid-row:1/3;grid-column:2}
   .hero .stats div{display:flex;flex-direction:column;justify-content:flex-end;padding:24px 16px;min-width:0;border-right:3px solid var(--bg)}
   .hero .stats div:last-child{border-right:0}
@@ -232,10 +243,10 @@ body.nonav #nav{display:none}body.nonav{padding-left:0!important}
   .tick{margin:0 0 28px;font-size:22px;padding:12px 0 9px}
   .chips{margin-bottom:28px}.chip{height:46px;padding:0 20px;font-size:12px}
   .sec{margin-bottom:14px}.sec h2{font-size:30px}.sec a,.sec span{font-size:13px}
-  .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;margin:0 0 40px;padding:0;gap:14px}
-  .rail a{width:auto}.rail .nm{font-size:13px;height:34px}.rail .pr{font-size:16px}
-  .cats{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-  .cat{min-height:96px;padding:14px 18px}.cat b{font-size:26px}.cat small{font-size:13px}.cat i{font-size:34px}
+  .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-template-rows:auto;grid-auto-rows:0;overflow:hidden;margin:0 0 40px;padding:0;gap:0 14px}
+  .rail a{width:auto;min-width:0}.rail .nm{font-size:13px;height:33px}.rail .pr{font-size:16px}
+  .cats{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  .cat{min-height:92px;padding:14px 18px;gap:14px}.cat b{font-size:22px}.cat small{font-size:13px}.cat i{font-size:32px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:32px 16px}
   .card .nm{font-size:14px;height:38px}.card .pr{font-size:19px}.off{font-size:26px}
   .back h1{font-size:54px}.back p{font-size:14px;margin-top:8px}.back{margin-bottom:22px}
