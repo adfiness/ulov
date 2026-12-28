@@ -76,7 +76,9 @@ async function runStore(browser, id, store) {
     }
     list.sort((a, b) => b.score - a.score);
     counts[p] = list.length;
-    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand }));
+    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand,
+      // istorija cene za prikaz u aplikaciji: [sat, cena], samo kad se cena menjala
+      first: Math.round(history[i.id].first / 36e5), min: history[i.id].min, hist: history[i.id].pts.length > 1 ? history[i.id].pts.map(([t, p]) => [Math.round(t / 36e5), p]) : undefined }));
     fs.mkdirSync(DATA, { recursive: true });
     fs.writeFileSync(path.join(DATA, `${id}-${p}.json`), JSON.stringify({ updated: now, items: slim }));
   }
