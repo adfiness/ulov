@@ -40,6 +40,26 @@ for (const url of urls) {
     console.log(`RECON ${url}\n  status ${resp && resp.status()} final ${page.url()}\n  title "${info.title}" articles ${info.articles} html ${info.htmlLen} sizeUi ${JSON.stringify(info.sizeUi)}\n  body: ${info.bodyStart}`);
     for (const l of info.links) console.log('  LINK ' + l);
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    if (process.env.PROBE) {
+      // proba filtera velicine: otvori filter, klikni prvu velicinu, zabelezi adresu
+      const base = url.split('/').slice(0, 6).join('/');
+      const hrefs = await page.evaluate((b) => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href.split('?')[0]).filter((h) => h.startsWith(b) && h.split('/').length <= 9))].slice(0, 30), base);
+      console.log('  HREFS ' + hrefs.map((h) => h.replace(base, '')).join(' | '));
+      await page.evaluate(() => window.scrollTo(0, 0));
+      for (const name of [/pode[sš]avanja/i, /sa[cč]uvaj odabrano/i]) await page.getByRole('button', { name }).first().click({ timeout: 3000 }).catch(() => {});
+      const btn = page.getByText(/^\s*veli[cč]ine\s*$/i).first();
+      await btn.click({ timeout: 6000 }).catch(() => btn.click({ timeout: 4000, force: true }).catch(() => {}));
+      await sleep(1500);
+      const boxes = await page.evaluate(() => [...document.querySelectorAll('input[type=checkbox]')].slice(0, 40).map((c) => { const b = c.closest('li,label') || c.parentElement; return ((b && b.innerText) || '').trim().split(/\n/)[0].slice(0, 12) + '{' + (c.name || '') + '=' + (c.value || '') + ',id=' + (c.id || '').slice(0, 24) + '}'; }));
+      console.log('  BOXES ' + boxes.join(' | '));
+      const target = page.locator('label, li').filter({ hasText: /^\s*(S|M|38|40|42)\s*(\d+)?\s*$/ }).first();
+      await target.click({ timeout: 5000 }).catch((e) => console.log('  klik na velicinu nije uspeo: ' + e.message.split('\n')[0]));
+      await sleep(1500);
+      await page.getByRole('button', { name: /primeni|prika[zž]i|poka[zž]i|apply/i }).first().click({ timeout: 3000 }).catch(() => {});
+      await sleep(4000);
+      const after = await page.evaluate(() => ({ url: location.href, articles: document.querySelectorAll('article').length, clear: ((document.body.innerText || '').match(/[^\n]{0,30}(izbri|obri|o[cč]isti|ukloni)[^\n]{0,30}/gi) || []).slice(0, 4), more: [...document.querySelectorAll('a,button')].map((e) => (e.innerText || '').trim()).filter((t) => /vi[sš]e proizvoda|prika[zž]i jo[sš]|u[cč]itaj/i.test(t)).slice(0, 3) }));
+      console.log('  POSLE ' + JSON.stringify(after));
+    }
   } catch (e) { console.log(`RECON ${url}\n  GRESKA ${e.message.split('\n')[0]}`); }
   await page.close();
 }

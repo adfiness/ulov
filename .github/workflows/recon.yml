@@ -5,6 +5,10 @@ on:
       urls:
         description: "Adrese, razdvojene zarezom"
         required: true
+      probe:
+        description: "1 = proba filtera velicine"
+        required: false
+        default: ""
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -19,3 +23,4 @@ jobs:
       - run: node scraper/recon.mjs
         env:
           URLS: ${{ github.event.inputs.urls }}
+          PROBE: ${{ github.event.inputs.probe }}
