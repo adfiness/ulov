@@ -321,7 +321,9 @@
             "XL"
           ]
         }
-      ]
+      ],
+      "concurrency": 1,
+      "delayMs": 2000
     }
   },
   "planned": [

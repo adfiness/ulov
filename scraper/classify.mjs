@@ -8,7 +8,7 @@ export const UCATS = [
   ['ves', 'Donji veš i pidžame', 'none'], ['kupaci', 'Kupaći', 'none'], ['ostalo', 'Ostalo', 'none'],
 ];
 const RULES = [
-  ['obuca', /patik|cipel|cizm|sandal|papuc|baletank|mokasin|espadril|japank|gleznjac|salonk|stikl|loafer|sneaker/],
+  ['obuca', /patik|kopack|cipel|cizm|sandal|papuc|baletank|mokasin|espadril|japank|gleznjac|salonk|stikl|loafer|sneaker/],
   ['torbe', /torb|ranac|ranc|novcanik|neseser|kofer|tasn|ceger/],
   ['ves', /donji ves|bokseric|gacic|grudnjak|pidzam|spavacic|bade mantil|brushalter|tange|\bslip|potkosulj|\bbodi\b|carap|hulahop|sokne/],
   ['kupaci', /kupac|bikini/],
