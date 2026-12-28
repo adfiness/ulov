@@ -72,6 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # najnovije stanje grane, da se ne pregaze podaci druge provere
       - uses: actions/download-artifact@v4
         with:
           pattern: store-*

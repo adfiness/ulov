@@ -111,7 +111,7 @@
       "name": "Sinsay",
       "engine": "lpp",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "sections": [
         {
           "profile": "m",
@@ -120,7 +120,8 @@
             {
               "slug": "m-sale-all",
               "label": "Sve",
-              "alsoUnfiltered": true
+              "alsoUnfiltered": true,
+              "allGroups": true
             }
           ]
         },
@@ -131,7 +132,8 @@
             {
               "slug": "l-sale-all",
               "label": "Sve",
-              "alsoUnfiltered": true
+              "alsoUnfiltered": true,
+              "allGroups": true
             }
           ]
         }
@@ -139,10 +141,6 @@
     }
   },
   "planned": [
-    {
-      "id": "sinsay",
-      "name": "Sinsay"
-    },
     {
       "id": "sportvision",
       "name": "Sport Vision"
@@ -198,11 +196,13 @@
     },
     "z": {
       "top": [
+        "XXS",
         "XS",
         "S",
         "M",
         "L",
-        "XL"
+        "XL",
+        "XXL"
       ],
       "bottom": [
         "32",
@@ -211,9 +211,11 @@
         "38",
         "40",
         "42",
-        "44"
+        "44",
+        "46"
       ],
       "shoes": [
+        "35",
         "36",
         "37",
         "38",

@@ -126,7 +126,13 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
       const cat = { id: `${storeId}:${sec.profile}:${c.slug}`, store: storeId, profile: sec.profile, slug: c.slug, label: c.label, group, sizes: [], url: `${sec.base}/${c.slug}` };
       await open(page0, cat.url);
       let sizes = group === 'none' ? [] : await discoverSizes(page0);
-      if (group !== 'none' && (sizes === null || !sizes.length)) { sizes = ((cfg.fallbackSizes[sec.profile] || {})[group] || []).map((x) => ({ label: x, value: x.toLowerCase() })); log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
+      if (group !== 'none' && (sizes === null || !sizes.length)) {
+        const fb = cfg.fallbackSizes[sec.profile] || {};
+        // lista svih artikala pokriva sve grupe: gornje, donje i obucu
+        const list = c.allGroups ? [...new Set([...(fb.top || []), ...(fb.bottom || []), ...(fb.shoes || [])])] : fb[group] || [];
+        sizes = list.map((x) => ({ label: x, value: x.toLowerCase() }));
+        log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane (${list.length})`);
+      }
       // dvojne i opisne velicine (28/32, S STANDARD) preskacemo: retke su i samo prave guzvu
       sizes = sizes.filter((x) => /^(\d{2,3}|[2-6]?X{0,3}[SML]|XXS|\d{2,3}[A-G])$/i.test(x.label));
       cat.sizes = sizes.map((x) => x.label.toUpperCase());
