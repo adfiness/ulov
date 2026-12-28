@@ -23,8 +23,30 @@ async function loadAll(page) {
     last = n;
     await page.mouse.wheel(0, 5000);
     await sleep(550);
+    if (same >= 2) {
+      // lista staje na jednoj "strani": ako postoji dugme za jos, klikni i nastavi
+      const more = page.getByRole('button', { name: /(prika[zž]i|u[cč]itaj|vidi)\s+(jo[sš]|vi[sš]e)|load more|show more/i }).first();
+      if (await more.isVisible().catch(() => false)) { await more.click({ timeout: 4000 }).catch(() => {}); await sleep(1200); same = 0; }
+    }
   }
   return last;
+}
+
+export async function tailInfo(page) {
+  return page.evaluate(() => {
+    const arts = document.querySelectorAll('article');
+    const lastA = arts[arts.length - 1];
+    const after = [];
+    if (lastA) {
+      for (const el of document.querySelectorAll('main button, main a')) {
+        if (lastA.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING && !lastA.contains(el)) {
+          const t = (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40);
+          after.push(el.tagName + ':' + t + (el.href ? ' -> ' + el.href.slice(-60) : ''));
+        }
+      }
+    }
+    return { url: location.href, after: after.slice(0, 15), scrollH: document.documentElement.scrollHeight };
+  });
 }
 
 async function open(page, url) {
@@ -80,7 +102,8 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
   const tasks = [];      // { profile, cat, size|null }
   const cats = [];       // katalog kategorija za aplikaciju
   const items = new Map();
-  let blocked = false, pagesRead = 0;
+  let blocked = false, pagesRead = 0, tailLogged = false;
+  const only = (process.env.ULOV_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
 
   const page0 = await ctx.newPage();
   for (const sec of store.sections) {
@@ -90,6 +113,7 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
     const list = await discoverCategories(page0, sec.base, store.skipSlugs || []);
     log(`${store.name} ${sec.profile}: ${list.length} kategorija (${list.map((c) => c.slug).join(', ')})`);
     for (const c of list) {
+      if (only.length && !only.includes(`${sec.profile}:${c.slug}`)) continue;
       const group = groupOf(cfg, c.slug, c.label);
       const cat = { id: `${storeId}:${sec.profile}:${c.slug}`, store: storeId, profile: sec.profile, slug: c.slug, label: c.label, group, sizes: [], url: `${sec.base}/${c.slug}` };
       await open(page0, cat.url);
@@ -110,12 +134,20 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
     const page = await ctx.newPage();
     while (tasks.length && !blocked) {
       const t = tasks.shift();
-      const url = t.size ? `${t.cat.url}/s/${encodeURIComponent(t.size)}` : t.cat.url;
+      // velicina je deo adrese, malim slovima: .../jeans/s/29, .../jakne/s/xs
+      const variants = t.size ? [...new Set([t.size.toLowerCase(), t.size])] : [null];
+      let url = t.cat.url;
       try {
-        const st = await open(page, url);
-        if (st === 403 || st === 429) { blocked = true; break; }
-        const n = await loadAll(page);
-        const ok = !t.size || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+        let n = 0, ok = false;
+        for (const v of variants) {
+          url = v ? `${t.cat.url}/s/${encodeURIComponent(v)}` : t.cat.url;
+          const st = await open(page, url);
+          if (st === 403 || st === 429) { blocked = true; break; }
+          n = await loadAll(page);
+          ok = !v || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+          if (n > 0 && ok) break;
+        }
+        if (blocked) break;
         if (n > 0 && ok) {
           const rows = await page.evaluate(extractInPage);
           for (const r of rows) {
@@ -128,7 +160,7 @@ export async function scrapeLpp(ctx, storeId, store, cfg, log) {
             }
             if (t.size && !it.sizes.includes(t.size)) it.sizes.push(t.size);
           }
-          if (n >= 150) log(`  ${t.cat.slug} ${t.size || ''}: ${n} artikala, moguce da ih ima jos`);
+          if (n >= 150 && !tailLogged) { tailLogged = true; log(`  ${t.cat.slug} ${t.size || ''}: ${n} artikala, dno strane: ${JSON.stringify(await tailInfo(page))}`); }
         } else if (t.size) {
           // velicina vise ne postoji u ovoj kategoriji
           t.cat.sizes = t.cat.sizes.filter((s) => s !== t.size);

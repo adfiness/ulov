@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 */3 * * *"   # na svaka 3 sata
   workflow_dispatch:           # i rucno, dugmetom "Run workflow"
+    inputs:
+      only:
+        description: "Probni rad samo za neke kategorije, npr. m:jakne,z:jeans (prazno = sve)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -24,6 +29,8 @@ jobs:
       - run: npm ci || npm install
       - run: npx playwright install --with-deps chromium
       - run: node scraper/scrape.mjs
+        env:
+          ULOV_ONLY: ${{ github.event.inputs.only }}
       - name: Sacuvaj podatke
         if: always()
         run: |

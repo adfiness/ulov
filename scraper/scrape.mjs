@@ -77,6 +77,7 @@ async function main() {
   // u katalogu ostaju samo kategorije koje imaju artikle
   const used = new Set(items.map((i) => `${i.store}:${i.profile}:${i.cat}`));
   cats = cats.filter((c) => used.has(c.id)).map(({ url, ...c }) => c);
+  if (process.env.ULOV_ONLY) { log(`Probni rad (${process.env.ULOV_ONLY}): ${items.length} artikala, nista nije upisano`); log(JSON.stringify(cats)); return; }
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.mkdirSync(path.dirname(HIST_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, JSON.stringify({ v: 2, updated: now, report, stores, planned: CFG.planned || [], cats, items }));
