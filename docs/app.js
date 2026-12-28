@@ -93,8 +93,9 @@
         ? 'Ženski profil čeka Bershku. Stiže čim Reserved proradi kako treba.'
         : 'Još nema podataka. Prva provera cena stiže za najviše tri sata.');
     }
-    h += '<a class="hero" href="#new"><div class="r1"><div class="n">' + fresh.length + '</div><div class="t"><small>DANAŠNJI ULOV</small><b>' +
-      (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
+    var nUlov = items.filter(function (i) { return i.ulov; }).length, hasNew = fresh.length > 0;
+    h += '<a class="hero" href="#' + (hasNew ? 'new' : 'best') + '"><div class="r1"><div class="n">' + (hasNew ? fresh.length : nUlov) + '</div><div class="t"><small>' + (hasNew ? 'DANAŠNJI ULOV' : 'TRENUTNO U PONUDI') + '</small><b>' +
+      (hasNew ? (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') : 'DOBRIH ULOVA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
       '<div class="r2"><span>' + esc(strip || 'AŽURIRANO ' + ago(S.data.updated).toUpperCase()) + (maxOff ? ' · NAJVEĆE <span class="lime">−' + maxOff + '%</span>' : '') +
       '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>' +
       '<div class="stats"><div><b>' + items.filter(function (i) { return i.ulov; }).length + '</b><small>DOBRIH ULOVA</small></div><div><b>−' + maxOff + '%</b><small>NAJVEĆI POPUST</small></div><div><b>' + items.length + '</b><small>ARTIKALA U TVOJOJ VELIČINI</small></div></div></a>';
