@@ -109,7 +109,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
   const page0 = await ctx.newPage();
   for (const sec of store.sections) {
     const st = await open(page0, sec.discoverAt || sec.base);
-    if (st === 403 || st === 429) { blocked = true; break; }
+    if (st === 403 || st === 429 || st === 451) { blocked = true; break; }
     if (!cats.length) await dismissCookies(page0);
     const list = await discoverCategories(page0, sec.base, store.skipSlugs || []);
     log(`${store.name} ${sec.profile}: ${list.length} kategorija (${list.map((c) => c.slug).join(', ')})`);
@@ -143,7 +143,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
         for (const v of variants) {
           url = v ? `${t.cat.url}/s/${encodeURIComponent(v)}` : t.cat.url;
           const st = await open(page, url);
-          if (st === 403 || st === 429) { blocked = true; break; }
+          if (st === 403 || st === 429 || st === 451) { blocked = true; break; }
           n = await loadAll(page);
           ok = !v || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
           if (n > 0 && ok) break;
