@@ -132,6 +132,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
       cat.sizes = sizes.map((x) => x.label.toUpperCase());
       cats.push(cat);
       if (sizes.length) for (const x of sizes) tasks.push({ cat, size: x.label.toUpperCase(), value: x.value });
+      if (sizes.length && c.alsoUnfiltered) tasks.push({ cat, size: null }); // i artikli bez velicine (torbe, kape...)
       else tasks.push({ cat, size: null });
       await sleep(500);
     }

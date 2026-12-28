@@ -28,7 +28,7 @@
       "name": "House",
       "engine": "lpp",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "sections": [
         {
           "profile": "m",
@@ -58,7 +58,7 @@
       "name": "Cropp",
       "engine": "lpp",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "sections": [
         {
           "profile": "m",
@@ -66,7 +66,8 @@
           "categories": [
             {
               "slug": "vidi-sve",
-              "label": "Sve"
+              "label": "Sve",
+              "alsoUnfiltered": true
             }
           ]
         },
@@ -76,7 +77,8 @@
           "categories": [
             {
               "slug": "vidi-sve",
-              "label": "Sve"
+              "label": "Sve",
+              "alsoUnfiltered": true
             }
           ]
         }
@@ -91,7 +93,7 @@
       "name": "Mohito",
       "engine": "lpp",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "sections": [
         {
           "profile": "z",
@@ -104,16 +106,58 @@
         "premium",
         "bestsellers"
       ]
+    },
+    "sinsay": {
+      "name": "Sinsay",
+      "engine": "lpp",
+      "kind": "moda",
+      "enabled": false,
+      "sections": [
+        {
+          "profile": "m",
+          "base": "https://www.sinsay.com/rs/sr/all/snizenje",
+          "categories": [
+            {
+              "slug": "m-sale-all",
+              "label": "Sve",
+              "alsoUnfiltered": true
+            }
+          ]
+        },
+        {
+          "profile": "z",
+          "base": "https://www.sinsay.com/rs/sr/all/snizenje",
+          "categories": [
+            {
+              "slug": "l-sale-all",
+              "label": "Sve",
+              "alsoUnfiltered": true
+            }
+          ]
+        }
+      ]
     }
   },
   "planned": [
     {
-      "id": "bershka",
-      "name": "Bershka"
+      "id": "sinsay",
+      "name": "Sinsay"
+    },
+    {
+      "id": "sportvision",
+      "name": "Sport Vision"
+    },
+    {
+      "id": "buzz",
+      "name": "Buzz"
     },
     {
       "id": "ff",
       "name": "Fashion&Friends"
+    },
+    {
+      "id": "bershka",
+      "name": "Bershka"
     }
   ],
   "groups": {
