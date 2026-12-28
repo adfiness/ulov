@@ -44,6 +44,18 @@ for (const url of urls) {
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    if (process.env.PRODUCT) {
+      const pi = await page.evaluate(() => {
+        const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));
+        const t = (document.body.innerText || '').replace(/[ \t]+/g, ' ');
+        const hits = [];
+        for (const m of t.matchAll(/(sastav|materijal|opis proizvoda|opis|detalji|deklaracija|odr[zž]avanje|zemlja porekla|uvoznik)/gi)) { if (hits.length < 10) hits.push(t.slice(Math.max(0, m.index - 40), m.index + 420).replace(/\n+/g, ' / ')); }
+        const meta = (document.querySelector('meta[name=description]') || {}).content || '';
+        const tests = [...document.querySelectorAll('[data-testid]')].map((e) => e.getAttribute('data-testid')).filter((v, i, a) => a.indexOf(v) === i).slice(0, 80).join(',');
+        return { ld, hits, meta, tests };
+      });
+      console.log('  META ' + pi.meta); for (const l of pi.ld) console.log('  LD ' + l); for (const h of pi.hits) console.log('  HIT ' + h); console.log('  TESTIDS ' + pi.tests);
+    }
     if (process.env.PROBE) {
       // proba filtera velicine: otvori filter, klikni prvu velicinu, zabelezi adresu
       const base = url.split('/').slice(0, 6).join('/');

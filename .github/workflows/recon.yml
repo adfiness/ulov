@@ -9,6 +9,10 @@ on:
         description: "1 = proba filtera velicine"
         required: false
         default: ""
+      product:
+        description: "1 = strana proizvoda"
+        required: false
+        default: ""
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -24,3 +28,4 @@ jobs:
         env:
           URLS: ${{ github.event.inputs.urls }}
           PROBE: ${{ github.event.inputs.probe }}
+          PRODUCT: ${{ github.event.inputs.product }}
