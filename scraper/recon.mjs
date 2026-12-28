@@ -34,7 +34,7 @@ for (const url of urls) {
       }
       const top = [...cands].sort((a, b) => b[1].n - a[1].n).slice(0, 2);
       const sizeUi = [...document.querySelectorAll('button,label,a,span,div')].filter((e) => /^(veli[cč]in[ae]|size)$/i.test(txt(e))).slice(0, 2).map((e) => e.tagName + '.' + String(e.className).slice(0, 40));
-      const filt = [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => /velic|size|filter|page[:=]|\/s\//i.test(h)))].slice(0, 14);
+      const filt = [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => /velic|size|filter|page|strana|\/s\//i.test(h)))].slice(0, 14);
       const sizeInputs = [...document.querySelectorAll('input[type=checkbox],input[type=radio]')].filter((c) => /siz|veli/i.test((c.name || '') + (c.id || '') + (c.className || ''))).slice(0, 10).map((c) => (c.name || '') + '=' + (c.value || '') + '#' + (c.id || ''));
       return { filt, sizeInputs, title: document.title.slice(0, 70), articles: document.querySelectorAll('article').length, htmlLen: document.documentElement.outerHTML.length,
         bodyStart: txt(document.body).slice(0, 200), links: Object.entries(links).slice(0, 22).map(([h, t]) => t + ' -> ' + h.slice(0, 110)), cards: top, sizeUi };
