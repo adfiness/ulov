@@ -140,6 +140,50 @@
           ]
         }
       ]
+    },
+    "sportvision": {
+      "name": "Sport Vision",
+      "engine": "nb",
+      "kind": "sport",
+      "enabled": false,
+      "sizeParam": "sizeEU",
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/proizvodi/sportvision-snizenje-muskarci",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/proizvodi/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41"
+          ]
+        }
+      ]
     }
   },
   "planned": [
