@@ -1,0 +1,27 @@
+{
+  "ulovTopShare": 0.15,
+  "ulovMinScore": 35,
+  "historyDays": 120,
+  "stores": {
+    "reserved": {
+      "name": "Reserved",
+      "enabled": true,
+      "profile": "m",
+      "base": "https://www.reserved.com/rs/sr/snizenje/muskarci",
+      "sizePath": "/s/",
+      "categories": [
+        { "id": "jakne", "label": "Jakne", "slug": "jakne", "size": "S" },
+        { "id": "dzemperi", "label": "Džemperi", "slug": "sweaters", "size": "S" },
+        { "id": "dukserice", "label": "Dukserice", "slug": "sweatshirts", "size": "S" },
+        { "id": "majice", "label": "Majice", "slug": "t-shirts", "size": "S" },
+        { "id": "polo", "label": "Polo majice", "slug": "polo-majice", "size": "S" },
+        { "id": "kosulje", "label": "Košulje", "slug": "shirts", "size": "S" },
+        { "id": "sakoi", "label": "Sakoi", "slug": "jackets", "size": "S" },
+        { "id": "farmerice", "label": "Farmerice", "slug": "jeans", "size": "29" },
+        { "id": "pantalone", "label": "Pantalone", "slug": "trousers", "size": "29" },
+        { "id": "sorcevi", "label": "Šorcevi", "slug": "sorcevi", "size": "29" },
+        { "id": "patike", "label": "Obuća", "slug": "shoes", "size": "43" }
+      ]
+    }
+  }
+}
