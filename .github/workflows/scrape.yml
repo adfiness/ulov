@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ulov-scrape-${{ github.ref }}
+  group: ulov-${{ github.ref }}-${{ github.event.inputs.store }}-${{ github.event.inputs.only }}
   cancel-in-progress: false
 
 jobs:
