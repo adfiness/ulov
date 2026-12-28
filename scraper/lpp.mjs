@@ -78,6 +78,12 @@ async function discoverCategories(page, base, skip) {
 }
 
 async function discoverSizes(page) {
+  // noviji LPP sajtovi imaju sve velicine vec u strani: <input name="sizes" value="xs">
+  const direct = await page.evaluate(() => [...document.querySelectorAll('input[type=checkbox][name=sizes]')].map((c) => {
+    const b = c.closest('li,label') || c.parentElement;
+    return { label: ((b && b.innerText) || c.value || '').trim().split(/\n/)[0].trim(), value: c.value };
+  }).filter((x) => x.value)).catch(() => []);
+  if (direct.length) return direct;
   try {
     const btn = page.getByText(/^\s*veli[cč]ine\s*$/i).first();
     await btn.click({ timeout: 6000 }).catch(() => btn.click({ timeout: 4000, force: true }));
@@ -93,7 +99,7 @@ async function discoverSizes(page) {
       return out;
     });
     await page.keyboard.press('Escape').catch(() => {});
-    return sizes;
+    return sizes.map((x) => ({ label: x, value: x.toLowerCase() }));
   } catch {
     return null;
   }
@@ -119,11 +125,12 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
       const cat = { id: `${storeId}:${sec.profile}:${c.slug}`, store: storeId, profile: sec.profile, slug: c.slug, label: c.label, group, sizes: [], url: `${sec.base}/${c.slug}` };
       await open(page0, cat.url);
       let sizes = group === 'none' ? [] : await discoverSizes(page0);
-      if (group !== 'none' && (sizes === null || !sizes.length)) { sizes = (cfg.fallbackSizes[sec.profile] || {})[group] || []; log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
-      sizes = sizes.filter((s) => !s.includes('/'));
-      cat.sizes = sizes;
+      if (group !== 'none' && (sizes === null || !sizes.length)) { sizes = ((cfg.fallbackSizes[sec.profile] || {})[group] || []).map((x) => ({ label: x, value: x.toLowerCase() })); log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
+      // dvojne i opisne velicine (28/32, S STANDARD) preskacemo: retke su i samo prave guzvu
+      sizes = sizes.filter((x) => /^(\d{2,3}|[2-6]?X{0,3}[SML]|XXS|\d{2,3}[A-G])$/i.test(x.label));
+      cat.sizes = sizes.map((x) => x.label.toUpperCase());
       cats.push(cat);
-      if (sizes.length) for (const size of sizes) tasks.push({ cat, size });
+      if (sizes.length) for (const x of sizes) tasks.push({ cat, size: x.label.toUpperCase(), value: x.value });
       else tasks.push({ cat, size: null });
       await sleep(500);
     }
@@ -136,7 +143,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
     while (tasks.length && !blocked) {
       const t = tasks.shift();
       // velicina je deo adrese, malim slovima: .../jeans/s/29, .../jakne/s/xs
-      const variants = t.size ? [...new Set([t.size.toLowerCase(), t.size])] : [null];
+      const variants = t.size ? [...new Set([t.value || t.size.toLowerCase(), t.size])] : [null];
       let url = t.cat.url;
       try {
         let n = 0, ok = false;
@@ -145,7 +152,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
           const st = await open(page, url);
           if (st === 403 || st === 429 || st === 451) { blocked = true; break; }
           n = await loadAll(page);
-          ok = !v || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+          ok = !v || (await page.evaluate(() => /izbri[sš]i sve|obri[sš]i filtere/i.test(document.body.innerText || '')));
           if (n > 0 && ok) break;
         }
         if (blocked) break;
@@ -172,7 +179,7 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
             await page.waitForSelector('article', { timeout: 15000 }).catch(() => {});
             await loadAll(page);
             const after = await page.evaluate(() => location.href + '|' + document.querySelectorAll('article').length);
-            const still = !t.size || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+            const still = !t.size || (await page.evaluate(() => /izbri[sš]i sve|obri[sš]i filtere/i.test(document.body.innerText || '')));
             if (after === before || !still) { if (!still && !tailLogged) { tailLogged = true; log(`  ${t.cat.slug} ${t.size}: filter se izgubio na strani ${pg + 1} (${after})`); } break; }
             if (pg === 1 && !pageLogged) { pageLogged = true; log(`  ${t.cat.slug} ${t.size || ''}: strana 2 ucitana (${before} -> ${after})`); }
           }

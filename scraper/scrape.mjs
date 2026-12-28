@@ -22,7 +22,7 @@ async function runStore(browser, id, store) {
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   });
   // slike nam ne trebaju za citanje: brze je i laksie za sajt
-  await ctx.route('**/*', (r) => (['image', 'media', 'font'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
+  await ctx.route('**/*', (r) => (['media', 'font'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
   let res = { items: [], cats: [], blocked: false };
   try { res = await engine(ctx, id, store, CFG, log); }
   catch (e) { log(`${store.name}: greska ${e.message.split('\n')[0]}`); }

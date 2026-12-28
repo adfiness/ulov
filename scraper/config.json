@@ -63,12 +63,12 @@
         {
           "profile": "m",
           "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega",
-          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega/vidi-sve"
+          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-njega/jakne-i-kaputi"
         },
         {
           "profile": "z",
           "base": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju",
-          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju/vidi-sve"
+          "discoverAt": "https://www.cropp.com/rs/sr/posebna-ponuda/za-nju/jakne-i-kaputi"
         }
       ],
       "skipSlugs": [
