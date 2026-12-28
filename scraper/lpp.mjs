@@ -141,8 +141,10 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
         log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane (${list.length})`);
       }
       // dvojne i opisne velicine (28/32, S STANDARD) preskacemo: retke su i samo prave guzvu
-      sizes = sizes.filter((x) => /^(\d{2,3}|[2-6]?X{0,3}[SML]|XXS|\d{2,3}[A-G])$/i.test(x.label));
-      cat.sizes = sizes.map((x) => x.label.toUpperCase());
+      // dvojne velicine farmerki (28/32 = struk/duzina) vodimo po struku; opisne (S STANDARD) preskacemo
+      sizes = sizes.map((x) => { const m = x.label.match(/^(\d{2})\/\d{2}$/); return m ? { label: m[1], value: x.value } : x; })
+        .filter((x) => /^(\d{2,3}|[2-6]?X{0,3}[SML]|XXS|\d{2,3}[A-G])$/i.test(x.label));
+      cat.sizes = [...new Set(sizes.map((x) => x.label.toUpperCase()))];
       cats.push(cat);
       if (sizes.length) for (const x of sizes) tasks.push({ cat, size: x.label.toUpperCase(), value: x.value });
       if (sizes.length && c.alsoUnfiltered) tasks.push({ cat, size: null }); // i artikli bez velicine (torbe, kape...)

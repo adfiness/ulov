@@ -40,8 +40,9 @@
   function isNew(it) { return (it.changedAt || 0) > (S.prevVisit || (Date.now() - 864e5)); }
   function mySizes(it) {
     var want = P.sizes[it.group] || [];
-    if (it.group === 'none' || !it.sizes || !it.sizes.length) return null;      // artikal bez velicina
-    if (!want.length) return it.sizes;                                           // korisnik nije birao: sve
+    if (it.group === 'none') return null;                                        // torbe, kape...: velicina nije bitna
+    if (!want.length) return it.sizes && it.sizes.length ? it.sizes : null;      // korisnik nije birao: sve
+    if (!it.sizes || !it.sizes.length) return [];                                // odeca bez poznate velicine: ne prikazuj
     return it.sizes.filter(function (s) { return want.indexOf(s) >= 0; });
   }
   function visible(noSearch) {
