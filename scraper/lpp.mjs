@@ -1,0 +1,147 @@
+// Citac za LPP sajtove (Reserved i srodni). Za svaku sekciju (musko/zensko):
+// 1) otkrije kategorije sa strane snizenja, 2) za svaku kategoriju procita koje velicine postoje,
+// 3) otvori listu za svaku velicinu (adresa .../kategorija/s/VELICINA) i zabelezi artikle.
+import { extractInPage, idFromUrl } from './extract.mjs';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function dismissCookies(page) {
+  try {
+    await page.getByRole('button', { name: /pode[sš]avanja/i }).first().click({ timeout: 4000 });
+    await page.getByRole('button', { name: /sa[cč]uvaj odabrano/i }).first().click({ timeout: 4000 });
+  } catch {
+    await page.getByRole('button', { name: /^ok$/i }).first().click({ timeout: 2000 }).catch(() => {});
+  }
+  await sleep(400);
+}
+
+async function loadAll(page) {
+  let last = -1, same = 0;
+  for (let i = 0; i < 50 && same < 2; i++) {
+    const n = await page.locator('article').count();
+    same = n === last ? same + 1 : 0;
+    last = n;
+    await page.mouse.wheel(0, 5000);
+    await sleep(550);
+  }
+  return last;
+}
+
+async function open(page, url) {
+  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForSelector('article', { timeout: 15000 }).catch(() => {});
+  return resp ? resp.status() : 0;
+}
+
+function groupOf(cfg, slug, label) {
+  const t = (slug + ' ' + label).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const g of ['shoes', 'bottom', 'none']) if (new RegExp(cfg.groups[g]).test(t)) return g;
+  return 'top';
+}
+
+async function discoverCategories(page, base, skip) {
+  const found = await page.evaluate((b) => {
+    const out = {};
+    for (const a of document.querySelectorAll('a[href]')) {
+      const href = a.href.split('?')[0].split('#')[0].replace(/\/+$/, '');
+      if (!href.startsWith(b + '/')) continue;
+      const rest = href.slice(b.length + 1);
+      if (!rest || rest.includes('/')) continue; // samo prvi nivo ispod sekcije
+      const label = (a.textContent || '').trim().replace(/\s+/g, ' ');
+      if (label && !out[rest]) out[rest] = label;
+    }
+    return out;
+  }, base);
+  return Object.entries(found).filter(([slug]) => !skip.includes(slug)).map(([slug, label]) => ({ slug, label }));
+}
+
+async function discoverSizes(page) {
+  try {
+    const btn = page.getByText(/^\s*veli[cč]ine\s*$/i).first();
+    await btn.click({ timeout: 6000 }).catch(() => btn.click({ timeout: 4000, force: true }));
+    await page.waitForSelector('input[type=checkbox]', { timeout: 5000 });
+    const sizes = await page.evaluate(() => {
+      const out = [];
+      for (const c of document.querySelectorAll('input[type=checkbox]')) {
+        const box = c.closest('li') || c.parentElement;
+        const t = ((box && box.innerText) || '').trim().split(/\n/)[0].trim();
+        if (t && t.length <= 8 && !out.includes(t)) out.push(t);
+      }
+      return out;
+    });
+    await page.keyboard.press('Escape').catch(() => {});
+    return sizes;
+  } catch {
+    return null;
+  }
+}
+
+export async function scrapeLpp(ctx, storeId, store, cfg, log) {
+  const tasks = [];      // { profile, cat, size|null }
+  const cats = [];       // katalog kategorija za aplikaciju
+  const items = new Map();
+  let blocked = false, pagesRead = 0;
+
+  const page0 = await ctx.newPage();
+  for (const sec of store.sections) {
+    const st = await open(page0, sec.base);
+    if (st === 403 || st === 429) { blocked = true; break; }
+    if (!cats.length) await dismissCookies(page0);
+    const list = await discoverCategories(page0, sec.base, store.skipSlugs || []);
+    log(`${store.name} ${sec.profile}: ${list.length} kategorija (${list.map((c) => c.slug).join(', ')})`);
+    for (const c of list) {
+      const group = groupOf(cfg, c.slug, c.label);
+      const cat = { id: `${storeId}:${sec.profile}:${c.slug}`, store: storeId, profile: sec.profile, slug: c.slug, label: c.label, group, sizes: [], url: `${sec.base}/${c.slug}` };
+      await open(page0, cat.url);
+      let sizes = group === 'none' ? [] : await discoverSizes(page0);
+      if (sizes === null) { sizes = (cfg.fallbackSizes[sec.profile] || {})[group] || []; log(`  ${c.slug}: velicine nisu procitane, koristim podrazumevane`); }
+      sizes = sizes.filter((s) => !s.includes('/'));
+      cat.sizes = sizes;
+      cats.push(cat);
+      if (sizes.length) for (const size of sizes) tasks.push({ cat, size });
+      else tasks.push({ cat, size: null });
+      await sleep(500);
+    }
+  }
+  await page0.close();
+  log(`${store.name}: ${tasks.length} strana za citanje`);
+
+  async function worker() {
+    const page = await ctx.newPage();
+    while (tasks.length && !blocked) {
+      const t = tasks.shift();
+      const url = t.size ? `${t.cat.url}/s/${encodeURIComponent(t.size)}` : t.cat.url;
+      try {
+        const st = await open(page, url);
+        if (st === 403 || st === 429) { blocked = true; break; }
+        const n = await loadAll(page);
+        const ok = !t.size || (await page.evaluate(() => /izbri[sš]i sve/i.test(document.body.innerText || '')));
+        if (n > 0 && ok) {
+          const rows = await page.evaluate(extractInPage);
+          for (const r of rows) {
+            if (!r.url || !r.name || !(r.price > 0)) continue;
+            const id = idFromUrl(storeId, r.url);
+            let it = items.get(id);
+            if (!it) {
+              it = { id, store: storeId, profile: t.cat.profile, cat: t.cat.slug, group: t.cat.group, name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, sizes: [] };
+              items.set(id, it);
+            }
+            if (t.size && !it.sizes.includes(t.size)) it.sizes.push(t.size);
+          }
+          if (n >= 150) log(`  ${t.cat.slug} ${t.size || ''}: ${n} artikala, moguce da ih ima jos`);
+        } else if (t.size) {
+          // velicina vise ne postoji u ovoj kategoriji
+          t.cat.sizes = t.cat.sizes.filter((s) => s !== t.size);
+        }
+        pagesRead++;
+      } catch (e) {
+        log(`  greska ${url}: ${e.message.split('\n')[0]}`);
+      }
+      await sleep(700 + Math.random() * 900);
+    }
+    await page.close();
+  }
+  await Promise.all(Array.from({ length: cfg.concurrency || 3 }, worker));
+  log(`${store.name}: procitano ${pagesRead} strana, ${items.size} artikala`);
+  return { items: [...items.values()], cats, blocked };
+}

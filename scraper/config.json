@@ -2,26 +2,30 @@
   "ulovTopShare": 0.15,
   "ulovMinScore": 35,
   "historyDays": 120,
+  "concurrency": 3,
   "stores": {
     "reserved": {
       "name": "Reserved",
+      "engine": "lpp",
       "enabled": true,
-      "profile": "m",
-      "base": "https://www.reserved.com/rs/sr/snizenje/muskarci",
-      "sizePath": "/s/",
-      "categories": [
-        { "id": "jakne", "label": "Jakne", "slug": "jakne", "size": "S" },
-        { "id": "dzemperi", "label": "Džemperi", "slug": "sweaters", "size": "S" },
-        { "id": "dukserice", "label": "Dukserice", "slug": "sweatshirts", "size": "S" },
-        { "id": "majice", "label": "Majice", "slug": "t-shirts", "size": "S" },
-        { "id": "polo", "label": "Polo majice", "slug": "polo-majice", "size": "S" },
-        { "id": "kosulje", "label": "Košulje", "slug": "shirts", "size": "S" },
-        { "id": "sakoi", "label": "Sakoi", "slug": "jackets", "size": "S" },
-        { "id": "farmerice", "label": "Farmerice", "slug": "jeans", "size": "29" },
-        { "id": "pantalone", "label": "Pantalone", "slug": "trousers", "size": "29" },
-        { "id": "sorcevi", "label": "Šorcevi", "slug": "sorcevi", "size": "29" },
-        { "id": "patike", "label": "Obuća", "slug": "shoes", "size": "43" }
-      ]
+      "sections": [
+        { "profile": "m", "base": "https://www.reserved.com/rs/sr/snizenje/muskarci" },
+        { "profile": "z", "base": "https://www.reserved.com/rs/sr/snizenje/zene" }
+      ],
+      "skipSlugs": ["see-all", "pogledaj-sve"]
     }
+  },
+  "planned": [
+    { "id": "bershka", "name": "Bershka" },
+    { "id": "ff", "name": "Fashion&Friends" }
+  ],
+  "groups": {
+    "shoes": "shoes|cipele|obuc|patike|cizme|sandale",
+    "bottom": "jeans|farmer|trousers|pantalon|sorc|short|skirt|sukn|helank|leggings",
+    "none": "accessor|dodaci|torb|kape|nakit|carape|parfem|kozmet"
+  },
+  "fallbackSizes": {
+    "m": { "top": ["XS", "S", "M", "L", "XL", "XXL"], "bottom": ["28", "29", "30", "31", "32", "33", "34", "36", "38"], "shoes": ["40", "41", "42", "43", "44", "45", "46"] },
+    "z": { "top": ["XS", "S", "M", "L", "XL"], "bottom": ["32", "34", "36", "38", "40", "42", "44"], "shoes": ["36", "37", "38", "39", "40", "41"] }
   }
 }

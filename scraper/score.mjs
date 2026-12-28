@@ -14,7 +14,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export function scoreItems(items, history) {
   const byCat = new Map();
   for (const it of items) {
-    const k = it.store + '/' + it.cat;
+    const k = it.store + '/' + it.profile + '/' + it.cat;
     if (!byCat.has(k)) byCat.set(k, []);
     byCat.get(k).push(it.price);
   }
@@ -22,7 +22,7 @@ export function scoreItems(items, history) {
 
   for (const it of items) {
     const disc = it.old > it.price ? (it.old - it.price) / it.old : 0;
-    const catMed = med.get(it.store + '/' + it.cat) || it.price;
+    const catMed = med.get(it.store + '/' + it.profile + '/' + it.cat) || it.price;
     // koliko je jeftiniji od tipicnog artikla na snizenju u istoj kategoriji
     const cheaper = clamp(1 - it.price / catMed, 0, 0.6) / 0.6;
     const saved = clamp((it.old - it.price) / 5000, 0, 1);
