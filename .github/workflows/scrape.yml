@@ -1,0 +1,34 @@
+name: ULOV provera cena
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # na svaka 3 sata
+  workflow_dispatch:           # i rucno, dugmetom "Run workflow"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ulov-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node scraper/scrape.mjs
+      - name: Sacuvaj podatke
+        if: always()
+        run: |
+          git config user.name "ulov-bot"
+          git config user.email "ulov-bot@users.noreply.github.com"
+          git add -A docs/data data
+          git diff --cached --quiet || git commit -m "ulov: nove cene"
+          git push
