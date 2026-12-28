@@ -31,4 +31,5 @@ jobs:
           git config user.email "ulov-bot@users.noreply.github.com"
           git add -A docs/data data
           git diff --cached --quiet || git commit -m "ulov: nove cene"
+          git pull --rebase --autostash -q || true
           git push

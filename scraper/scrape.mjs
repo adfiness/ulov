@@ -63,6 +63,7 @@ async function main() {
   const history = readJson(HIST_FILE, {});
   const prev = readJson(OUT_FILE, { items: [] });
   const prevById = new Map(prev.items.map((i) => [i.id, i]));
+  const prevStores = new Set(prev.items.map((i) => i.store));
   const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
   const ctx = await browser.newContext({
     locale: 'sr-RS',
@@ -120,7 +121,9 @@ async function main() {
     it.firstSeen = h.first;
     const p = prevById.get(it.id);
     // "novo" = prvi put vidjen ili je cena pala od prosle provere
-    it.changedAt = !p ? now : it.price < p.price ? now : p.changedAt || h.first;
+    // pri prvoj proveri radnje nista nije "novo", inace bi sve bilo oznaceno
+    const firstRun = !prevStores.has(it.store);
+    it.changedAt = !p ? (firstRun ? 0 : now) : it.price < p.price ? now : p.changedAt || 0;
     history[it.id] = h;
   }
   scoreItems(unique, history);

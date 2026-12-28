@@ -96,7 +96,10 @@
     h += '<a class="hero" href="#new"><div class="r1"><div class="n">' + fresh.length + '</div><div class="t"><small>DANAŠNJI ULOV</small><b>' +
       (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
       '<div class="r2"><span>' + esc(strip || 'AŽURIRANO ' + ago(S.data.updated).toUpperCase()) + (maxOff ? ' · NAJVEĆE <span class="lime">−' + maxOff + '%</span>' : '') +
-      '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div></a>';
+      '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>' +
+      '<div class="stats"><div><b>' + items.filter(function (i) { return i.ulov; }).length + '</b><small>DOBRIH ULOVA</small></div><div><b>−' + maxOff + '%</b><small>NAJVEĆI POPUST</small></div><div><b>' + items.length + '</b><small>ARTIKALA U TVOJOJ VELIČINI</small></div></div></a>';
+    var tk = best.map(function (it) { return '−' + it.off + '% ' + esc(it.name.toUpperCase()) + ' ' + rsd(it.price) + ' RSD ↘ '; }).join('');
+    h += '<div class="tick" aria-hidden="true"><div class="run"><span>' + tk + '</span><span>' + tk + '</span></div></div>';
     h += '<div class="chips">' +
       '<button class="chip' + (S.storeFilter === 'all' ? ' on' : '') + '" data-act="store" data-id="all">SVE</button>' +
       '<button class="chip' + (S.storeFilter === 'reserved' ? ' on' : '') + '" data-act="store" data-id="reserved">RESERVED</button>' +
@@ -180,7 +183,7 @@
   }
 
   /* ---------- ruter ---------- */
-  function route() {
+  function route(animate) {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var tab = 'home', html;
     if (h.indexOf('i-') === 0) html = item(h.slice(2));
@@ -199,16 +202,32 @@
       ['saved', 'saved', 'SAČUVANO', '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'],
       ['watch', 'watch', 'PRAĆENJE', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
       ['settings', 'settings', 'PODEŠAV.', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
-    $nav.innerHTML = T.map(function (t) { return '<a href="#' + t[1] + '" class="' + (t[0] === tab ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg>' + t[2] + '</a>'; }).join('');
+    $nav.innerHTML = '<a class="nbrand" href="#">' + LOGO + '<b>ULOV</b><small>LOVAC NA SNIŽENJA</small></a>' + T.map(function (t) { return '<a href="#' + t[1] + '" class="' + (t[0] === tab ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg><span>' + t[2] + '</span></a>'; }).join('') +
+      '<div class="nfoot"><div class="prof"><button class="sq' + (S.profile === 'm' ? ' on' : '') + '" data-act="profile" data-id="m" aria-label="Muškarci">M</button><button class="sq' + (S.profile === 'z' ? ' on' : '') + '" data-act="profile" data-id="z" aria-label="Žene">Ž</button></div><small>Ažurirano ' + ago(S.data.updated) + '</small></div>';
+    if (animate) enter();
+  }
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function enter() {
+    if (REDUCED) return;
+    $app.classList.remove('in'); void $app.offsetWidth; $app.classList.add('in');
+    var n = $app.querySelector('.hero .n');
+    if (n) {
+      var target = parseInt(n.textContent, 10) || 0, t0 = performance.now();
+      if (target > 0) (function step(t) {
+        var k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+        n.textContent = Math.round(target * e);
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }
   }
   var lastHash = null;
-  window.addEventListener('hashchange', function () { route(); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
+  window.addEventListener('hashchange', function () { route(true); if (location.hash !== lastHash) window.scrollTo(0, 0); lastHash = location.hash; });
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     e.preventDefault();
-    if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) S.saved[id] = it; } store.set('saved', S.saved); }
+    if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) S.saved[id] = it; } store.set('saved', S.saved); var pop = id; }
     else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); if (b.getAttribute('data-back')) { history.back(); return; } }
     else if (act === 'unhide') { S.hidden = {}; store.set('hidden', S.hidden); }
     else if (act === 'profile') { S.profile = id; store.set('profile', id); }
@@ -216,6 +235,7 @@
     else if (act === 'sort') S.sort = id;
     else if (act === 'onlyulov') { S.onlyUlov = !S.onlyUlov; store.set('onlyUlov', S.onlyUlov); }
     var y = window.scrollY; route(); window.scrollTo(0, y);
+    if (pop && S.saved[pop]) { var hb = $app.querySelector('.heart[data-id="' + pop.replace(/"/g, '') + '"]'); if (hb) hb.classList.add('pop'); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'tgt') return;
@@ -227,7 +247,7 @@
   /* ---------- start ---------- */
   var t0 = Date.now();
   function done() {
-    route();
+    route(true);
     var wait = Math.max(0, 2300 - (Date.now() - t0));
     if (sessionStorageSeen()) wait = 0;
     setTimeout(function () { var i = document.getElementById('intro'); if (i) { i.classList.add('out'); setTimeout(function () { i.remove(); }, 400); } }, wait);
