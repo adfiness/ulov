@@ -36,7 +36,7 @@ export default async function scrapeNb(ctx, storeId, store, cfg, log) {
     const page = await ctx.newPage();
     while (tasks.length && !blocked) {
       const t = tasks.shift();
-      let url = `${t.sec.url}${t.sec.url.includes('?') ? '&' : '?'}${store.sizeParam || 'sizeEU'}=${encodeURIComponent(t.size)}`;
+      let url = `${t.sec.url.replace(/\/+$/, '')}/?${store.sizeParam || 'sizeEU'}=${encodeURIComponent(t.size)}`;
       const seen = new Set();
       for (let pg = 1; pg <= (store.maxPages || 15) && url && !seen.has(url); pg++) {
         seen.add(url);

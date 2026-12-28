@@ -150,13 +150,8 @@
       "sections": [
         {
           "profile": "m",
-          "url": "https://www.sportvision.rs/proizvodi/sportvision-snizenje-muskarci",
+          "url": "https://www.sportvision.rs/patike/sportvision-snizenje-muskarci",
           "sizes": [
-            "S",
-            "M",
-            "L",
-            "XL",
-            "2XL",
             "40",
             "41",
             "42",
@@ -167,20 +162,163 @@
           ]
         },
         {
-          "profile": "z",
-          "url": "https://www.sportvision.rs/proizvodi/sportvision-snizenje-zene",
+          "profile": "m",
+          "url": "https://www.sportvision.rs/cipele-i-cizme/sportvision-snizenje-muskarci",
           "sizes": [
-            "XS",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/kopacke/sportvision-snizenje-muskarci",
+          "sizes": [
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/dukserica/sportvision-snizenje-muskarci",
+          "sizes": [
             "S",
             "M",
             "L",
             "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/donji-delovi-trenerke/sportvision-snizenje-muskarci",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/jakne-i-prsluci/sportvision-snizenje-muskarci",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/majice/sportvision-snizenje-muskarci",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.sportvision.rs/sorcevi/sportvision-snizenje-muskarci",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/patike/sportvision-snizenje-zene",
+          "sizes": [
             "36",
             "37",
             "38",
             "39",
             "40",
             "41"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/cipele-i-cizme/sportvision-snizenje-zene",
+          "sizes": [
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/dukserica/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/helanke/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/donji-delovi-trenerke/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/jakne-i-prsluci/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.sportvision.rs/majice/sportvision-snizenje-zene",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
           ]
         }
       ]
