@@ -72,7 +72,8 @@ export default async function scrapeNb(ctx, storeId, store, cfg, log) {
             const id = storeId + ':' + (m ? m[1] : r.url.split('/').pop());
             let it = items.get(id);
             if (!it) { it = { id, store: storeId, profile: t.sec.profile, cat, name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, sizes: [] }; items.set(id, it); }
-            if (!it.sizes.includes(t.size)) { it.sizes.push(t.size); fresh++; }
+            const label = t.size === '2XL' ? 'XXL' : t.size; // isto ime velicine kao u ostalim radnjama
+            if (!it.sizes.includes(label)) { it.sizes.push(label); fresh++; }
           }
           if (!res.rows.length || !fresh) break; // prazna strana ili sve vec vidjeno: kraj liste
           // sledeca strana: link ako postoji, inace uobicajeni oblik adrese .../page-2/
