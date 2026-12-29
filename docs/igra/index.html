@@ -733,7 +733,7 @@ body:before{height:100lvh;bottom:auto}
   }
   function sprite(kind, px, blink) {
     var key = kind + '_' + px + (blink ? 'b' : ''), c = SPR[key]; if (c) return c;
-    var K_ = KINDS[kind], im = blink ? K_.blink : K_.fg; if (!(im.complete && im.naturalWidth)) return null;
+    var K_ = KINDS[kind]; if (!K_) return null; var im = blink ? K_.blink : K_.fg; if (!(im.complete && im.naturalWidth)) return null;
     c = mk(px); var x = c.getContext('2d'), m = body(x, px, K_.bg), sz = m.h - Math.round(px * 0.05);
     x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, m.h * 0.78, px, m.h * 0.22);
     x.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, (px - sz) / 2, (m.h - sz) / 2, sz, sz);
