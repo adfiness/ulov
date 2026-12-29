@@ -483,6 +483,24 @@
           "path": "sale/sale-zene-all"
         }
       ]
+    },
+    "ccc": {
+      "name": "CCC",
+      "engine": "ccc",
+      "kind": "obuca",
+      "enabled": false,
+      "origin": "https://ccc.eu/rs",
+      "delayMs": 1300,
+      "sections": [
+        {
+          "profile": "m",
+          "listing": "muskarci/medusezonski-popusti"
+        },
+        {
+          "profile": "z",
+          "listing": "zene/medusezonski-popusti"
+        }
+      ]
     }
   },
   "planned": [
