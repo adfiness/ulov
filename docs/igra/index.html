@@ -387,7 +387,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 
   /* ---------- tok poteza ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, REDUCED ? Math.min(ms, 40) : ms); }); }
-  function settle() { return new Promise(function (res) { (function chk() { var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
+  function settle() { var gS = G; return new Promise(function (res) { (function chk() { if (G !== gS) { res(); return; } var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
   function hitBox(t) {
     t.hp--; t.s = 1.18; burst(t.c, t.r, '#c98a4b', 6);
     if (t.hp > 0) return;
@@ -422,7 +422,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   }
   function addScore(n, r, c) { G.score += n; if (r != null) G.floats.push({ x: c, y: r, t: performance.now(), txt: '+' + n }); }
   async function resolve(prefer) {
-    G.cascade = 0;
+    var gR = G; G.cascade = 0;
     for (;;) {
       var groups = findGroups(); if (!groups.length) break;
       G.cascade++; G.wave = (G.wave || 0) + 1;
@@ -442,8 +442,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
       if (G.cascade === 3) praise('DOBRO!'); else if (G.cascade === 4) praise('SJAJNO!'); else if (G.cascade === 5) praise('BRUTALNO!'); else if (G.cascade >= 6 && G.cascade % 2 === 0) praise('ČOPOR!');
       SFX.pop(G.cascade); if (beams.length) { SFX.blast(); G.shake = 9; buzz(22); } else buzz(8);
       hud(); prefer = null;
-      await wait(190);
-      G.dying = []; drop(); await settle(); await wait(60);
+      await wait(190); if (G !== gR) return;
+      G.dying = []; drop(); await settle(); if (G !== gR) return; await wait(60); if (G !== gR) return;
     }
   }
   async function fire(cells) {           // aktiviranje posebnih figura potezom
@@ -451,7 +451,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     G.beams = G.beams.concat(beams.map(function (b) { b.t = performance.now(); return b; }));
     all.forEach(function (p) { n += clearCells([p], null); });
     addScore(n * 12, all[0][0], all[0][1]); SFX.blast(); G.shake = 11; buzz(28); hud();
-    await wait(210); G.dying = []; drop(); await settle(); await wait(60);
+    var gF = G; await wait(210); if (G !== gF) return; G.dying = []; drop(); await settle(); if (G !== gF) return; await wait(60);
   }
   async function trySwap(a, b) {
     if (G.busy || G.over || !a || !b) return;
