@@ -13,6 +13,23 @@ on:
         description: "1 = strana proizvoda"
         required: false
         default: ""
+      deep:
+        description: "1 = mrezni JSON i inline skripte"
+        required: false
+        default: ""
+      grep:
+        description: "regex za pretragu HTML-a"
+        required: false
+        default: ""
+      greplen:
+        required: false
+        default: "300"
+      grepmax:
+        required: false
+        default: "12"
+      netlen:
+        required: false
+        default: "500"
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -29,3 +46,8 @@ jobs:
           URLS: ${{ github.event.inputs.urls }}
           PROBE: ${{ github.event.inputs.probe }}
           PRODUCT: ${{ github.event.inputs.product }}
+          DEEP: ${{ github.event.inputs.deep }}
+          GREP: ${{ github.event.inputs.grep }}
+          GREPLEN: ${{ github.event.inputs.greplen }}
+          GREPMAX: ${{ github.event.inputs.grepmax }}
+          NETLEN: ${{ github.event.inputs.netlen }}

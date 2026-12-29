@@ -7,6 +7,16 @@ const ctx = await browser.newContext({ locale: 'sr-RS', timezoneId: 'Europe/Belg
   userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
 for (const url of urls) {
   const page = await ctx.newPage();
+  const net = [];
+  if (process.env.DEEP) page.on('response', async (r) => {
+    try {
+      const ct = r.headers()['content-type'] || '', rt = r.request().resourceType();
+      if (!/json/i.test(ct) && !['xhr', 'fetch'].includes(rt)) return;
+      if (/google|facebook|doubleclick|clarity|hotjar|tiktok|criteo|onetrust|cookiebot|sentry|analytics/i.test(r.url())) return;
+      const b = await r.text().catch(() => '');
+      net.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 300)} [${ct.split(';')[0]} ${b.length}] ${r.request().postData() ? 'POST:' + r.request().postData().slice(0, 600) : ''}\n      ${b.replace(/\s+/g, ' ').slice(0, +(process.env.NETLEN || 500))}`);
+    } catch {}
+  });
   try {
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(5000);
@@ -46,6 +56,18 @@ for (const url of urls) {
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    if (process.env.DEEP) {
+      for (const n of net.slice(0, 60)) console.log('  NET ' + n);
+      const scr = await page.evaluate(() => [...document.querySelectorAll('script:not([src])')].map((x) => ({ id: x.id || '', type: x.type || '', len: x.textContent.length, head: x.textContent.replace(/\s+/g, ' ').slice(0, 260) })).filter((x) => x.len > 1500 || /json/i.test(x.type)).slice(0, 30));
+      for (const x of scr) console.log(`  SCRIPT #${x.id} ${x.type} len ${x.len}: ${x.head}`);
+      console.log('  HEADERS ' + JSON.stringify(resp ? resp.headers() : {}).slice(0, 900));
+    }
+    if (process.env.GREP) {
+      const html = await page.content(); const re = new RegExp(process.env.GREP, 'gi'); let k = 0;
+      const W = +(process.env.GREPLEN || 300);
+      for (const m of html.matchAll(re)) { if (k++ >= +(process.env.GREPMAX || 12)) break; console.log('  GREP@' + m.index + ' ' + html.slice(Math.max(0, m.index - W / 3), m.index + W).replace(/\s+/g, ' ')); }
+      console.log('  GREP ukupno ' + [...html.matchAll(re)].length);
+    }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
         const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));
