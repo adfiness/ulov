@@ -76,7 +76,8 @@ export default async function scrapeAkinon(ctx, storeId, store, cfg, log) {
           seen++;
           if (p.attributes && String(p.attributes.filterable_size) === size) same++;
           if (p.in_stock) stock++;
-          if (!onSale(p) || p.in_stock === false) continue;
+          // prikazana varijanta cesto nije trazena velicina, pa njen in_stock ne govori o toj velicini: verujemo filteru
+          if (!onSale(p)) continue;
           const id = `${storeId}:${keyOf(p)}`;
           let it = items.get(id);
           if (!it) {
