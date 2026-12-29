@@ -1,5 +1,5 @@
 // Cuva ljusku aplikacije da se otvara i bez mreze. Podaci se uvek traze sveze.
-const CACHE = 'ulov-v16';
+const CACHE = 'ulov-v17';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

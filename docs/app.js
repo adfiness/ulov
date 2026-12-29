@@ -11,7 +11,7 @@
     }
   };
   var SYNCED = { prefs: 1, saved: 1, hidden: 1, watch: 1, game: 1, profile: 1 };
-  var DEF = { done: false, gender: 'm', sizes: { top: [], bottom: [], shoes: [] }, storesOff: {}, catsOff: {}, minOff: 0, onlyUlov: false };
+  var DEF = { done: false, gender: 'm', sizes: { top: [], bottom: [], shoes: [] }, storesOff: {}, catsOff: {}, scOff: {}, minOff: 0, onlyUlov: false };
   var P = store.get('prefs', null) || DEF;
   for (var k0 in DEF) if (!(k0 in P)) P[k0] = DEF[k0];
   var S = {
@@ -55,6 +55,7 @@
     var q = noSearch ? '' : norm(S.q.trim());
     return S.data.items.filter(function (it) {
       if (it.profile !== P.gender || S.hidden[it.id] || P.storesOff[it.store] || P.catsOff[it.cat]) return false;
+      if (P.scOff[it.store] && P.scOff[it.store][it.cat]) return false;
       if (S.storeFilter !== 'all' && it.store !== S.storeFilter) return false;
       if (P.onlyUlov && !it.ulov) return false;
       if ((it.off || 0) < P.minOff) return false;
@@ -187,7 +188,7 @@
       if (S.data.stores[id].profiles.indexOf(P.gender) < 0 || P.storesOff[id]) return;
       chips += '<button class="chip' + (S.storeFilter === id ? ' on' : '') + '" data-act="store" data-id="' + esc(id) + '">' + esc(storeName(id).toUpperCase()) + '</button>';
     });
-    (S.data.planned || []).forEach(function (p) { chips += '<button class="chip" disabled>' + esc(p.name.toUpperCase()) + ' · USKORO</button>'; });
+    chips += '<a class="chip edit" href="#stores">+ MOJE RADNJE</a>';
     h += '<div class="chips">' + chips + '</div>';
     h += '<div class="sec"><h2>NAJJAČI ULOV</h2><a class="lime" href="#best">VIDI SVE →</a></div><div class="rail">' + best.map(function (it) {
       return '<a href="#i-' + encodeURIComponent(it.id) + '"><div class="ph stripes">' + img(it) + (it.off > 0 ? '<span class="off" style="font-size:20px;padding:5px 6px 4px">−' + it.off + '%</span>' : '') +
@@ -239,7 +240,7 @@
   function watch() {
     var ids = Object.keys(S.watch), al = alerts(), fresh = visible(true).filter(isNew).length;
     var h = top('PRAĆENJE', 'obaveštenja i ciljne cene');
-    h += '<div class="grp" style="margin-top:0">OBAVEŠTENJA</div>';
+    h += '<div class="cols"><div><div class="grp" style="margin-top:0">OBAVEŠTENJA</div>';
     if (!al.length && !fresh) h += '<div class="row"><div>Nema novosti<small>ovde stižu dostignute ciljne cene i pojeftinjenja sačuvanih artikala</small></div></div>';
     if (fresh) h += '<a class="row" href="#new"><div>' + fresh + ' novih sniženja u tvojoj veličini<small>od tvoje poslednje posete</small></div><span class="pill">VIDI</span></a>';
     al.forEach(function (a) {
@@ -247,39 +248,69 @@
         (a.kind === 'cilj' ? 'Pala na ' + rsd(a.it.price) + ' RSD · tvoj cilj ' + rsd(a.was) + ' RSD<br><span class="pill" style="display:inline-block;margin-top:8px">CILJ DOSTIGNUT</span>'
           : 'Sada ' + rsd(a.it.price) + ' RSD · kad si sačuvao ' + rsd(a.was) + ' RSD<br><span class="pill" style="display:inline-block;margin-top:8px">POJEFTINILO</span>') + '</div></a>';
     });
-    h += '<div class="grp">CILJNE CENE</div>';
-    if (!ids.length) return h + '<div class="row"><div>Još ništa ne pratiš<small>otvori artikal i upiši cenu ispod koje želiš da ga kupiš</small></div></div>';
+    h += '</div><div><div class="grp" style="margin-top:0">CILJNE CENE</div>';
+    if (!ids.length) return h + '<div class="row"><div>Još ništa ne pratiš<small>otvori artikal i upiši cenu ispod koje želiš da ga kupiš</small></div></div></div></div>';
     return h + ids.map(function (id) {
       var it = byId(id), t = S.watch[id]; if (!it) return '';
       var hit = it.price <= t;
       return '<a class="wrow" href="#i-' + encodeURIComponent(id) + '"><div class="ph stripes">' + img(it) + '</div><div class="in"><b>' + esc(it.name) + '</b>Sada ' + rsd(it.price) + ' RSD · cilj ' + rsd(t) + ' RSD<br>' +
         (hit ? '<span class="pill" style="display:inline-block;margin-top:8px">CILJ DOSTIGNUT</span>' : '<span class="mute">fali još ' + rsd(it.price - t) + ' RSD</span>') + '</div></a>';
-    }).join('');
+    }).join('') + '</div></div>';
+  }
+  function myStores() { return Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }); }
+  function storeCats(id) {
+    var cn = {}; S.data.items.forEach(function (it) { if (it.profile === P.gender && it.store === id) cn[it.cat] = (cn[it.cat] || 0) + 1; });
+    return UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) { return { id: u[0], label: u[1], n: cn[u[0]] }; });
+  }
+  function storeDetail(id, cls) {
+    var cats = storeCats(id), off = P.scOff[id] || {}, dis = !!P.storesOff[id];
+    var h = '<div class="sdet ' + cls + '"><div class="grp" style="margin-top:0">KATEGORIJE U RADNJI ' + esc(storeName(id).toUpperCase()) + '</div>';
+    if (dis) return h + '<div class="row"><div>Radnja je isključena<small>uključi je da biraš kategorije</small></div></div></div>';
+    if (!cats.length) return h + '<div class="row"><div>Nema artikala<small>za ovaj profil trenutno nema ponude</small></div></div></div>';
+    h += '<div class="catpick">' + cats.map(function (c) {
+      var on = !off[c.id];
+      return '<button class="cp' + (on ? ' on' : '') + '" data-act="sctog" data-id="' + esc(id) + '|' + c.id + '" aria-pressed="' + on + '"><span>' + esc(c.label) + '</span><small>' + c.n + '</small></button>';
+    }).join('') + '</div><div class="two" style="margin-top:8px"><button class="btn" data-act="scall" data-id="' + esc(id) + '">UKLJUČI SVE</button><button class="btn" data-act="scnone" data-id="' + esc(id) + '">ISKLJUČI SVE</button></div></div>';
+    return h;
+  }
+  function stores() {
+    var ids = myStores(), rep = S.data.stores;
+    if (!S.selStore || ids.indexOf(S.selStore) < 0) S.selStore = ids[0];
+    var nOn = ids.filter(function (id) { return !P.storesOff[id]; }).length;
+    var h = top('MOJE RADNJE', 'pratiš ' + nOn + ' od ' + ids.length + ' · izaberi radnje i kategorije u svakoj');
+    h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + ids.map(function (id) {
+      var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0, offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
+      return '<div class="row srow' + (sel ? ' sel' : '') + '"><button class="spick" data-act="storesel" data-id="' + esc(id) + '" aria-expanded="' + sel + '"><b>' + esc(storeName(id)) + '</b><small>' +
+        (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala') + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id) + '</div>' +
+        (sel ? storeDetail(id, 'm') : '');
+    }).join('') + '</div>';
+    if ((S.data.planned || []).length) h += '<div class="grp">USKORO</div><div class="list">' + S.data.planned.map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>';
+    h += '</div><div>' + (S.selStore ? storeDetail(S.selStore, 'd') : '') + '<p class="mute" style="font-size:12px;margin:14px 0 0">Kategorija isključena ovde nestaje samo iz te radnje. Da je sakriješ svuda, koristi KATEGORIJE u podešavanjima.</p></div></div>';
+    return h;
   }
   function tog(on, act, id) { return '<button class="tg' + (on ? ' on' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '"><i></i></button>'; }
   function settings() {
     var rep = S.data.stores, nHidden = Object.keys(S.hidden).length;
-    var h = top('PODEŠAVANJA') + '<div class="cols"><div><div class="grp" style="margin-top:0">ZA KOGA</div>' + genderPicker() + '<div class="grp">MOJE VELIČINE</div><p class="mute" style="font-size:12px;margin:0">Više veličina odjednom je u redu. Prazna grupa znači: prikaži sve.</p>' + sizePicker();
+    var h = top('PODEŠAVANJA') + '<div class="cols set"><div><div class="grp" style="margin-top:0">ZA KOGA</div>' + genderPicker() + '<div class="grp">MOJE VELIČINE</div><p class="mute" style="font-size:12px;margin:0">Više veličina odjednom je u redu. Prazna grupa znači: prikaži sve.</p>' + sizePicker();
     var cn = {};
     S.data.items.forEach(function (it) { if (it.profile === P.gender && !P.storesOff[it.store]) cn[it.cat] = (cn[it.cat] || 0) + 1; });
     var catsHtml = '<div class="grp">KATEGORIJE</div><p class="mute" style="font-size:12px;margin:0">Isključi ono što ne želiš da gledaš.</p><div class="catpick">' + UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) {
       var on = !P.catsOff[u[0]];
       return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
     }).join('') + '</div>';
+    var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><div class="row"><div>Poslednja provera cena<small>ide na svaka tri sata</small></div><b>' + ago(S.data.updated) + '</b></div>' +
+      '<div class="row"><div>Obaveštenja<small>stižu u sledećoj verziji; do tada gledaj oznaku NOVO</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div></div>';
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><div>Samo dobri ulovi<small>prikaži samo ono što je ocenjeno kao dobra kupovina</small></div>' + tog(P.onlyUlov, 'onlyulov', '') + '</div>' +
-      '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="unhide">VRATI SVE</button></div></div>' + catsHtml + '</div><div>';
+      '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn sm" data-act="unhide">VRATI SVE</button></div></div>' + stanjeHtml + '</div><div>';
     h += '<div class="grp" style="margin-top:0">NALOG</div><a class="me link" href="#account"><div class="mav">' + avatar(myAv(), 56) + '</div><div class="min"><b>' + esc(myNick()) + '</b><small>' + rank().name + ' · ' + (A.user ? esc(A.user.email || 'prijavljen') : 'nisi prijavljen') + '</small></div><span class="pill">' + (A.user ? 'UREDI' : 'PRIJAVA') + '</span></a>';
-    h += '<div class="grp">RADNJE</div><div class="list">' + Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }).map(function (id) {
-      var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0;
-      return '<div class="row"><div>' + esc(storeName(id)) + '<small>' + (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala na sniženju') + '</small></div>' + tog(!P.storesOff[id], 'storetog', id) + '</div>';
-    }).join('') + (S.data.planned || []).map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>' +
-      '<p class="mute" style="font-size:12px">Nova radnja se ne dodaje ovde: za svaki sajt mora da se napiše čitač. Javi koju želiš i pojaviće se u ovoj listi.</p>';
-    h += '<div class="grp">PRENOS PROFILA</div><div class="list"><div class="row"><div>Kopiraj profil<small>veličine, radnje, sačuvano i praćenje kao kod za drugi telefon</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="export">KOPIRAJ</button></div>' +
-      '<div class="row"><div style="flex:1;min-width:0"><label for="imp">Učitaj profil</label><small>nalepi kod sa drugog uređaja</small><input id="imp" class="imp" placeholder="kod profila" autocomplete="off"></div><button class="btn" style="height:36px;padding:0 12px" data-act="import">UČITAJ</button></div></div>';
-    h += '<div class="grp">STANJE</div><div class="list"><div class="row"><div>Poslednja provera cena<small>ide na svaka tri sata</small></div><b>' + ago(S.data.updated) + '</b></div>' +
-      '<div class="row"><div>Obaveštenja<small>stižu u sledećoj verziji; do tada gledaj oznaku NOVO</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div></div></div></div>';
+    var sids = myStores(), sOn = sids.filter(function (id) { return !P.storesOff[id]; });
+    h += '<div class="grp">RADNJE</div><div class="list"><a class="row" href="#stores"><div style="min-width:0">Moje radnje i kategorije<small class="clip">' + sOn.length + ' od ' + sids.length + ': ' + esc(sOn.map(storeName).join(', ') || 'nijedna') + '</small></div><span class="pill">UREDI</span></a></div>';
+    h += catsHtml;
+    h += '<div class="grp">PRENOS PROFILA</div><div class="list"><div class="row"><div>Kopiraj profil<small>veličine, radnje, sačuvano i praćenje kao kod za drugi telefon</small></div><button class="btn sm" data-act="export">KOPIRAJ</button></div>' +
+      '<div class="row"><div style="flex:1;min-width:0"><label for="imp">Učitaj profil</label><small>nalepi kod sa drugog uređaja</small><input id="imp" class="imp" placeholder="kod profila" autocomplete="off"></div><button class="btn sm" data-act="import">UČITAJ</button></div></div>';
+    h += '</div></div>';
     return h;
   }
 
@@ -307,6 +338,7 @@
     else if (h === 'watch') { tab = 'watch'; html = watch(); }
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
     else if (h === 'account') { tab = 'settings'; html = account(); }
+    else if (h === 'stores') { tab = 'settings'; html = stores(); }
     else if (h === 'game') { tab = 'game'; html = game(); loadBoard(); }
     else html = home();
     $app.innerHTML = html;
@@ -365,6 +397,10 @@
     else if (act === 'minoff') { P.minOff = parseInt(id, 10) || 0; savePrefs(); }
     else if (act === 'onlyulov') { P.onlyUlov = !P.onlyUlov; savePrefs(); }
     else if (act === 'storetog') { if (P.storesOff[id]) delete P.storesOff[id]; else P.storesOff[id] = 1; savePrefs(); }
+    else if (act === 'storesel') S.selStore = id;
+    else if (act === 'sctog') { var sc = id.split('|'), o = P.scOff[sc[0]] || (P.scOff[sc[0]] = {}); if (o[sc[1]]) delete o[sc[1]]; else o[sc[1]] = 1; if (!Object.keys(o).length) delete P.scOff[sc[0]]; savePrefs(); }
+    else if (act === 'scall') { delete P.scOff[id]; savePrefs(); }
+    else if (act === 'scnone') { P.scOff[id] = {}; storeCats(id).forEach(function (c) { P.scOff[id][c.id] = 1; }); savePrefs(); }
     else if (act === 'cattog') { if (P.catsOff[id]) delete P.catsOff[id]; else P.catsOff[id] = 1; savePrefs(); }
     var y = window.scrollY; route(); window.scrollTo(0, y);
     if (pop) { var hb = $app.querySelector('.heart[data-id="' + pop.replace(/"/g, '') + '"]'); if (hb) hb.classList.add('pop'); }
@@ -565,19 +601,21 @@
     if (!GS || !GS.pair) { var pr = newPair(); GS = { pair: pr, pick: null, score: GS ? GS.score : 0, over: false }; }
     var rk = rank(), h = top('SKUPLJE ILI JEFTINIJE', 'tapni artikal koji je sada jeftiniji');
     h += '<div class="gstats"><div><b>' + GS.score + '</b><small>POGODAKA</small></div><div><b>' + (G.best || 0) + '</b><small>REKORD</small></div><div><b>' + (G.days || 1) + '</b><small>DANA U NIZU</small></div><div class="grk"><b>' + rk.name + '</b><small>' + (rk.next ? 'još ' + (rk.next[0] - G.xp) + ' do: ' + rk.next[1] : 'najviši rang') + '</small></div></div>';
-    if (!GS.pair) return h + empty('NEMA ARTIKALA', S.loading ? 'Učitavam artikle…' : 'Za igru trebaju bar dva artikla sa slikom u tvojoj ponudi.');
-    h += '<div class="gpair">' + gcard(GS.pair[0], 0) + '<span class="gvs" aria-hidden="true">ILI</span>' + gcard(GS.pair[1], 1) + '</div>';
+    var stats = h.slice(h.indexOf('<div class="gstats">')); h = h.slice(0, h.indexOf('<div class="gstats">'));
+    if (!GS.pair) return h + stats + empty('NEMA ARTIKALA', S.loading ? 'Učitavam artikle…' : 'Za igru trebaju bar dva artikla sa slikom u tvojoj ponudi.');
+    h += '<div class="cols gcols"><div><div class="gpair">' + gcard(GS.pair[0], 0) + '<span class="gvs" aria-hidden="true">ILI</span>' + gcard(GS.pair[1], 1) + '</div>';
     if (GS.pick !== null) {
       h += '<div class="gres ' + (GS.over ? 'bad' : 'good') + '" role="status">' + (GS.over ? 'PROMAŠAJ · niz ' + GS.score + (GS.record ? ' · NOVI REKORD' : '') : 'TAČNO') + '</div>' +
         '<a class="cta" href="#" data-act="' + (GS.over ? 'gnew' : 'gnext') + '">' + (GS.over ? 'NOVA IGRA' : 'SLEDEĆE →') + '</a><p class="mute" style="font-size:12px;text-align:center;margin:0">Tapni artikal da ga otvoriš.</p>';
     }
-    h += '<div class="grp">NAJBOLJI LOVCI</div>';
+    else h += '<p class="mute ghint">Tapni artikal za koji misliš da je sada jeftiniji.</p>';
+    h += '</div><div>' + stats + '<div class="grp">NAJBOLJI LOVCI</div>';
     if (A.board && A.board.length) h += '<div class="list">' + A.board.map(function (r, i) {
       return '<div class="row brow' + (A.user && r.id === A.user.id ? ' mine' : '') + '"><span class="bn">' + (i + 1) + '</span>' + avatar(r.avatar, 36) + '<div class="bnick"><span class="clip">' + esc(r.nick) + '</span><small>' + r.streak + (r.streak === 1 ? ' dan' : ' dana') + ' zaredom</small></div><b>' + r.best + '</b></div>';
     }).join('') + '</div>';
     else h += '<div class="row"><div>' + (A.board ? 'Tabela je još prazna' : 'Učitavam tabelu…') + '<small>' + (A.board ? 'budi prvi na njoj' : 'treba internet veza') + '</small></div></div>';
     if (!A.user) h += '<a class="row" href="#account"><div>Prijavi se da uđeš na tabelu<small>tvoj rekord se pamti i bez naloga, ali ga drugi ne vide</small></div><span class="pill">NALOG</span></a>';
-    return h;
+    return h + '</div></div>';
   }
   function accountAct(act, id) {
     if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
