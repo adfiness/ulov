@@ -168,7 +168,9 @@
       var m = /^(\d{2}) ([12])\/3$/.exec(s); if (m) s = m[2] === '1' ? m[1] : m[1] + '.5';   // trecine brojeva obuce svodimo na najblizi ceo ili pola broja
       if (!seen[s]) { seen[s] = 1; out.push(s); }
     });
-    return out;
+    // uvek istim redom: slovne od najmanje ka najvecoj, pa brojevi rastuce
+    var LO = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], rank = function (x) { var i = LO.indexOf(x); if (i >= 0) return i; var n = parseFloat(x); return isNaN(n) ? 500 : 100 + n; };
+    return out.sort(function (x, y) { return rank(x) - rank(y); });
   }
   // radnje koje vode drugu meru: koja nasa velicina odgovara njihovoj oznaci (priblizno, zato uz artikal pise da se proveri tabela)
   var EQ_IT_M_BOTTOM = { '40': ['26'], '42': ['27', '28'], '44': ['28', '29'], '46': ['30', '31'], '48': ['32', '33'], '50': ['34'], '52': ['36'], '54': ['38'], '56': ['40'] };
