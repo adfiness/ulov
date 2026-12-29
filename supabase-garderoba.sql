@@ -8,7 +8,7 @@
 -- =====================================================================================
 begin;
 
--- cena komada koji se kupuje; ostalo nema cenu (null)
+-- cena komada koji se kupuje; 0 = osnovni komad koji svi imaju; ostalo nema cenu (null)
 create or replace function public.wear_price(p text)
 returns int language sql immutable set search_path = '' as $$
   select case p
@@ -32,6 +32,26 @@ returns int language sql immutable set search_path = '' as $$
     when 'bdg_munja' then 90
     when 'bdg_srce' then 70
     when 'bdg_ulov' then 150
+    when 'top_bela' then 0
+    when 'top_crna' then 60
+    when 'top_duks' then 180
+    when 'top_duks_crni' then 180
+    when 'jkt_bomber' then 250
+    when 'jkt_bomber_crni' then 250
+    when 'jkt_bomber_lime' then 320
+    when 'jkt_mono' then 900
+    when 'bot_farmerke' then 0
+    when 'bot_farmerke_crne' then 120
+    when 'bot_trenerka' then 150
+    when 'bot_zlatna' then 500
+    when 'shoe_bele' then 0
+    when 'shoe_crne' then 120
+    when 'shoe_cizme' then 200
+    when 'shoe_zlatne' then 600
+    when 'bag_crna' then 150
+    when 'bag_lime' then 180
+    when 'bag_roze' then 180
+    when 'bag_mono' then 700
     else null end
 $$;
 
@@ -100,6 +120,7 @@ declare
 begin
   if u is null then raise exception 'prijava je obavezna'; end if;
   if pr is null then raise exception 'nepoznat komad'; end if;
+  if pr = 0 then raise exception 'osnovni komad se ne kupuje'; end if;
   insert into public.wallet (id) values (u) on conflict do nothing;
   select * into w from public.wallet where id = u for update;
   if exists (select 1 from public.wardrobe where user_id = u and item = p_item) then return w; end if;
@@ -121,10 +142,10 @@ declare
   s text; v text; o jsonb := '{}'::jsonb;
 begin
   if u is null then raise exception 'prijava je obavezna'; end if;
-  foreach s in array array['bg', 'hat', 'eye', 'neck', 'bdg'] loop
+  foreach s in array array['bg', 'hat', 'eye', 'neck', 'bdg', 'top', 'jkt', 'bot', 'shoe', 'bag'] loop
     v := p_wear ->> s;
     if v is not null and split_part(v, '_', 1) = s and (public.wear_price(v) is not null or public.wear_earn(v) is not null)
-       and exists (select 1 from public.wardrobe where user_id = u and item = v) then
+       and (public.wear_price(v) = 0 or exists (select 1 from public.wardrobe where user_id = u and item = v)) then
       o := o || jsonb_build_object(s, v);
     end if;
   end loop;

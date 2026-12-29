@@ -23,7 +23,8 @@
 
   // gde su oci i celo svake zivotinje: [y ociju, razmak ociju od sredine, y cela (donja ivica kape)]
   var AN = { lisica: [33, 9, 25], vuk: [32, 10, 23], soko: [34, 10, 21], sova: [30, 10, 21], ris: [32, 9, 23], medved: [31, 9, 21], jelen: [33, 8, 24], zec: [37, 8, 27], jazavac: [35, 9, 24], vepar: [30, 9, 21], jez: [40, 8, 31], macka: [34, 10, 22] };
-  var SLOTS = [['bg', 'POZADINA'], ['hat', 'GLAVA'], ['eye', 'NAOČARE'], ['neck', 'VRAT'], ['bdg', 'ZNAČKA']];
+  var SLOTS = [['top', 'GORNJI DEO'], ['jkt', 'JAKNA'], ['bot', 'DONJI DEO'], ['shoe', 'OBUĆA'], ['bag', 'TORBA'], ['hat', 'GLAVA'], ['eye', 'NAOČARE'], ['neck', 'VRAT'], ['bg', 'POZADINA'], ['bdg', 'ZNAČKA']];
+  var HEADSLOTS = ['bg', 'hat', 'eye', 'neck', 'bdg'];
   // [id, mesto, naziv, cena, crtez(a) gde je a = [y ociju, razmak, y cela]]
   var ITEMS = [
     ['bg_noc', 'bg', 'Ponoć', 60, function () { return '<rect width="64" height="64" fill="#1d2020"/><path d="M0 0h64v64H0z" fill="none" stroke="' + L + '" stroke-width="4"/>'; }],
@@ -65,8 +66,8 @@
   EARN.forEach(function (i) { ITEMS.push(i); });
   var BY = {}; ITEMS.forEach(function (i) { BY[i[0]] = i; });
   // retkost: 0 obican, 1 redak, 2 legendaran, 3 osvojen (ne kupuje se)
-  var RAR = ['OBIČAN', 'REDAK', 'LEGENDARAN', 'OSVOJEN'];
-  function rarity(id) { var i = BY[id]; if (!i) return 0; if (i[5]) return 3; return i[3] >= 400 ? 2 : i[3] >= 150 ? 1 : 0; }
+  var RAR = ['OBIČAN', 'REDAK', 'LEGENDARAN', 'OSVOJEN', 'PREMIUM'];
+  function rarity(id) { var i = BY[id]; if (!i) return 0; if (i[6] && i[6].prem) return 4; if (i[5]) return 3; return i[3] >= 400 ? 2 : i[3] >= 150 ? 1 : 0; }
   // kako se dolazi do komada koji se ne kupuje
   function source(id) { var i = BY[id], z = i && i[5]; if (!z) return ''; return z === 'niz7' ? '7 dana' : z === 'niz30' ? '30 dana' : z === 'r1000' ? 'rang lovac' : z === 'r3000' ? 'rang majstor' : 'zona ' + z.slice(1); }
   function zoneItem(z) { for (var k = 0; k < EARN.length; k++) if (EARN[k][5] === 'z' + z) return EARN[k]; return null; }
@@ -77,12 +78,93 @@
     return '<svg class="' + (cls || 'av') + '" viewBox="0 0 64 64" width="' + (size || 64) + '" height="' + (size || 64) + '" role="img" aria-label="' + a[1] + '"><rect width="64" height="64" fill="' + a[2] + '"/>' + (l ? l.bg : '') + a[3] + (l ? l.over : '') + '</svg>';
   }
   // cist izbor: samo poznati komadi, najvise jedan po mestu
+  // ---- cela figura: telo u delovima (noge, trup, ruke, glava) da moze da se pomera; odeca se crta po delu tela. Okvir 120x216. ----
+  var GOLD = '#ffd23f';
+  var FUR = { lisica: '#ff6a2b', vuk: '#c9c9c4', soko: '#5b4636', sova: '#7a5a3c', ris: '#e2b67a', medved: '#6b4a32', jelen: '#b5804f', zec: '#f4f4f0', jazavac: '#f4f4f0', vepar: '#3b2a22', jez: '#e7cfa8', macka: '#17171a' };
+  var HSC = { lisica: 1.16, vuk: 1.08, ris: 1.06, jelen: 1.1, jez: 1.04, jazavac: 1.06 };   // glave crtane za kvadrat nisu iste velicine
+  var BSH = {
+    m: { torso: [[31, 70], [89, 70], [85, 134], [35, 134]], arm: [[31, 70], [21, 76], [15, 128], [27, 130], [34, 88]], hand: [[14, 127], [28, 129], [27, 141], [14, 139]], leg: [[35, 132], [59.5, 132], [57.5, 198], [39, 198]], foot: [[35, 196], [59, 196], [59, 208], [30, 208], [30, 203]], sx: 31, bx: 35 },
+    z: { torso: [[39, 70], [81, 70], [75, 103], [85, 134], [35, 134], [45, 103]], arm: [[39, 70], [30, 76], [26, 126], [35, 128], [41, 88]], hand: [[25, 125], [36, 127], [35, 138], [25, 136]], leg: [[35, 132], [59.5, 132], [55.5, 198], [43, 198]], foot: [[39, 196], [57.5, 196], [57.5, 207], [35, 207], [35, 202]], sx: 39, bx: 35 }
+  };
+  var UID = 0;
+  function pp(a) { return a.map(function (p) { return p.join(','); }).join(' '); }
+  function poly(pts, fill) { return '<polygon points="' + pp(pts) + '" fill="' + fill + '"/>'; }
+  function flip(pts) { return pts.map(function (p) { return [120 - p[0], p[1]]; }); }
+  function cuff(s, c, y, h) { var a = s.arm; return poly([[a[2][0] - 1, y], [a[3][0] + 1, y + 2], [a[3][0] + 0.5, y + 2 + h], [a[2][0] - 1.5, y + h]], c); }
+  // komad odece: crtez po delu tela (leva strana; desna se dobija ogledanjem)
+  var GAR = {
+    farmerke: function (s, o) { var c = o.fill || '#3d6fb4', d = o.dark || '#2f5a96'; return { leg: poly(s.leg, c) + '<path d="M' + (s.leg[0][0] + 4) + ' 140L' + (s.leg[3][0] + 3) + ' 190" stroke="' + d + '" stroke-width="1.2"/><rect x="' + (s.leg[3][0] - 0.5) + '" y="191" width="' + (s.leg[2][0] - s.leg[3][0] + 1) + '" height="5" fill="' + (o.hem || '#9cc0ee') + '"/>', belt: '<rect x="' + s.bx + '" y="130" width="' + (120 - 2 * s.bx) + '" height="7" fill="' + d + '"/><rect x="56" y="130" width="8" height="7" fill="#c9a77a"/><path d="M60 137v15" stroke="' + d + '" stroke-width="1.5"/>' }; },
+    trenerka: function (s, o) { return { leg: poly(s.leg, o.fill || '#17171a') + '<path d="M' + (s.leg[0][0] + 3.5) + ' 138L' + (s.leg[3][0] + 3) + ' 191" stroke="' + (o.line || L) + '" stroke-width="2.5"/><rect x="' + (s.leg[3][0] - 1) + '" y="191" width="' + (s.leg[2][0] - s.leg[3][0] + 2) + '" height="7" fill="' + (o.cuff || '#2c2f30') + '"/>', belt: '<rect x="' + s.bx + '" y="130" width="' + (120 - 2 * s.bx) + '" height="6" fill="' + (o.cuff || '#2c2f30') + '"/><path d="M57 136v6M63 136v6" stroke="' + W + '" stroke-width="1.3"/>' }; },
+    majica: function (s, o) { var c = o.fill || W, a = s.arm; return { torso: poly(s.torso, c) + '<path d="M50 70q10 10 20 0" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>' + (o.print ? '<path d="M54 92l9 9M65 93v9h-9" fill="none" stroke="' + o.print + '" stroke-width="3"/>' : ''), arm: poly([a[0], a[1], [a[1][0] - 2.5, 100], [a[4][0] - 2, 102], a[4]], c) }; },
+    duks: function (s, o) { var c = o.fill || L, d = o.trim || '#9fd41a'; return { back: '<path d="M32 70q28-30 56 0l-4 8H36z" fill="' + d + '"/>', torso: poly(s.torso, c) + '<path d="M44 112h32l-3 16H47z" fill="' + d + '"/><rect x="' + (s.bx + 0.5) + '" y="128" width="' + (120 - 2 * s.bx - 1) + '" height="6" fill="' + d + '"/><path d="M48 70q12 12 24 0" fill="none" stroke="' + d + '" stroke-width="5"/><path d="M54 76v14M66 76v14" stroke="' + (o.cord || W) + '" stroke-width="1.8"/>', arm: poly(s.arm, c) + cuff(s, d, 122, 7) }; },
+    bomber: function (s, o) { var fill = o.fill || '#2c3a2f', trim = o.trim || '#17171a', zip = o.zip || '#c9c9c4', lp = s.torso.length > 4 ? [s.torso[0], [51, 70], [51, 134], s.torso[4], s.torso[5]] : [s.torso[0], [51, 70], [51, 134], s.torso[3]];
+      var panel = poly(lp, fill) + '<rect x="' + (s.bx - 0.5) + '" y="126" width="' + (51.5 - s.bx) + '" height="8" fill="' + trim + '"/><path d="M' + s.sx + ' 70h21l-4 9H' + (s.sx + 5) + 'z" fill="' + trim + '"/><path d="M50.3 79v47" stroke="' + zip + '" stroke-width="1.6"/>' + (o.pocket ? '<path d="M' + (s.bx + 5) + ' 108l8 10" stroke="' + zip + '" stroke-width="1.6"/>' : '');
+      return { torsoOver: panel + '<g transform="translate(120 0) scale(-1 1)">' + panel + poly(lp, 'rgba(0,0,0,.16)') + '</g>', arm: poly(s.arm, fill) + cuff(s, trim, 121, 8) + (o.stripe ? '<path d="M' + (s.arm[1][0] + 2) + ' 84L' + (s.arm[2][0] + 3) + ' 118" stroke="' + o.stripe + '" stroke-width="2.2"/>' : ''), clip: lp }; },
+    patike: function (s, o) { var f = s.foot; return { foot: poly(f, o.fill || W) + '<rect x="' + f[3][0] + '" y="' + (f[3][1] - 4) + '" width="' + (f[2][0] - f[3][0]) + '" height="4" fill="' + (o.sole || '#c9c9c4') + '"/><path d="M' + (f[0][0] + 7) + ' 199.5h9" stroke="' + (o.line || L) + '" stroke-width="2.5"/>' }; },
+    cizme: function (s, o) { var f = s.foot, c = o.fill || '#3b2a22'; return { leg: '<rect x="' + (s.leg[3][0] - 1.5) + '" y="180" width="' + (s.leg[2][0] - s.leg[3][0] + 3) + '" height="18" fill="' + c + '"/><rect x="' + (s.leg[3][0] - 1.5) + '" y="180" width="' + (s.leg[2][0] - s.leg[3][0] + 3) + '" height="4" fill="' + (o.top || '#5b4636') + '"/>', foot: poly(f, c) + '<rect x="' + f[3][0] + '" y="' + (f[3][1] - 4) + '" width="' + (f[2][0] - f[3][0]) + '" height="4" fill="' + K + '"/>' }; },
+    torba: function (s, o) { return { over: '<path d="M' + (120 - s.sx - 3) + ' 71L' + (s.bx + 5) + ' 126" stroke="' + K + '" stroke-width="3.5"/><rect x="' + (s.bx - 6) + '" y="119" width="23" height="19" fill="' + (o.fill || '#17171a') + '" stroke="' + (o.edge || K) + '" stroke-width="1.2"/><rect x="' + (s.bx - 6) + '" y="119" width="23" height="6" fill="rgba(0,0,0,.35)"/><rect x="' + (s.bx + 3.5) + '" y="123" width="4" height="4" fill="' + GOLD + '"/>' }; }
+  };
+  // komadi za telo: [id, mesto, naziv, cena, null, izvor, { g: kroj, o: boje, prem: premium linija }]. Cena 0 = osnovni komad koji svi imaju.
+  var MONO = ['#141414', GOLD];
+  var BODY = [
+    ['top_bela', 'top', 'Bela', 0, null, '', { g: 'majica', o: { print: K } }],
+    ['top_crna', 'top', 'Crna', 60, null, '', { g: 'majica', o: { fill: '#17171a', print: L } }],
+    ['top_duks', 'top', 'Duks', 180, null, '', { g: 'duks', o: {} }],
+    ['top_duks_crni', 'top', 'Tamni', 180, null, '', { g: 'duks', o: { fill: '#1b1b1f', trim: '#2c2f30', cord: L } }],
+    ['jkt_bomber', 'jkt', 'Bomber', 250, null, '', { g: 'bomber', o: { pocket: 1, stripe: L } }],
+    ['jkt_bomber_crni', 'jkt', 'Crni', 250, null, '', { g: 'bomber', o: { fill: '#1b1b1f', trim: '#2c2f30', pocket: 1 } }],
+    ['jkt_bomber_lime', 'jkt', 'Limeta', 320, null, '', { g: 'bomber', o: { fill: L, trim: '#17171a', zip: '#17171a', pocket: 1 } }],
+    ['jkt_mono', 'jkt', 'Mono', 900, null, '', { g: 'bomber', o: { mono: MONO, trim: GOLD, zip: GOLD, shine: 1 }, prem: 1 }],
+    ['bot_farmerke', 'bot', 'Farmerke', 0, null, '', { g: 'farmerke', o: {} }],
+    ['bot_farmerke_crne', 'bot', 'Crne', 120, null, '', { g: 'farmerke', o: { fill: '#22252a', dark: '#17171a', hem: '#3a3d44' } }],
+    ['bot_trenerka', 'bot', 'Trenerka', 150, null, '', { g: 'trenerka', o: {} }],
+    ['bot_zlatna', 'bot', 'Zlatna', 500, null, '', { g: 'trenerka', o: { line: GOLD, cuff: GOLD }, prem: 1 }],
+    ['shoe_bele', 'shoe', 'Bele', 0, null, '', { g: 'patike', o: {} }],
+    ['shoe_crne', 'shoe', 'Crne', 120, null, '', { g: 'patike', o: { fill: '#17171a', sole: '#f4f4f0' } }],
+    ['shoe_cizme', 'shoe', 'Čizme', 200, null, '', { g: 'cizme', o: {} }],
+    ['shoe_zlatne', 'shoe', 'Zlatne', 600, null, '', { g: 'patike', o: { fill: '#17171a', sole: GOLD, line: GOLD }, prem: 1 }],
+    ['bag_crna', 'bag', 'Crna', 150, null, '', { g: 'torba', o: {} }],
+    ['bag_lime', 'bag', 'Limeta', 180, null, '', { g: 'torba', o: { fill: L } }],
+    ['bag_roze', 'bag', 'Roze', 180, null, '', { g: 'torba', o: { fill: '#ff5d8f' } }],
+    ['bag_mono', 'bag', 'Mono', 700, null, '', { g: 'torba', o: { mono: MONO, edge: GOLD }, prem: 1 }]
+  ];
+  var BASE = { top: 'top_bela', bot: 'bot_farmerke', shoe: 'shoe_bele' };
+  BODY.forEach(function (i) { ITEMS.push(i); BY[i[0]] = i; });   // sta lik nosi kad nista nije izabrano
+  function figHead(av, wear) {
+    var a = AV[0], i; for (i = 0; i < AV.length; i++) if (AV[i][0] === av) a = AV[i];
+    var an = AN[a[0]], l = layers(a[0], wear), sc = HSC[a[0]] || 1, eyes = '';
+    var draw = a[3].replace(/<(circle|ellipse) cx="([\d.]+)" cy="([\d.]+)"[^>]*\/>/g, function (m, t, cx, cy) { if (Math.abs(+cy - an[0]) < 0.6 && (Math.abs(+cx - (32 - an[1])) < 0.6 || Math.abs(+cx - (32 + an[1])) < 0.6)) { eyes += m; return ''; } return m; });
+    return '<g class="hd"><g transform="translate(28 2) translate(32 60) scale(' + sc + ') translate(-32 -60)">' + draw + '<g class="ey" style="transform-origin:32px ' + an[0] + 'px">' + eyes + '</g>' + l.over + '</g></g>';
+  }
+  // cela figura. g = 'm' ili 'z', wear = izbor po mestima, o = { cls, vb (isecak), w (sirina u px) }
+  function fig(av, g, wear, o) {
+    o = o || {}; if (av === 'gost' || !FUR[av]) av = 'lisica';
+    var s = BSH[g === 'z' ? 'z' : 'm'], fur = FUR[av], c = clean(wear), parts = { leg: '', foot: '', belt: '', back: '', torso: '', torsoOver: '', arm: '', over: '' }, defs = '', shine = '', k;
+    ['bot', 'shoe', 'top', 'jkt', 'bag'].forEach(function (slot) {
+      var id = c[slot] || BASE[slot], it = id && BY[id]; if (!it || !it[6]) return;
+      var oo = {}, src = it[6].o || {}; for (k in src) oo[k] = src[k];
+      if (oo.mono) { var pid = 'um' + (++UID); defs += '<pattern id="' + pid + '" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect width="12" height="12" fill="' + oo.mono[0] + '"/><path d="M2.5 2.5l4 4M7 3.2v3.6H3.4" fill="none" stroke="' + oo.mono[1] + '" stroke-width="1.1"/><rect x="8.6" y="8.6" width="1.8" height="1.8" fill="' + oo.mono[1] + '"/></pattern>'; oo.fill = 'url(#' + pid + ')'; }
+      var r = GAR[it[6].g](s, oo); for (k in parts) if (r[k]) parts[k] += r[k];
+      if (oo.shine && r.clip && !o.still) { var cid = 'uc' + (++UID); defs += '<clipPath id="' + cid + '">' + poly(r.clip, '#000') + poly(flip(r.clip), '#000') + poly(s.arm, '#000') + poly(flip(s.arm), '#000') + '</clipPath><linearGradient id="g' + cid + '" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'; shine = '<g clip-path="url(#' + cid + ')"><rect class="sw" x="-40" y="60" width="26" height="90" fill="url(#g' + cid + ')" transform="skewX(-18)"/></g>'; }
+    });
+    var leg = poly(s.leg, fur) + parts.leg + poly(s.foot, fur) + parts.foot, arm = poly(s.arm, fur) + poly(s.hand, fur) + parts.arm;
+    var mirror = function (x, extra) { return '<g transform="translate(120 0) scale(-1 1)">' + x + (extra || '') + '</g>'; };
+    var l = layers(av, c), vb = o.vb || '0 -8 120 224', dim = vb.split(' '), w = o.w || 120;
+    return '<svg class="fig' + (o.cls ? ' ' + o.cls : '') + '" viewBox="' + vb + '" width="' + w + '" height="' + Math.round(w * dim[3] / dim[2]) + '" role="img" aria-label="Tvoj lik">' + (defs ? '<defs>' + defs + '</defs>' : '') +
+      (l.bg ? '<svg x="' + dim[0] + '" y="' + dim[1] + '" width="' + dim[2] + '" height="' + dim[3] + '" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + l.bg + '</svg>' : '') +
+      '<ellipse class="shd" cx="60" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.4)"/><g class="all"><g class="lg">' + leg + mirror(leg, poly(s.leg, 'rgba(0,0,0,.14)')) + parts.belt + '</g>' +
+      '<g class="up">' + parts.back + '<rect x="52" y="56" width="16" height="16" fill="' + fur + '"/>' + poly(s.torso, fur) + parts.torso + poly(s.torso.map(function (p) { return [Math.max(60, p[0]), p[1]]; }), 'rgba(0,0,0,.12)') + parts.torsoOver +
+      '<g class="aL" style="transform-origin:' + (s.sx + 2) + 'px 73px">' + arm + '</g>' + mirror('<g class="aR" style="transform-origin:' + (s.sx + 2) + 'px 73px">' + arm + poly(s.arm, 'rgba(0,0,0,.16)') + '</g>') + parts.over + shine + figHead(av, c) + '</g></g></svg>';
+  }
+  // isecak figure za plocicu u garderobi: vidi se deo tela na kom je komad
+  var CROP = { top: '20 54 80 80', jkt: '20 54 80 80', bot: '20 128 80 80', shoe: '30 152 60 60', bag: '14 92 62 62' };
+  function tile(av, g, id) { var it = BY[id], w = {}; if (!it) return ''; w[it[1]] = id; return it[6] ? fig(av, g, w, { vb: CROP[it[1]], cls: 'st', still: 1, w: 72 }) : svg(av, 72, w); }
   function clean(w) { var o = {}; if (w && typeof w === 'object') SLOTS.forEach(function (s) { var id = w[s[0]]; if (typeof id === 'string' && BY[id] && BY[id][1] === s[0]) o[s[0]] = id; }); return o; }
   // slojevi za avatar: pozadina ide ispod zivotinje, ostalo preko
   function layers(av, w) {
     var a = AN[av] || AN.lisica, c = clean(w), over = '';
-    ['neck', 'eye', 'hat', 'bdg'].forEach(function (s) { if (c[s]) over += BY[c[s]][4](a); });
+    ['neck', 'eye', 'hat', 'bdg'].forEach(function (s) { if (c[s] && BY[c[s]][4]) over += BY[c[s]][4](a); });
     return { bg: c.bg ? BY[c.bg][4](a) : '', over: over };
   }
-  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, GUEST: GUEST, RAR: RAR, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg };
+  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, GUEST: GUEST, RAR: RAR, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0); } };
 })(typeof window !== 'undefined' ? window : globalThis);
