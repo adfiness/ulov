@@ -499,3 +499,27 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 .wtag.wait{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
 @media (max-width:1199px){.catpick .cp:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:1200px){.pick.szg{grid-template-columns:repeat(8,minmax(0,1fr))}.wrow .ph{width:120px}}
+
+/* pocetna: jednake plocice kategorija, traka igre; sacuvano: zbir */
+.cats{grid-auto-rows:1fr}
+.cat b{-webkit-line-clamp:3}
+@media (max-width:1199px){.cats .cat:last-child:nth-child(odd){grid-column:1/-1}}
+.gstrip{display:flex;align-items:center;gap:12px;background:var(--panel);border-left:4px solid var(--lime);padding:10px 14px 10px 10px;margin:18px 0 0;color:inherit}
+.gsav{display:flex;flex:none}.gsav svg{display:block}.gsav svg+svg{margin-left:-14px;box-shadow:-3px 0 0 var(--panel)}
+.gstx{flex:1;min-width:0}.gstx b{display:block;font-family:var(--disp);font-weight:400;font-size:18px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstx small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gstrip .pill{flex:none}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 0 12px}
+.sum3>div{background:var(--panel);padding:10px 12px;min-width:0}
+.sum3 small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum3 b{display:block;font-family:var(--disp);font-weight:400;font-size:24px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum3 .on{background:var(--lime);color:var(--bg)}.sum3 .on small{color:var(--bg);opacity:.75}
+@media (hover:hover){.gstrip:hover{background:#1e1e22}}
+@media (min-width:1200px){.gstrip{margin-top:28px;padding:14px 20px 14px 14px}.sum3 b{font-size:34px}.sum3>div{padding:16px 20px}.sum3{margin-bottom:20px}}
+
+/* plocice kategorija: poslednji red uvek popuni sirinu, koliko god da ih ima */
+.cats{display:flex;flex-wrap:wrap}
+.cats .cat{flex:1 1 40%;min-height:84px}
+@media (min-width:768px){.cats .cat{flex-basis:28%}}
+@media (min-width:1200px){.cats .cat{flex-basis:240px;min-height:100px}}
+.gstrip{margin-bottom:26px}
