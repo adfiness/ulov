@@ -82,7 +82,7 @@ export default async function scrapeDeichmann(ctx, storeId, store, cfg, log) {
         const name = `${brand} ${type}`.replace(/\s+/g, ' ').trim();
         if (!name) continue;
         const im = (p.images || [])[0];
-        local.set(String(p.id), { id: `${storeId}:${p.id}`, store: storeId, profile: sec.profile, cat: shoe ? 'obuca' : [val(at.productType).label, ...vals(at.category).map((c) => c.label)].filter(Boolean).join(' ') || 'dodaci', name,
+        local.set(String(p.id), { id: `${storeId}:${p.id}`, store: storeId, profile: sec.profile, cat: shoe ? 'cipele obuca' : [val(at.productType).label, ...vals(at.category).map((c) => c.label)].filter(Boolean).join(' ') || 'dodaci', name,
           url: `https://www.deichmann.com/sr-rs${p.url}`, img: im ? `${IMG}${im.public_id}/${p.url.split('/').pop()}-1` : '', price, old, sizes, brand: brand || undefined, _shoe: shoe });
       }
     }
