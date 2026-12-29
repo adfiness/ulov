@@ -34,24 +34,24 @@
   var HEADSLOTS = ['bg', 'hat', 'eye', 'neck', 'bdg'];
   // [id, mesto, naziv, cena, crtez(a) gde je a = [y ociju, razmak, y cela]]
   var ITEMS = [
-    ['bg_noc', 'bg', 'Ponoć', 50, function () { return '<rect width="64" height="64" fill="#1d2020"/><path d="M0 0h64v64H0z" fill="none" stroke="' + L + '" stroke-width="4"/>'; }],
-    ['bg_pruge', 'bg', 'Pruge', 100, function () { return '<rect width="64" height="64" fill="' + K + '"/><path d="M-8 24L24-8M-8 48L48-8M-8 72L72-8M16 72L72 16M40 72L72 40" stroke="' + L + '" stroke-width="7"/>'; }],
+    ['bg_noc', 'bg', 'Ponoć', 60, function () { return '<rect width="64" height="64" fill="#1d2020"/><path d="M0 0h64v64H0z" fill="none" stroke="' + L + '" stroke-width="4"/>'; }],
+    ['bg_pruge', 'bg', 'Pruge', 120, function () { return '<rect width="64" height="64" fill="' + K + '"/><path d="M-8 24L24-8M-8 48L48-8M-8 72L72-8M16 72L72 16M40 72L72 40" stroke="' + L + '" stroke-width="7"/>'; }],
     ['bg_zalazak', 'bg', 'Zalazak', 200, function () { return '<rect width="64" height="64" fill="#ff7a3d"/><rect y="26" width="64" height="38" fill="#ff5d8f"/><circle cx="32" cy="27" r="16" fill="#ffd23f"/><rect y="40" width="64" height="24" fill="#7a3df0" opacity=".55"/>'; }],
     ['bg_zlato', 'bg', 'Zlato', 400, function () { return '<rect width="64" height="64" fill="#ffd23f"/><path d="M32 32L0 8v-8h10zM32 32L26 0h12zM32 32L54 0h10v8zM32 32L64 26v12zM32 32L0 26v12zM32 32L0 56v8h10zM32 32L54 64h10v-8zM32 32L26 64h12z" fill="#ffe98a"/>'; }],
-    ['hat_traka', 'hat', 'Traka', 70, function (a) { var y = a[2]; return '<rect x="13" y="' + (y - 4) + '" width="38" height="6" fill="#ff5d8f"/><rect x="13" y="' + (y - 2) + '" width="38" height="2" fill="' + W + '"/>'; }],
+    ['hat_traka', 'hat', 'Traka', 80, function (a) { var y = a[2]; return '<rect x="13" y="' + (y - 4) + '" width="38" height="6" fill="#ff5d8f"/><rect x="13" y="' + (y - 2) + '" width="38" height="2" fill="' + W + '"/>'; }],
     ['hat_kapa', 'hat', 'Kapa', 150, function (a) { var y = a[2]; return '<circle cx="32" cy="' + (y - 17) + '" r="4" fill="' + W + '"/><path d="M14 ' + (y - 3) + 'c0-9 8-13 18-13s18 4 18 13z" fill="' + L + '"/><rect x="12" y="' + (y - 5) + '" width="40" height="7" fill="' + K + '"/><path d="M18 ' + (y - 5) + 'v7M25 ' + (y - 5) + 'v7M32 ' + (y - 5) + 'v7M39 ' + (y - 5) + 'v7M46 ' + (y - 5) + 'v7" stroke="' + L + '" stroke-width="1.5"/>'; }],
-    ['hat_kacket', 'hat', 'Kačket', 160, function (a) { var y = a[2]; return '<path d="M15 ' + (y - 1) + 'c0-10 7-14 17-14s17 4 17 14z" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><path d="M15 ' + (y - 1) + 'h34l11 3v3H15z" fill="' + L + '"/><rect x="28" y="' + (y - 11) + '" width="8" height="6" fill="' + L + '"/>'; }],
+    ['hat_kacket', 'hat', 'Kačket', 200, function (a) { var y = a[2]; return '<path d="M15 ' + (y - 1) + 'c0-10 7-14 17-14s17 4 17 14z" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><path d="M15 ' + (y - 1) + 'h34l11 3v3H15z" fill="' + L + '"/><rect x="28" y="' + (y - 11) + '" width="8" height="6" fill="' + L + '"/>'; }],
     ['hat_kruna', 'hat', 'Kruna', 600, function (a) { var y = a[2]; return '<path d="M15 ' + (y + 1) + 'V' + (y - 13) + 'l8.5 7 8.5-11 8.5 11 8.5-7v14z" fill="#ffd23f"/><rect x="15" y="' + (y - 3) + '" width="34" height="4" fill="#e0a800"/><circle cx="32" cy="' + (y - 7) + '" r="2.2" fill="#ff5d8f"/><circle cx="22" cy="' + (y - 5.5) + '" r="1.6" fill="#39d0ff"/><circle cx="42" cy="' + (y - 5.5) + '" r="1.6" fill="#39d0ff"/>'; }],
-    ['eye_okrugle', 'eye', 'Okrugle', 90, function (a) { var y = a[0], d = a[1], f = function (c, w) { return '<circle cx="' + (32 - d) + '" cy="' + y + '" r="6.5" fill="none" stroke="' + c + '" stroke-width="' + w + '"/><circle cx="' + (32 + d) + '" cy="' + y + '" r="6.5" fill="none" stroke="' + c + '" stroke-width="' + w + '"/><path d="M' + (32 - d + 6.5) + ' ' + y + 'h' + (2 * d - 13) + '" stroke="' + c + '" stroke-width="' + w + '"/>'; }; return f(K, 4) + f('#ffd23f', 2); }],
-    ['eye_crne', 'eye', 'Crne', 100, function (a) { var y = a[0], d = a[1], f = function (x) { return '<rect x="' + (x - 7.5) + '" y="' + (y - 5) + '" width="15" height="10" rx="2.500" fill="#10141a" stroke="' + W + '" stroke-width="1.300"/><path d="M' + (x - 6.2) + ' ' + (y + 3.700) + 'l5.500-7.400h4.500l-5.500 7.400z" fill="#5b6b7d" opacity=".75"/><path d="M' + (x + 1.500) + ' ' + (y + 3.700) + 'l5-6.700v3.400l-2.500 3.300z" fill="#5b6b7d" opacity=".45"/>'; }; return '<rect x="' + (32 - d + 7) + '" y="' + (y - 4) + '" width="' + (2 * d - 14) + '" height="2.600" fill="' + W + '"/>' + f(32 - d) + f(32 + d); }],
-    ['eye_vizir', 'eye', 'Vizir', 200, function (a) { var y = a[0], d = a[1], x = 32 - d - 8, w = 2 * d + 16; return '<rect x="' + x + '" y="' + (y - 5.5) + '" width="' + w + '" height="11" rx="3" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><rect x="' + (x + 2) + '" y="' + (y - 3.5) + '" width="' + (w - 4) + '" height="7" rx="2" fill="#39d0ff"/><path d="M' + (x + 5) + ' ' + (y + 2.5) + 'l6-5M' + (x + 12) + ' ' + (y + 2.5) + 'l4-3.5" stroke="' + W + '" stroke-width="1.5" opacity=".8"/>'; }],
-    ['eye_retro', 'eye', 'Retro', 150, function (a) { var y = a[0], d = a[1], f = function (x) { return '<path d="M' + (x - 8) + ' ' + (y - 5) + 'h16l-2 9h-10z" fill="' + W + '" stroke="' + K + '" stroke-width="1.2"/><path d="M' + (x - 5) + ' ' + (y - 2.5) + 'h10l-1 4.5h-7z" fill="#ff5d8f"/>'; }; return f(32 - d) + f(32 + d) + '<path d="M' + (32 - d + 7) + ' ' + (y - 3) + 'h' + (2 * d - 14) + '" stroke="' + K + '" stroke-width="2"/>'; }],
-    ['neck_sal', 'neck', 'Šal', 90, function () { return '<path d="M10 54h44v10H10z" fill="#ff6a2b"/><path d="M10 57h44M10 61h44" stroke="' + W + '" stroke-width="1.5"/><path d="M40 54h9v10h-9z" fill="#e0531a"/>'; }],
-    ['neck_kragna', 'neck', 'Jakna', 150, function () { return '<path d="M6 64V58l18-6 8 6 8-6 18 6v6z" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><path d="M24 52l8 6 8-6 3 5-11 7-11-7z" fill="#2c2f30"/><path d="M32 58v6" stroke="' + L + '" stroke-width="2"/>'; }],
-    ['neck_lanac', 'neck', 'Lanac', 220, function () { return '<path d="M14 52c4 9 10 11 18 11s14-2 18-11" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 1.6"/><rect x="27" y="56" width="10" height="8" fill="' + L + '"/><path d="M29.5 58.500l4.5 3.500M34.5 59v3.500H31" fill="none" stroke="' + K + '" stroke-width="1.5"/>'; }],
+    ['eye_okrugle', 'eye', 'Okrugle', 100, function (a) { var y = a[0], d = a[1], f = function (c, w) { return '<circle cx="' + (32 - d) + '" cy="' + y + '" r="6.5" fill="none" stroke="' + c + '" stroke-width="' + w + '"/><circle cx="' + (32 + d) + '" cy="' + y + '" r="6.5" fill="none" stroke="' + c + '" stroke-width="' + w + '"/><path d="M' + (32 - d + 6.5) + ' ' + y + 'h' + (2 * d - 13) + '" stroke="' + c + '" stroke-width="' + w + '"/>'; }; return f(K, 4) + f('#ffd23f', 2); }],
+    ['eye_crne', 'eye', 'Crne', 120, function (a) { var y = a[0], d = a[1], f = function (x) { return '<rect x="' + (x - 7.5) + '" y="' + (y - 5) + '" width="15" height="10" rx="2.500" fill="#10141a" stroke="' + W + '" stroke-width="1.300"/><path d="M' + (x - 6.2) + ' ' + (y + 3.700) + 'l5.500-7.400h4.500l-5.500 7.400z" fill="#5b6b7d" opacity=".75"/><path d="M' + (x + 1.500) + ' ' + (y + 3.700) + 'l5-6.700v3.400l-2.500 3.300z" fill="#5b6b7d" opacity=".45"/>'; }; return '<rect x="' + (32 - d + 7) + '" y="' + (y - 4) + '" width="' + (2 * d - 14) + '" height="2.600" fill="' + W + '"/>' + f(32 - d) + f(32 + d); }],
+    ['eye_vizir', 'eye', 'Vizir', 250, function (a) { var y = a[0], d = a[1], x = 32 - d - 8, w = 2 * d + 16; return '<rect x="' + x + '" y="' + (y - 5.5) + '" width="' + w + '" height="11" rx="3" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><rect x="' + (x + 2) + '" y="' + (y - 3.5) + '" width="' + (w - 4) + '" height="7" rx="2" fill="#39d0ff"/><path d="M' + (x + 5) + ' ' + (y + 2.5) + 'l6-5M' + (x + 12) + ' ' + (y + 2.5) + 'l4-3.5" stroke="' + W + '" stroke-width="1.5" opacity=".8"/>'; }],
+    ['eye_retro', 'eye', 'Retro', 160, function (a) { var y = a[0], d = a[1], f = function (x) { return '<path d="M' + (x - 8) + ' ' + (y - 5) + 'h16l-2 9h-10z" fill="' + W + '" stroke="' + K + '" stroke-width="1.2"/><path d="M' + (x - 5) + ' ' + (y - 2.5) + 'h10l-1 4.5h-7z" fill="#ff5d8f"/>'; }; return f(32 - d) + f(32 + d) + '<path d="M' + (32 - d + 7) + ' ' + (y - 3) + 'h' + (2 * d - 14) + '" stroke="' + K + '" stroke-width="2"/>'; }],
+    ['neck_sal', 'neck', 'Šal', 100, function () { return '<path d="M10 54h44v10H10z" fill="#ff6a2b"/><path d="M10 57h44M10 61h44" stroke="' + W + '" stroke-width="1.5"/><path d="M40 54h9v10h-9z" fill="#e0531a"/>'; }],
+    ['neck_kragna', 'neck', 'Jakna', 180, function () { return '<path d="M6 64V58l18-6 8 6 8-6 18 6v6z" fill="' + K + '" stroke="' + W + '" stroke-width=".9"/><path d="M24 52l8 6 8-6 3 5-11 7-11-7z" fill="#2c2f30"/><path d="M32 58v6" stroke="' + L + '" stroke-width="2"/>'; }],
+    ['neck_lanac', 'neck', 'Lanac', 300, function () { return '<path d="M14 52c4 9 10 11 18 11s14-2 18-11" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 1.6"/><rect x="27" y="56" width="10" height="8" fill="' + L + '"/><path d="M29.5 58.500l4.5 3.500M34.5 59v3.500H31" fill="none" stroke="' + K + '" stroke-width="1.5"/>'; }],
     ['neck_leptir', 'neck', 'Leptir', 90, function () { return '<path d="M32 58l-11-6v12zM32 58l11-6v12z" fill="#ff5d8f" stroke="' + K + '" stroke-width="1"/><rect x="29.5" y="55.5" width="5" height="5" fill="' + K + '"/>'; }],
     ['bdg_zvezda', 'bdg', 'Zvezda', 50, function () { return '<rect x="46" y="2" width="16" height="16" fill="' + K + '"/><path d="M54 4.500l1.8 3.7 4 .600-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.600z" fill="#ffd23f"/>'; }],
-    ['bdg_munja', 'bdg', 'Munja', 80, function () { return '<rect x="46" y="2" width="16" height="16" fill="' + K + '"/><path d="M56 3.500l-6 7.500h3.500L52 16.500l6.5-8H55z" fill="#39d0ff"/>'; }],
+    ['bdg_munja', 'bdg', 'Munja', 90, function () { return '<rect x="46" y="2" width="16" height="16" fill="' + K + '"/><path d="M56 3.500l-6 7.500h3.500L52 16.500l6.5-8H55z" fill="#39d0ff"/>'; }],
     ['bdg_srce', 'bdg', 'Srce', 70, function () { return '<rect x="46" y="2" width="16" height="16" fill="' + K + '"/><path d="M54 15s-5.5-3.4-5.5-7.2A2.9 2.9 0 0 1 54 6.6a2.9 2.9 0 0 1 5.5 1.2C59.5 11.6 54 15 54 15z" fill="#ff5d8f"/>'; }],
     ['bdg_ulov', 'bdg', 'Ulov', 150, function () { return '<rect x="46.75" y="2.75" width="14.5" height="14.5" fill="' + L + '" stroke="' + K + '" stroke-width="1.5"/><path d="M50 6l7 7M58 8v6h-6" fill="none" stroke="' + K + '" stroke-width="2.2"/>'; }]
   ];
@@ -312,13 +312,14 @@
       r.cl = [f]; return r;
     },
     stikle: function (s, o, x) {
-      var f = s.foot, c = o.fill || '#e23d3d', x0 = f[3][0] - 1, x1 = f[2][0], y = f[2][1] + 1, r = { nofoot: 1 }, hh = o.h || 9;
-      // stopalo podignuto na petu: prsti dole levo, peta gore desno
-      var fur = poly([[f[0][0], 195], [x1, 195], [x1, y - hh + 1], [x0 + 9, y - 2], [x0 + 3, y - 2]], x.fur);
-      r.foot = fur + P('M' + x0 + ' ' + y + 'l1.500 -4.500 8 -3.500 4.500 3.500L' + (x1 + .5) + ' ' + (y - hh - 1) + 'v3.500L' + (x0 + 13) + ' ' + y + 'z', c) + R(x1 - 3, y - hh + 1, 3, hh - 1, c) + R(x1 - 3.5, y - 1.3, 4, 1.3, o.tip || DK) + S('M' + (x0 + 1.8) + ' ' + (y - 4.4) + 'l7.600 -3.400', 'rgba(255,255,255,.5)', .9) +
-        (o.strap ? S('M' + (f[0][0] + .5) + ' 197.200L' + x1 + ' 198.500', o.strap, 1.8) + C(f[0][0] + 3, 197.4, 1, o.buckle || GOLD) : '');
-      if (o.boot) { var lx = s.lx(172) - 1.2, rx = s.rx(172) + 1.2; r.foot = poly([[lx, 172], [rx, 172], [x1 + .5, y - hh + 2.5], [x1 + .5, y - hh - 1], [x0 + 9, y - 4.5], [x0 + 1.5, y - 4.5], [x0, y], [x0 + 13, y], [x1 - 2, y - hh + 4]], c) + poly([[lx, 172], [rx, 172], [x1 + .5, 196], [f[0][0] - 1.5, 199]], c) + R(x1 - 3, y - hh + 1, 3, hh - 1, c) + R(x1 - 3.5, y - 1.3, 4, 1.3, o.tip || DK) + R(lx, 172, rx - lx, 2.4, o.top || DK) + S('M' + n(lx + .6) + ' 175L' + (f[0][0] - .8) + ' 198', 'rgba(255,255,255,.35)', .9) + S('M' + n(rx - 2.6) + ' 175L' + (x1 - 2) + ' 195', o.zip || '#c9c9c4', 1) + S('M' + (x0 + 1.8) + ' ' + (y - 4) + 'l7 -1.500', 'rgba(255,255,255,.4)', .9); }
-      r.cl = [[[x0, y], [x0 + 1.5, y - 4.5], [x0 + 9.5, y - 8], [x1 + .5, y - hh - 1], [x1 + .5, y], [x1 - 2.5, y], [x1 - 2.5, y - hh + 4], [x0 + 13, y]]]; return r;
+      var f = s.foot, c = o.fill || '#e23d3d', x0 = f[3][0] - 1.5, x1 = f[2][0] + .5, y = f[2][1] + 1, r = { nofoot: 1 }, hh = o.h || 9, hy = y - hh, E = ' stroke="#0b0b0c" stroke-width=".800" stroke-linejoin="round"', r0 = '';
+      // stopalo podignuto na petu: prsti dole levo, peta gore desno; cipela ima tamnu ivicu da se oblik vidi na svakom krznu
+      var shoe = 'M' + x0 + ' ' + y + 'l1.200-4.200 6.500-3.800 4.800 3.500L' + (x1 - 5) + ' ' + (hy + .5) + 'l5-4v6.500l-2 ' + (hh - 3) + 'h-2.600l.600-' + (hh - 4.500) + 'L' + (x0 + 13.500) + ' ' + y + 'z';
+      if (o.boot) { var lx = s.lx(172) - 1.2, rx = s.rx(172) + 1.2; r0 = '<path d="M' + n(lx) + ' 172H' + n(rx) + 'L' + x1 + ' ' + (hy - 3) + 'v6.500l-2 ' + (hh - 3) + 'h-2.600l.600-' + (hh - 4.500) + 'L' + (x0 + 13.500) + ' ' + y + 'H' + x0 + 'l1.200-4.200 6-3.600z" fill="' + c + '"' + E + '/>' + R(lx, 172, rx - lx, 2.6, o.top || DK) + S('M' + n(lx + .9) + ' 175.500L' + (x0 + 7.500) + ' 198.500', 'rgba(255,255,255,.35)', .9) + S('M' + n(rx - 2.400) + ' 175.500L' + (x1 - 2.200) + ' ' + (hy - 2), o.zip || '#c9c9c4', 1) + S('M' + (x0 + 2) + ' ' + (y - 3.800) + 'l5.500-3', 'rgba(255,255,255,.4)', .9); }
+      else r0 = poly([[f[0][0], 195], [f[2][0], 195], [x1 - .6, hy], [x1 - 5, hy + 1], [x0 + 12.500, y - 4.500], [x0 + 7.700, y - 8]], x.fur) + '<path d="' + shoe + '" fill="' + c + '"' + E + '/>' + S('M' + (x0 + 2) + ' ' + (y - 3.800) + 'l5.500-3.200', 'rgba(255,255,255,.55)', 1) +
+        (o.strap ? S('M' + (f[0][0] + 1) + ' 197.600L' + (x1 - .800) + ' ' + (hy - 1.500), '#0b0b0c', 2.800) + S('M' + (f[0][0] + 1) + ' 197.600L' + (x1 - .800) + ' ' + (hy - 1.500), o.strap, 1.600) + C(f[0][0] + 3.500, 197.700, 1, o.buckle || GOLD) : '');
+      r.foot = r0 + R(x1 - 4.300, y - 1.300, 3.400, 1.300, o.tip || '#0b0b0c');
+      r.cl = [[[x0, y], [x0 + 1.2, y - 4.2], [x0 + 7.7, y - 8], [x0 + 12.5, y - 4.5], [x1 - 5, hy + .5], [x1, hy - 3.5], [x1, hy + 3], [x1 - 2, y], [x1 - 4.6, y], [x1 - 4, hy + 4.5], [x0 + 13.5, y]]]; return r;
     },
     torba: function (s, o) {
       var c = o.fill || INK, e = o.edge || '#0b0b0c', m = o.metal || GOLD, bx = s.hx - 7, r = {};
@@ -359,72 +360,79 @@
     romb: '<pattern id="ID" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e9f1f5"/><path d="M5 1.200l3.800 3.800 -3.800 3.800 -3.800 -3.800z" fill="#ffffff"/><path d="M0 5l5 -5 5 5 -5 5z" fill="none" stroke="#7fcfea" stroke-width=".9"/><rect x="4.300" y="-.700" width="1.400" height="1.400" fill="' + GOLD + '"/><rect x="4.300" y="9.300" width="1.400" height="1.400" fill="' + GOLD + '"/></pattern>',
     trag: '<pattern id="ID" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="22" height="22" fill="#5a2ee0"/><rect y="11" width="22" height="11" fill="#4a22c4"/><path d="M3 3l6 6M10.500 3.500V10H4" fill="none" stroke="#ff5d8f" stroke-width="2.600"/><path d="M14 14l4 4M19 14.300v4.500h-4.500" fill="none" stroke="#ff9a3d" stroke-width="1.700"/><rect x="15.500" y="4" width="3" height="3" fill="' + L + '"/></pattern>'
   };
+  // iste sare za plocicu od 72 px: krupnije i sa manje elemenata, da se odmah vidi koja je linija
+  var PAT_T = {
+    mono: '<pattern id="ID" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect width="26" height="26" fill="#141416"/><path d="M6 6l10 10M17.500 7.500v10h-10" fill="none" stroke="' + GOLD + '" stroke-width="2.800"/></pattern>',
+    karo: '<pattern id="ID" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="30" height="30" fill="#3b4144"/><rect width="13" height="30" fill="#24282a"/><rect width="30" height="13" fill="#1d2022" opacity=".7"/><path d="M21.500 0v30M0 21.500h30" stroke="' + L + '" stroke-width="2.400"/></pattern>',
+    romb: '<pattern id="ID" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#e9f1f5"/><path d="M8 2.500l5.500 5.500-5.500 5.500-5.500-5.500z" fill="#ffffff"/><path d="M0 8l8-8 8 8-8 8z" fill="none" stroke="#5fc4e6" stroke-width="1.500"/></pattern>',
+    trag: '<pattern id="ID" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><rect width="30" height="30" fill="#5a2ee0"/><path d="M6 6l11 11M19 7.500v11.500H7.500" fill="none" stroke="#ff5d8f" stroke-width="3.600"/><rect x="21" y="21" width="5" height="5" fill="' + L + '"/></pattern>'
+  };
   // premium linije: [naziv, boja efekta, mesta koja cine komplet]
   var LINES = { mono: ['MONO', GOLD, ['jkt', 'bot', 'shoe', 'bag']], karo: ['KARO', L, ['jkt', 'bot', 'shoe', 'bag']], romb: ['ROMB', '#7fe3ff', ['jkt', 'bot', 'shoe', 'glv']], trag: ['TRAG', '#ff5d8f', ['top', 'shoe', 'bag', 'glv']] };
   // komadi za telo: [id, mesto, naziv, cena, null, izvor, { g: kroj, o: boje, prem: premium, line: linija, only: 'z' samo zenska figura }]. Cena 0 = osnovni komad koji svi imaju.
   var BODY = [
     ['top_bela', 'top', 'Bela', 0, null, '', { g: 'majica', o: { print: K } }],
-    ['top_crna', 'top', 'Crna', 40, null, '', { g: 'majica', o: { fill: INK, print: L, rib: '#3a3d44' } }],
-    ['top_duks', 'top', 'Duks', 70, null, '', { g: 'duks', o: {} }],
-    ['top_duks_crni', 'top', 'Tamni', 70, null, '', { g: 'duks', o: { fill: INK, trim: '#3a3d44', cord: L, tip: L } }],
-    ['jkt_bomber', 'jkt', 'Bomber', 90, null, '', { g: 'bomber', o: { pocket: 1, stripe: L } }],
-    ['jkt_bomber_crni', 'jkt', 'Crni', 100, null, '', { g: 'bomber', o: { fill: INK, trim: '#3a3d44', pocket: 1, patch: L } }],
-    ['jkt_bomber_lime', 'jkt', 'Limeta', 120, null, '', { g: 'bomber', o: { fill: L, trim: INK, zip: INK, pocket: 1, ribc: 'rgba(255,255,255,.3)' } }],
-    ['jkt_mono', 'jkt', 'Mono', 250, null, '', { g: 'bomber', o: { fill: '@mono', trim: GOLD, zip: GOLD, ribc: 'rgba(0,0,0,.35)', shine: 1 }, prem: 1, line: 'mono' }],
+    ['top_crna', 'top', 'Crna', 50, null, '', { g: 'majica', o: { fill: INK, print: L, rib: '#3a3d44' } }],
+    ['top_duks', 'top', 'Duks', 90, null, '', { g: 'duks', o: {} }],
+    ['top_duks_crni', 'top', 'Tamni', 90, null, '', { g: 'duks', o: { fill: INK, trim: '#3a3d44', cord: L, tip: L } }],
+    ['jkt_bomber', 'jkt', 'Bomber', 100, null, '', { g: 'bomber', o: { pocket: 1, stripe: L } }],
+    ['jkt_bomber_crni', 'jkt', 'Crni', 120, null, '', { g: 'bomber', o: { fill: INK, trim: '#3a3d44', pocket: 1, patch: L } }],
+    ['jkt_bomber_lime', 'jkt', 'Limeta', 150, null, '', { g: 'bomber', o: { fill: L, trim: INK, zip: INK, pocket: 1, ribc: 'rgba(255,255,255,.3)' } }],
+    ['jkt_mono', 'jkt', 'Mono', 900, null, '', { g: 'bomber', o: { fill: '@mono', trim: GOLD, zip: GOLD, ribc: 'rgba(0,0,0,.35)', shine: 1 }, prem: 1, line: 'mono' }],
     ['bot_farmerke', 'bot', 'Farmerke', 0, null, '', { g: 'farmerke', o: {} }],
-    ['bot_farmerke_crne', 'bot', 'Crne', 60, null, '', { g: 'farmerke', o: { fill: '#2b2e35', dark: '#17171a', hem: '#454952', st: '#8a8f99', btn: '#c9c9c4' } }],
-    ['bot_trenerka', 'bot', 'Trenerka', 70, null, '', { g: 'trenerka', o: {} }],
-    ['bot_zlatna', 'bot', 'Zlatna', 160, null, '', { g: 'trenerka', o: { fill: '#141416', line: GOLD, line2: '#fff3c4', cuff: GOLD, cord: GOLD, gloss: 1, shine: 1 }, prem: 1, line: 'mono' }],
+    ['bot_farmerke_crne', 'bot', 'Crne', 70, null, '', { g: 'farmerke', o: { fill: '#2b2e35', dark: '#17171a', hem: '#454952', st: '#8a8f99', btn: '#c9c9c4' } }],
+    ['bot_trenerka', 'bot', 'Trenerka', 80, null, '', { g: 'trenerka', o: {} }],
+    ['bot_zlatna', 'bot', 'Zlatna', 500, null, '', { g: 'trenerka', o: { fill: '#141416', line: GOLD, line2: '#fff3c4', cuff: GOLD, cord: GOLD, gloss: 1, shine: 1 }, prem: 1, line: 'mono' }],
     ['shoe_bele', 'shoe', 'Bele', 0, null, '', { g: 'patike', o: {} }],
-    ['shoe_crne', 'shoe', 'Crne', 60, null, '', { g: 'patike', o: { fill: INK, sole: W, cap: 'rgba(255,255,255,.12)', lace: 'rgba(255,255,255,.5)', sock: '#3a3d44' } }],
-    ['shoe_cizme', 'shoe', 'Čizme', 80, null, '', { g: 'cizme', o: {} }],
-    ['shoe_zlatne', 'shoe', 'Zlatne', 150, null, '', { g: 'patike', o: { fill: '#141416', sole: GOLD, line: GOLD, cap: GOLD, lace: GOLD, sock: GOLD, shine: 1 }, prem: 1, line: 'mono' }],
-    ['bag_crna', 'bag', 'Crna', 60, null, '', { g: 'torba', o: {} }],
-    ['bag_lime', 'bag', 'Limeta', 80, null, '', { g: 'torba', o: { fill: L, flap: 'rgba(0,0,0,.16)', st: 'rgba(0,0,0,.4)', pipe: 'rgba(0,0,0,.3)' } }],
-    ['bag_roze', 'bag', 'Roze', 80, null, '', { g: 'torba', o: { fill: '#ff5d8f', flap: 'rgba(0,0,0,.16)' } }],
-    ['bag_mono', 'bag', 'Mono', 160, null, '', { g: 'torba', o: { fill: '@mono', edge: GOLD, flap: 'rgba(255,210,63,.3)', pipe: GOLD, st: GOLD, shine: 1 }, prem: 1, line: 'mono' }],
-    ['top_kosulja', 'top', 'Košulja', 60, null, '', { g: 'kosulja', o: { stripe: 'rgba(60,100,170,.35)' } }],
+    ['shoe_crne', 'shoe', 'Crne', 70, null, '', { g: 'patike', o: { fill: INK, sole: W, cap: 'rgba(255,255,255,.12)', lace: 'rgba(255,255,255,.5)', sock: '#3a3d44' } }],
+    ['shoe_cizme', 'shoe', 'Čizme', 100, null, '', { g: 'cizme', o: {} }],
+    ['shoe_zlatne', 'shoe', 'Zlatne', 600, null, '', { g: 'patike', o: { fill: '#141416', sole: GOLD, line: GOLD, cap: GOLD, lace: GOLD, sock: GOLD, shine: 1 }, prem: 1, line: 'mono' }],
+    ['bag_crna', 'bag', 'Crna', 70, null, '', { g: 'torba', o: {} }],
+    ['bag_lime', 'bag', 'Limeta', 90, null, '', { g: 'torba', o: { fill: L, flap: 'rgba(0,0,0,.16)', st: 'rgba(0,0,0,.4)', pipe: 'rgba(0,0,0,.3)' } }],
+    ['bag_roze', 'bag', 'Roze', 90, null, '', { g: 'torba', o: { fill: '#ff5d8f', flap: 'rgba(0,0,0,.16)' } }],
+    ['bag_mono', 'bag', 'Mono', 700, null, '', { g: 'torba', o: { fill: '@mono', edge: GOLD, flap: 'rgba(255,210,63,.3)', pipe: GOLD, st: GOLD, shine: 1 }, prem: 1, line: 'mono' }],
+    ['top_kosulja', 'top', 'Košulja', 70, null, '', { g: 'kosulja', o: { stripe: 'rgba(60,100,170,.35)' } }],
     ['top_pruge', 'top', 'Pruge', 60, null, '', { g: 'majica', o: { fill: W, stripe: '#22386b', long: 1, rib: '#22386b' } }],
-    ['top_rolka', 'top', 'Rolka', 70, null, '', { g: 'majica', o: { fill: '#b8482f', long: 1, neck: 'roll' } }],
-    ['top_trag', 'top', 'Trag', 200, null, '', { g: 'duks', o: { fill: '@trag', trim: '#ff5d8f', cord: L, tip: L, mark: L, shine: 1 }, prem: 1, line: 'trag' }],
-    ['top_krop', 'top', 'Krop', 50, null, '', { g: 'majica', o: { fill: '#ff5d8f', crop: 1, rib: '#d93b6e', print: W }, only: 'z' }],
-    ['top_bluza', 'top', 'Bluza', 70, null, '', { g: 'kosulja', o: { fill: '#f6efe2', dark: '#c9b89a', bow: '#8f7bff' }, only: 'z' }],
-    ['top_haljina', 'top', 'Haljina', 100, null, '', { g: 'haljina', o: { belt: '#17171a' }, only: 'z' }],
-    ['top_gala', 'top', 'Gala', 200, null, '', { g: 'haljina', o: { fill: '@mono', trim: GOLD, len: 190, flare: 5, strap: 1, slit: 1, belt: GOLD, buckle: '#141416', hemline: GOLD, shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
-    ['jkt_teksas', 'jkt', 'Teksas', 100, null, '', { g: 'teksas', o: {} }],
-    ['jkt_kozna', 'jkt', 'Kožna', 150, null, '', { g: 'kozna', o: {} }],
-    ['jkt_karo', 'jkt', 'Karo', 250, null, '', { g: 'kaput', o: { fill: '@karo', dark: '#17191a', btn: L, belt: 1, shine: 1 }, prem: 1, line: 'karo' }],
-    ['jkt_romb', 'jkt', 'Romb', 250, null, '', { g: 'puf', o: { fill: '@romb', dark: '#7fcfea', line: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
-    ['bot_sorc', 'bot', 'Šorc', 50, null, '', { g: 'sorc', o: { pocket: 1 } }],
-    ['bot_kargo', 'bot', 'Kargo', 80, null, '', { g: 'kargo', o: {} }],
-    ['bot_karo', 'bot', 'Karo', 160, null, '', { g: 'pantalone', o: { fill: '@karo', dark: '#17191a', crease: L, btn: L, shine: 1 }, prem: 1, line: 'karo' }],
-    ['bot_romb', 'bot', 'Romb', 160, null, '', { g: 'pantalone', o: { fill: '@romb', dark: '#7fcfea', cuff: '#7fcfea', crease: 'rgba(40,120,150,.4)', pipe: GOLD, snap: GOLD, btn: GOLD, shine: 1 }, prem: 1, line: 'romb' }],
-    ['bot_suknja', 'bot', 'Suknja', 60, null, '', { g: 'suknja', o: {}, only: 'z' }],
-    ['bot_mini', 'bot', 'Mini', 70, null, '', { g: 'suknja', o: { fill: '#3d6fb4', dark: '#2a5290', len: 156, flare: 3, denim: '#f0b25a' }, only: 'z' }],
-    ['bot_plisir', 'bot', 'Plisir', 160, null, '', { g: 'suknja', o: { fill: '@karo', dark: '#17191a', pleat: 1, len: 166, flare: 10, hem: L, buckle: L, shine: 1 }, prem: 1, line: 'karo', only: 'z' }],
-    ['bot_mono', 'bot', 'Mono', 160, null, '', { g: 'suknja', o: { fill: '@mono', dark: '#000', len: 160, flare: 5, hem: GOLD, band: GOLD, shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
-    ['shoe_visoke', 'shoe', 'Visoke', 70, null, '', { g: 'visoke', o: {} }],
-    ['shoe_karo', 'shoe', 'Karo', 150, null, '', { g: 'cipele', o: { fill: '@karo', cap: '#17191a', sock: L, shine: 1 }, prem: 1, line: 'karo' }],
-    ['shoe_romb', 'shoe', 'Romb', 150, null, '', { g: 'cizme', o: { fill: '@romb', dark: '#7fcfea', top: '#7fcfea', sole: '#3a5560', puf: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
-    ['shoe_trag', 'shoe', 'Trag', 150, null, '', { g: 'visoke', o: { fill: '@trag', sole: W, line: '#ff5d8f', lace: L, patch: L, top: '#ff5d8f', shine: 1 }, prem: 1, line: 'trag' }],
-    ['shoe_stikle', 'shoe', 'Štikle', 70, null, '', { g: 'stikle', o: {}, only: 'z' }],
-    ['shoe_salonke', 'shoe', 'Salonke', 60, null, '', { g: 'stikle', o: { fill: INK, h: 6, strap: INK, tip: '#3a3d44' }, only: 'z' }],
-    ['shoe_cizmice', 'shoe', 'Čizmice', 90, null, '', { g: 'stikle', o: { fill: '#5a3d2b', boot: 1, top: '#3b2a22' }, only: 'z' }],
-    ['shoe_lak', 'shoe', 'Lak', 150, null, '', { g: 'stikle', o: { fill: GOLD, h: 11, strap: GOLD, buckle: '#141416', tip: '#141416', shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
-    ['bag_ranac', 'bag', 'Ranac', 70, null, '', { g: 'ranac', o: {} }],
-    ['bag_pojas', 'bag', 'Pojas', 60, null, '', { g: 'pojas', o: {} }],
-    ['bag_karo', 'bag', 'Karo', 160, null, '', { g: 'ceger', o: { fill: '@karo', metal: L, shine: 1 }, prem: 1, line: 'karo' }],
-    ['bag_trag', 'bag', 'Trag', 160, null, '', { g: 'ranac', o: { fill: '@trag', dark: '#2a1670', accent: L }, prem: 1, line: 'trag' }],
-    ['glv_kozne', 'glv', 'Kožne', 50, null, '', { g: 'rukavice', o: { btn: '#d9b25f' } }],
-    ['glv_vunene', 'glv', 'Vunene', 40, null, '', { g: 'rukavice', o: { fill: '#b8482f', cuff: '#e7cfa8', knit: 'rgba(0,0,0,.25)' } }],
-    ['glv_romb', 'glv', 'Romb', 120, null, '', { g: 'rukavice', o: { fill: '@romb', cuff: '#7fcfea', btn: GOLD }, prem: 1, line: 'romb' }],
-    ['glv_trag', 'glv', 'Trag', 120, null, '', { g: 'rukavice', o: { fill: '@trag', cuff: '#ff5d8f', band: L }, prem: 1, line: 'trag' }]
+    ['top_rolka', 'top', 'Rolka', 80, null, '', { g: 'majica', o: { fill: '#b8482f', long: 1, neck: 'roll' } }],
+    ['top_trag', 'top', 'Trag', 600, null, '', { g: 'duks', o: { fill: '@trag', trim: '#ff5d8f', cord: L, tip: L, mark: L, shine: 1 }, prem: 1, line: 'trag' }],
+    ['top_krop', 'top', 'Krop', 60, null, '', { g: 'majica', o: { fill: '#ff5d8f', crop: 1, rib: '#d93b6e', print: W }, only: 'z' }],
+    ['top_bluza', 'top', 'Bluza', 80, null, '', { g: 'kosulja', o: { fill: '#f6efe2', dark: '#c9b89a', bow: '#8f7bff' }, only: 'z' }],
+    ['top_haljina', 'top', 'Haljina', 150, null, '', { g: 'haljina', o: { belt: '#17171a' }, only: 'z' }],
+    ['top_gala', 'top', 'Gala', 700, null, '', { g: 'haljina', o: { fill: '@mono', trim: GOLD, len: 190, flare: 5, strap: 1, slit: 1, belt: GOLD, buckle: '#141416', hemline: GOLD, shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
+    ['jkt_teksas', 'jkt', 'Teksas', 120, null, '', { g: 'teksas', o: {} }],
+    ['jkt_kozna', 'jkt', 'Kožna', 220, null, '', { g: 'kozna', o: {} }],
+    ['jkt_karo', 'jkt', 'Karo', 800, null, '', { g: 'kaput', o: { fill: '@karo', dark: '#17191a', btn: L, belt: 1, shine: 1 }, prem: 1, line: 'karo' }],
+    ['jkt_romb', 'jkt', 'Romb', 800, null, '', { g: 'puf', o: { fill: '@romb', dark: '#7fcfea', line: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
+    ['bot_sorc', 'bot', 'Šorc', 60, null, '', { g: 'sorc', o: { pocket: 1 } }],
+    ['bot_kargo', 'bot', 'Kargo', 100, null, '', { g: 'kargo', o: {} }],
+    ['bot_karo', 'bot', 'Karo', 450, null, '', { g: 'pantalone', o: { fill: '@karo', dark: '#17191a', crease: L, btn: L, shine: 1 }, prem: 1, line: 'karo' }],
+    ['bot_romb', 'bot', 'Romb', 450, null, '', { g: 'pantalone', o: { fill: '@romb', dark: '#7fcfea', cuff: '#7fcfea', crease: 'rgba(40,120,150,.4)', pipe: GOLD, snap: GOLD, btn: GOLD, shine: 1 }, prem: 1, line: 'romb' }],
+    ['bot_suknja', 'bot', 'Suknja', 70, null, '', { g: 'suknja', o: {}, only: 'z' }],
+    ['bot_mini', 'bot', 'Mini', 80, null, '', { g: 'suknja', o: { fill: '#3d6fb4', dark: '#2a5290', len: 156, flare: 3, denim: '#f0b25a' }, only: 'z' }],
+    ['bot_plisir', 'bot', 'Plisir', 450, null, '', { g: 'suknja', o: { fill: '@karo', dark: '#17191a', pleat: 1, len: 166, flare: 10, hem: L, buckle: L, shine: 1 }, prem: 1, line: 'karo', only: 'z' }],
+    ['bot_mono', 'bot', 'Mono', 500, null, '', { g: 'suknja', o: { fill: '@mono', dark: '#000', len: 160, flare: 5, hem: GOLD, band: GOLD, shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
+    ['shoe_visoke', 'shoe', 'Visoke', 80, null, '', { g: 'visoke', o: {} }],
+    ['shoe_karo', 'shoe', 'Karo', 400, null, '', { g: 'cipele', o: { fill: '@karo', cap: '#17191a', sock: L, shine: 1 }, prem: 1, line: 'karo' }],
+    ['shoe_romb', 'shoe', 'Romb', 400, null, '', { g: 'cizme', o: { fill: '@romb', dark: '#7fcfea', top: '#7fcfea', sole: '#3a5560', puf: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
+    ['shoe_trag', 'shoe', 'Trag', 400, null, '', { g: 'visoke', o: { fill: '@trag', sole: W, line: '#ff5d8f', lace: L, patch: L, top: '#ff5d8f', shine: 1 }, prem: 1, line: 'trag' }],
+    ['shoe_stikle', 'shoe', 'Štikle', 90, null, '', { g: 'stikle', o: {}, only: 'z' }],
+    ['shoe_salonke', 'shoe', 'Salonke', 70, null, '', { g: 'stikle', o: { fill: INK, h: 6, strap: INK, tip: '#3a3d44' }, only: 'z' }],
+    ['shoe_cizmice', 'shoe', 'Čizmice', 150, null, '', { g: 'stikle', o: { fill: '#5a3d2b', boot: 1, top: '#3b2a22' }, only: 'z' }],
+    ['shoe_lak', 'shoe', 'Lak', 500, null, '', { g: 'stikle', o: { fill: GOLD, h: 11, strap: GOLD, buckle: '#141416', tip: '#141416', shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
+    ['bag_ranac', 'bag', 'Ranac', 110, null, '', { g: 'ranac', o: {} }],
+    ['bag_pojas', 'bag', 'Pojas', 80, null, '', { g: 'pojas', o: {} }],
+    ['bag_karo', 'bag', 'Karo', 450, null, '', { g: 'ceger', o: { fill: '@karo', metal: L, shine: 1 }, prem: 1, line: 'karo' }],
+    ['bag_trag', 'bag', 'Trag', 400, null, '', { g: 'ranac', o: { fill: '@trag', dark: '#2a1670', accent: L }, prem: 1, line: 'trag' }],
+    ['glv_kozne', 'glv', 'Kožne', 90, null, '', { g: 'rukavice', o: { btn: '#d9b25f' } }],
+    ['glv_vunene', 'glv', 'Vunene', 60, null, '', { g: 'rukavice', o: { fill: '#b8482f', cuff: '#e7cfa8', knit: 'rgba(0,0,0,.25)' } }],
+    ['glv_romb', 'glv', 'Romb', 350, null, '', { g: 'rukavice', o: { fill: '@romb', cuff: '#7fcfea', btn: GOLD }, prem: 1, line: 'romb' }],
+    ['glv_trag', 'glv', 'Trag', 350, null, '', { g: 'rukavice', o: { fill: '@trag', cuff: '#ff5d8f', band: L }, prem: 1, line: 'trag' }]
   ];
   var POSE_ITEMS = [
     ['pose_stav', 'pose', 'Stav', 0, null, '', { pose: 'stav' }],
     ['pose_dzep', 'pose', 'Džep', 0, null, '', { pose: 'dzep' }],
-    ['pose_sef', 'pose', 'Šef', 50, null, '', { pose: 'sef' }],
-    ['pose_pozdrav', 'pose', 'Pozdrav', 80, null, '', { pose: 'pozdrav' }]
+    ['pose_sef', 'pose', 'Šef', 80, null, '', { pose: 'sef' }],
+    ['pose_pozdrav', 'pose', 'Pozdrav', 150, null, '', { pose: 'pozdrav' }]
   ];
   // stav: uglovi u stepenima. lL/lR noge (plus = stopalo napolje), up = [pomeraj, nagib trupa], hd = nagib glave, aL/aR = [rame, lakat] (plus = od tela), hide = saka koja se ne vidi
   var POSES = {
@@ -438,19 +446,29 @@
   BODY.concat(POSE_ITEMS).forEach(function (i) { ITEMS.push(i); BY[i[0]] = i; });
   AVP.forEach(function (a) { BY['av_' + a[0]] = ['av_' + a[0], 'av', a[1], 0, null, a[4].src, { av: a[0] }]; });   // premium lik se vodi kao osvojen komad 'av_<id>' (nije u ITEMS)
   function findAv(id) { var i; for (i = 0; i < AV.length; i++) if (AV[i][0] === id) return AV[i]; for (i = 0; i < AVP.length; i++) if (AVP[i][0] === id) return AVP[i]; return null; }
-  function figHead(av, wear) {
+  function figHead(av, wear, g) {
     var a = findAv(av) || AV[0], an = AN[a[0]], l = layers(a[0], wear), sc = HSC[a[0]] || 1, eyes = '';
     var draw = a[3].replace(/<(circle|ellipse) cx="([\d.]+)" cy="([\d.]+)"[^>]*\/>/g, function (m, t, cx, cy) { if (Math.abs(+cy - an[0]) < 0.6 && (Math.abs(+cx - (32 - an[1])) < 0.6 || Math.abs(+cx - (32 + an[1])) < 0.6)) { eyes += m; return ''; } return m; });
-    return '<g class="f-hd" style="transform-origin:60px 64px"><g transform="translate(28 2) translate(32 60) scale(' + sc + ') translate(-32 -60)">' + draw + '<g class="f-ey" style="transform-origin:32px ' + an[0] + 'px">' + eyes + '</g>' + l.over + '</g></g>';
+    return piv([60, 64], '', '', 'f-hd', '<g transform="translate(28 2) translate(32 60) scale(' + sc + ') translate(-32 -60)">' + draw + piv([32, an[0]], '', '', 'f-ey', eyes) + l.over + '</g>');
   }
-  // koju liniju lik nosi celu (komplet), ili ''
-  function setOf(wear, g) {
-    var c = clean(wear), k, i, ok, it;
-    for (k in LINES) { ok = true; for (i = 0; i < LINES[k][2].length; i++) { it = BY[c[LINES[k][2][i]]]; if (LINES[k][2][i] === 'bot' && g === 'z' && BY[c.top] && BY[c.top][6] && BY[c.top][6].g === 'haljina' && BY[c.top][6].line === k) continue; if (!it || !it[6] || it[6].line !== k || (it[6].only && it[6].only !== (g === 'z' ? 'z' : 'm'))) { ok = false; break; } } if (ok) return k; }
-    return '';
+  // KOMPLET linije = po jedan komad te linije na svakom mestu iz LINES[linija][2]. Jedini izuzetak: haljina iste linije (top) vazi umesto donjeg dela.
+  // Isto pravilo koristi i server (supabase-likovi.sql, lik koji se osvaja kompletom), samo sto server gleda sta korisnik IMA, a oreol sta lik NOSI.
+  function lineHas(k, slot, ids, g) {
+    for (var i = 0; i < ids.length; i++) { var it = BY[ids[i]]; if (!it || !it[6] || it[6].line !== k || (g && it[6].only && it[6].only !== g)) continue; if (it[1] === slot || (slot === 'bot' && it[6].g === 'haljina')) return true; }
+    return false;
   }
+  function lineFull(k, ids, g) { for (var i = 0; i < LINES[k][2].length; i++) if (!lineHas(k, LINES[k][2][i], ids, g)) return false; return true; }
+  // koju liniju lik nosi celu, ili ''
+  function setOf(wear, g) { var c = clean(wear), ids = [], k; for (k in c) ids.push(c[k]); g = g === 'z' ? 'z' : 'm'; for (k in LINES) if (lineFull(k, ids, g)) return k; return ''; }
+  // napredak po linijama za spisak komada koje korisnik ima: { mono: { have: 3, need: 4, full: false, miss: ['bag'] }, ... }
+  function setProgress(own) { var o = {}, k; for (k in LINES) { var miss = LINES[k][2].filter(function (s) { return !lineHas(k, s, own || []); }); o[k] = { have: LINES[k][2].length - miss.length, need: LINES[k][2].length, full: !miss.length, miss: miss }; } return o; }
   var ATTR = false;   // kartica za deljenje: stav se upisuje kao SVG transform (slika mora da izgleda isto i bez CSS-a)
-  function tf(o, t) { if (ATTR) return ' transform="translate(' + o[0] + ' ' + o[1] + ') ' + t.replace(/deg|px/g, '').replace(/,/g, ' ') + ' translate(' + (-o[0]) + ' ' + (-o[1]) + ')"'; return ' style="transform-origin:' + o[0] + 'px ' + o[1] + 'px;transform:' + t + '"'; }
+  // zglob: sadrzaj se okrece oko tacke o. Tacka se namesta SVG pomerajem (translate), pa CSS transform uvek radi oko (0,0):
+  // ne oslanjamo se na transform-origin / transform-box, koje pregledaci na SVG grupama ne tumace isto.
+  // c1 = klasa stava i reakcija (t = stav), c2 = klasa pokreta u mirovanju
+  function piv(o, c1, t, c2, x) {
+    return '<g transform="translate(' + o[0] + ' ' + o[1] + ')"><g' + (c1 ? ' class="' + c1 + '"' : '') + (t ? (ATTR ? ' transform="' + t.replace(/deg|px/g, '').replace(/,/g, ' ') + '"' : ' style="transform:' + t + '"') : '') + '>' + (c2 ? '<g class="' + c2 + '">' : '') + '<g transform="translate(' + (-o[0]) + ' ' + (-o[1]) + ')">' + x + '</g>' + (c2 ? '</g>' : '') + '</g></g>';
+  }
   // cela figura. g = 'm' ili 'z', wear = izbor po mestima, o = { cls, vb (isecak), w (sirina u px), still (plocica: bez stava i sjaja), pose (stav mimo izbora) }
   function fig(av, g, wear, o) {
     o = o || {}; if (av === 'gost' || !FUR[av]) av = 'lisica'; g = g === 'z' ? 'z' : 'm';
@@ -465,7 +483,7 @@
       var it = worn[slot]; if (!it) return;
       var oo = {}, src = it[6].o || {}, v, r, nb = worn.top && worn.top[6].g === 'haljina' && g === 'z';
       if (slot === 'bot' && nb) return;
-      for (k in src) { v = src[k]; if (typeof v === 'string' && v.charAt(0) === '@') { v = v.slice(1); if (!pats[v]) { pats[v] = 'up' + (++UID); defs += PAT[v].replace('ID', pats[v]); } v = 'url(#' + pats[v] + ')'; } oo[k] = v; }
+      for (k in src) { v = src[k]; if (typeof v === 'string' && v.charAt(0) === '@') { v = v.slice(1); if (!pats[v]) { pats[v] = 'up' + (++UID); defs += (o.still ? PAT_T : PAT)[v].replace('ID', pats[v]); } v = 'url(#' + pats[v] + ')'; } oo[k] = v; }
       r = GAR[it[6].g](s, oo, ctx); for (k in X) if (r[k]) X[k] += r[k];
       if (r.nofoot) nofoot = true;
       if (oo.shine && !o.still) { (r.cu || []).forEach(function (d) { cu.push('<path d="' + d + '"/>', '<path d="' + d + '" transform="translate(120 0) scale(-1 1)"/>'); }); (r.overClip || []).forEach(function (p) { cu.push(poly(p, '#000')); }); (r.preClip || []).forEach(function (p) { cu.push(poly(p, '#000')); });
@@ -476,21 +494,21 @@
     var shine = function (list, y, h) { if (!list.length) return ''; var id = 'uc' + (++UID); defs += '<clipPath id="' + id + '">' + list.join('') + '</clipPath>'; return '<g clip-path="url(#' + id + ')"><rect class="f-sw" x="-44" y="' + y + '" width="26" height="' + h + '" fill="url(#' + sw + ')" transform="skewX(-18)"/></g>'; };
     var set = o.still ? '' : setOf(c, g), aura = '';
     if (set) { var ag = 'ua' + (++UID), ac = LINES[set][1]; defs += '<radialGradient id="' + ag + '"><stop offset="0" stop-color="' + ac + '" stop-opacity=".5"/><stop offset=".6" stop-color="' + ac + '" stop-opacity=".16"/><stop offset="1" stop-color="' + ac + '" stop-opacity="0"/></radialGradient>';
-      aura = '<g class="f-au"><ellipse cx="60" cy="112" rx="66" ry="112" fill="url(#' + ag + ')"/>' + [[14, 40, 1], [104, 58, .8], [9, 150, .7], [110, 132, 1], [96, 10, .6], [22, 96, .5]].map(function (q, i) { return '<path class="f-sp f-sp' + (i % 3) + '" style="transform-origin:' + q[0] + 'px ' + q[1] + 'px" d="M' + q[0] + ' ' + (q[1] - 6 * q[2]) + 'l' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' ' + (4.4 * q[2]) + ' ' + (1.6 * q[2]) + ' -' + (4.4 * q[2]) + ' ' + (1.6 * q[2]) + ' -' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + ' -' + (4.4 * q[2]) + ' -' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + 'z" fill="' + ac + '"/>'; }).join('') + '</g>'; }
+      aura = '<g class="f-au"><ellipse cx="60" cy="112" rx="66" ry="112" fill="url(#' + ag + ')"/>' + [[14, 40, 1], [104, 58, .8], [9, 150, .7], [110, 132, 1], [96, 10, .6], [22, 96, .5]].map(function (q, i) { return piv([q[0], q[1]], '', '', 'f-sp f-sp' + (i % 3), '<path d="M' + q[0] + ' ' + (q[1] - 6 * q[2]) + 'l' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' ' + (4.4 * q[2]) + ' ' + (1.6 * q[2]) + ' -' + (4.4 * q[2]) + ' ' + (1.6 * q[2]) + ' -' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + ' -' + (4.4 * q[2]) + ' -' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + ' ' + (4.4 * q[2]) + ' -' + (1.6 * q[2]) + 'z" fill="' + ac + '"/>'); }).join('') + '</g>'; }
     var rimL = S('M' + (s.leg[0][0] + .5) + ' 134L' + (s.leg[3][0] + .5) + ' 196', 'rgba(255,255,255,.1)', .9);
     var leg = poly(s.leg, fur) + rimL + X.leg + (nofoot ? '' : poly(s.foot, fur)) + X.foot, legSh = poly(s.leg, SHD) + (nofoot ? '' : poly(s.foot, SHD));
     var arm = function (sd) {
       var p = ps['a' + sd], hide = (ps.hide || '').indexOf(sd) >= 0, sh = sd === 'R', a = s.ax, h = s.hw;
-      return '<g class="f-as f-as' + sd + '"' + tf(s.S, 'rotate(' + p[0] + 'deg)') + '><g class="f-a' + sd + '" style="transform-origin:' + s.S[0] + 'px ' + s.S[1] + 'px">' + C(a, 76, h, fur) + poly(s.ua, fur) + S('M' + n(a - h + .5) + ' 76V102', 'rgba(255,255,255,.1)', .9) + X.ua + (sh ? poly(s.ua, SHD) : '') +
-        '<g class="f-ae f-ae' + sd + '"' + tf(s.E, 'rotate(' + p[1] + 'deg)') + '><g class="f-f' + sd + '" style="transform-origin:' + s.E[0] + 'px ' + s.E[1] + 'px">' + C(a, 101, h, fur) + poly(s.fa, fur) + X.fa + S('M' + n(a + h - .2) + ' 100L' + n(a + h - 1.2) + ' 128', 'rgba(0,0,0,.3)', 1.1) + '<g' + (hide ? ' class="f-hh" style="opacity:0"' : '') + '>' + poly(s.hand, fur) + poly([[a + h - .8, 129], [a + h + 1.8, 130.5], [a + h + 1.5, 135], [a + h - .8, 134.5]], fur) + X.hand + (sh ? poly(s.hand, SHD) : '') + '</g>' + (hide ? '<g class="f-pk">' + R(a - h - .5, 126.5, 2 * h + 1, 2.4, DK) + '</g>' : '') + (sh ? poly(s.fa, SHD) : '') + '</g></g></g></g>';
+      var fore = C(a, 101, h, fur) + poly(s.fa, fur) + X.fa + S('M' + n(a + h - .2) + ' 100L' + n(a + h - 1.2) + ' 128', 'rgba(0,0,0,.3)', 1.1) + '<g' + (hide ? ' class="f-hh" style="opacity:0"' : '') + '>' + poly(s.hand, fur) + poly([[a + h - .8, 129], [a + h + 1.8, 130.5], [a + h + 1.5, 135], [a + h - .8, 134.5]], fur) + X.hand + (sh ? poly(s.hand, SHD) : '') + '</g>' + (hide ? '<g class="f-pk">' + R(a - h - .5, 126.5, 2 * h + 1, 2.4, DK) + '</g>' : '') + (sh ? poly(s.fa, SHD) : '');
+      return piv(s.S, 'f-as f-as' + sd, 'rotate(' + p[0] + 'deg)', 'f-a' + sd, C(a, 76, h, fur) + poly(s.ua, fur) + S('M' + n(a - h + .5) + ' 76V102', 'rgba(255,255,255,.1)', .9) + X.ua + (sh ? poly(s.ua, SHD) : '') + piv(s.E, 'f-ae f-ae' + sd, 'rotate(' + p[1] + 'deg)', 'f-f' + sd, fore));
     };
     var l = layers(av, c), vb = o.vb || '0 -8 120 224', dim = vb.split(' '), w = o.w || 120, swL = shine(cl, 126, 90), swU = shine(cu, 56, 120), aL = arm('L'), aR = arm('R');
     return '<svg class="fig p-' + pn + ' g-' + g + (set ? ' set s-' + set : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="' + vb + '" width="' + w + '" height="' + Math.round(w * dim[3] / dim[2]) + '" role="img" aria-label="Tvoj lik">' + (defs ? '<defs>' + defs + '</defs>' : '') +
       (l.bg ? '<svg x="' + dim[0] + '" y="' + dim[1] + '" width="' + dim[2] + '" height="' + dim[3] + '" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + l.bg + '</svg>' : '') + aura +
-      '<ellipse class="f-shd" cx="60" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.4)"/><g class="f-all" style="transform-origin:60px 208px"><g class="f-lg">' +
-      mir('<g class="f-lR"' + tf(s.H, 'rotate(' + ps.lR + 'deg)') + '>' + leg + legSh + '</g>') + '<g class="f-lL"' + tf(s.H, 'rotate(' + ps.lL + 'deg)') + '>' + leg + '</g>' + X.hip + X.skirt + swL + '</g>' +
-      '<g class="f-pu"' + tf([60, 134], 'translate(' + ps.up[0] + 'px,0) rotate(' + ps.up[1] + 'deg)') + '><g class="f-up" style="transform-origin:60px 134px">' + X.back + R(52, 56, 16, 16, fur) + R(60, 56, 8, 16, SHD) + sym(P(s.half(60), fur), P(s.half(60), SHD)) + R(52, 64, 16, 7, 'rgba(0,0,0,.2)') + X.torso + X.jkt + X.pre +
-      aL + mir(aR) + X.over + swU + '<g class="f-ph"' + tf([60, 66], 'rotate(' + ps.hd + 'deg)') + '>' + figHead(av, c) + '</g></g></g></g></svg>';
+      '<ellipse class="f-shd" cx="60" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.4)"/>' + piv([60, 208], 'f-all', '', '', '<g class="f-lg">' +
+      mir(piv(s.H, 'f-lR', 'rotate(' + ps.lR + 'deg)', '', leg + legSh)) + piv(s.H, 'f-lL', 'rotate(' + ps.lL + 'deg)', '', leg) + X.hip + X.skirt + swL + '</g>' +
+      piv([60, 134], 'f-pu', 'translate(' + ps.up[0] + 'px,0) rotate(' + ps.up[1] + 'deg)', 'f-up', X.back + R(52, 56, 16, 16, fur) + R(60, 56, 8, 16, SHD) + sym(P(s.half(60), fur), P(s.half(60), SHD)) + R(52, 64, 16, 7, 'rgba(0,0,0,.2)') + X.torso + X.jkt + X.pre +
+      aL + mir(aR) + X.over + swU + piv([60, 66], 'f-ph', 'rotate(' + ps.hd + 'deg)', '', figHead(av, c, g)))) + '</svg>';
   }
   // kartica lika za deljenje (9:16, npr. prica na Instagramu): jedan samostalan SVG bez spoljnih fontova i bez CSS-a.
   // d = { av, fig ('m'/'z'), wear, nick, title (zvanje), big (veliki broj, npr. '12 400 RSD'), small (natpis uz broj, npr. 'USTEDA'), url, w (sirina u px, podrazumevano 1080) }
@@ -518,8 +536,9 @@
     if (it[6].av) return svg(it[6].av, 72);
     if (it[6].only) g = it[6].only;
     if (it[6].pose) return fig(av, g, w, { vb: CROP.pose, cls: 'st', pose: it[6].pose, w: 72 });
-    var gr = it[6].g, cr = it[6].crop || (gr === 'kaput' ? '8 58 104 104' : gr === 'ceger' ? (g === 'z' ? '12 82 62 62' : '2 82 62 62') : gr === 'haljina' ? '10 62 100 100' : gr === 'ranac' ? '20 54 80 80' : gr === 'stikle' && it[6].o.boot ? '28 150 62 62' : CROP[it[1]]);
+    var gr = it[6].g, cr = it[6].crop || (gr === 'kaput' ? '8 58 104 104' : gr === 'ceger' ? (g === 'z' ? '12 82 62 62' : '2 82 62 62') : gr === 'haljina' ? '10 62 100 100' : gr === 'ranac' ? '20 54 80 80' : CROP[it[1]]);
     if (it[1] === 'glv' && g === 'z') cr = '14 100 46 46';
+    if (it[1] === 'shoe') { var tall = gr === 'cizme' || gr === 'visoke' || (gr === 'stikle' && it[6].o.boot); cr = g === 'z' ? (tall ? '27 169 41 41' : '32 180 29 29') : (tall ? '24 171 40 40' : '27 177 34 34'); }
     return fig(av, g, w, { vb: cr, cls: 'st', still: 1, w: 72 });
   }
   function clean(w) { var o = {}; if (w && typeof w === 'object') SLOTS.forEach(function (s) { var id = w[s[0]]; if (typeof id === 'string' && BY[id] && BY[id][1] === s[0]) o[s[0]] = id; }); return o; }
@@ -529,5 +548,5 @@
     ['neck', 'eye', 'hat', 'bdg'].forEach(function (s) { if (c[s] && BY[c[s]][4]) over += BY[c[s]][4](a); });
     return { bg: c.bg ? BY[c.bg][4](a) : '', over: over };
   }
-  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, card: card, setOf: setOf, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
+  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, card: card, setOf: setOf, setProgress: setProgress, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
 })(typeof window !== 'undefined' ? window : globalThis);

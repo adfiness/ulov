@@ -16,7 +16,8 @@ returns text language sql immutable set search_path = '' as $$
 $$;
 
 -- cime se osvaja premium lik: niz14 = 14 dana zaredom, r6000 = ukupno 6000 zaradjenih poena,
--- kol30 = 30 komada u garderobi, set = svi komadi jednog kompleta premium linije; ostalo nije premium (null)
+-- kol30 = 30 komada u garderobi, set = ceo komplet jedne premium linije (po jedan komad linije na svakom mestu kompleta;
+-- haljina iste linije vazi umesto donjeg dela: isto pravilo kao WR.setOf u wear.js); ostalo nije premium (null)
 create or replace function public.avatar_src(p text)
 returns text language sql immutable set search_path = '' as $$
   select case p
@@ -67,7 +68,7 @@ begin
   select count(*) into n_own from public.wardrobe x where x.user_id = u and (public.wear_price(x.item) is not null or public.wear_earn(x.item) is not null);
   select exists (select 1 from (values ('mono', array['jkt', 'bot', 'shoe', 'bag']), ('karo', array['jkt', 'bot', 'shoe', 'bag']), ('romb', array['jkt', 'bot', 'shoe', 'glv']), ('trag', array['top', 'shoe', 'bag', 'glv'])) as l(line, need)
     where not exists (select 1 from unnest(l.need) s(slot) where not exists (
-      select 1 from public.wardrobe x where x.user_id = u and public.wear_line(x.item) = l.line and split_part(x.item, '_', 1) = s.slot))) into has_set;
+      select 1 from public.wardrobe x where x.user_id = u and public.wear_line(x.item) = l.line and (split_part(x.item, '_', 1) = s.slot or (s.slot = 'bot' and x.item in ('top_gala')))))) into has_set;
   for r in select * from (values ('belivuk'), ('zlatnisoko'), ('panter'), ('zlatniris')) as t(av) loop
     ok := case public.avatar_src(r.av)
       when 'niz14' then coalesce(w.streak, 0) >= 14
