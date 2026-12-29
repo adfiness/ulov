@@ -1,0 +1,13 @@
+# Jednom mesecno predlog novih verzija za zakljucane akcije (SHA) i npm pakete, da zakljucavanje ne znaci zastarevanje.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
