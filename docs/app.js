@@ -879,7 +879,7 @@
   function hub() {
     var m = null; try { m = JSON.parse(localStorage.getItem('ulov.m3') || 'null'); } catch (e) {}
     m = m && m.lvl ? m : { lvl: 1, stars: {}, best: {} };
-    var MAX = 80, tot = 0, st = 0, k; for (k in m.best) tot += m.best[k]; for (k in m.stars) st += m.stars[k];
+    var MAX = 80, tot = 0, st = 0, k; for (k in m.best) tot += m.best[k]; for (k in (m.chest || {})) tot += m.chest[k]; for (k in m.stars) st += m.stars[k];   // zbir kao u igri: rekordi po nivou + nagrade zona
     var from = Math.max(1, Math.min(MAX - 4, m.lvl - 2)), nodes = '';
     for (var n = from; n < from + 5; n++) {
       var s = m.stars[n] || 0, cls = n < m.lvl || s ? 'done' : n === m.lvl ? 'cur' : 'lock';
