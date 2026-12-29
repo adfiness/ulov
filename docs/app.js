@@ -349,7 +349,7 @@
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
-    else if (h === 'game') { tab = 'game'; html = hub(); }
+    else if (h === 'game') { tab = 'game'; html = hub(); loadGameBoard(); }
     else html = home();
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
@@ -660,24 +660,41 @@
       .then(function (r) { DB = r.error ? [] : (r.data || []); if (location.hash === '#game') rerender(); }, function () { DB = []; });
   }
   function dayLabel(d) { var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' : ''; }
-  /* igra Copor (spoji tri) zivi na svojoj stranici igra/; ovde je samo ulaz u nju */
+  /* igra Copor (spoji tri): partija je na stranici igra/, a ovde su ulaz, napredak i vrh rang liste */
+  var GB = null, GBat = 0;
+  function loadGameBoard() {
+    if (Date.now() - GBat < 45000) return; GBat = Date.now();
+    loadSb().then(function (sb) { return sb.from('board').select('id,nick,avatar,best,streak').order('best', { ascending: false }).limit(4); })
+      .then(function (r) { GB = r.error ? [] : (r.data || []); if (location.hash === '#game') rerender(); }, function () { GB = []; });
+  }
   function hub() {
     var m = null; try { m = JSON.parse(localStorage.getItem('ulov.m3') || 'null'); } catch (e) {}
     m = m && m.lvl ? m : { lvl: 1, stars: {}, best: {} };
-    var tot = 0, st = 0, k; for (k in m.best) tot += m.best[k]; for (k in m.stars) st += m.stars[k];
-    var h = top('ČOPOR', 'spoji tri · 80 nivoa · rang lista');
-    h += '<a class="cta" href="igra/" style="margin-top:0">IGRAJ NIVO ' + m.lvl + ' →</a>';
-    h += '<div class="cols gcols"><div><div class="grp">TVOJA IGRA</div><div class="list">' +
-      '<div class="row"><div>Bodovi<small>zbir najboljih rezultata po nivoima</small></div><b class="lime">' + rsd(tot) + '</b></div>' +
-      '<div class="row"><div>Zvezdice<small>do tri po nivou, za poteze koji ostanu</small></div><b>' + st + '</b></div>' +
-      '<div class="row"><div>Sledeći nivo<small>ispuni cilj pre poslednjeg poteza</small></div><b>' + m.lvl + '</b></div>' +
-      (A.user ? '<div class="row"><div>Tvoji poeni<small>prvi pređen nivo u danu donosi 20</small></div><b class="lime">' + (W.points || 0) + '</b></div>'
-        : '<a class="row lock" href="#account"><div>Rang lista<small>samo za prijavljene igrače</small></div><span class="pill">NALOG</span></a>') +
-      '</div></div><div><div class="grp">KAKO SE IGRA</div><div class="list">' +
-      '<div class="row"><div>Spoji tri iste<small>prevuci figuru na susedno polje</small></div></div>' +
-      '<div class="row"><div>Četiri u nizu prave strelu<small>čisti ceo red ili kolonu</small></div></div>' +
-      '<div class="row"><div>Ugao ili T pravi bombu<small>čisti polja oko sebe</small></div></div>' +
-      '<div class="row"><div>Pet u nizu pravi ULOV<small>čisti sve figure jedne vrste</small></div></div></div></div></div>';
+    var MAX = 80, tot = 0, st = 0, k; for (k in m.best) tot += m.best[k]; for (k in m.stars) st += m.stars[k];
+    var from = Math.max(1, Math.min(MAX - 4, m.lvl - 2)), nodes = '';
+    for (var n = from; n < from + 5; n++) {
+      var s = m.stars[n] || 0, cls = n < m.lvl || s ? 'done' : n === m.lvl ? 'cur' : 'lock';
+      nodes += '<div class="ghn ' + cls + '">' + (cls === 'lock' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="11" width="12" height="8"/><path d="M9 11V8.500a3 3 0 0 1 6 0V11"/></svg>' : '<b>' + n + '</b>') + '<i>' + (cls === 'done' ? '★★★'.slice(0, s) + '<em>' + '★★★'.slice(s) + '</em>' : cls === 'cur' ? 'SADA' : '') + '</i></div>';
+    }
+    var h = top('ČOPOR', 'igra u ULOV-u · spoji tri · ' + MAX + ' nivoa');
+    h += '<div class="ghero"><div class="ghtop"><div class="ghlvl"><small>SLEDEĆI NIVO</small><b>' + m.lvl + '</b></div>' +
+      '<div class="ghst"><div><small>BODOVI</small><b>' + rsd(tot) + '</b></div><div><small>ZVEZDICE</small><b>' + st + '<em> / ' + (MAX * 3) + '</em></b></div></div></div>' +
+      '<div class="ghpath" aria-hidden="true">' + nodes + '</div>' +
+      '<div class="ometer"><i style="width:' + Math.max(1.5, Math.round(100 * (m.lvl - 1) / MAX)) + '%"></i></div>' +
+      '<a class="cta" href="igra/">IGRAJ NIVO ' + m.lvl + ' →</a></div>';
+    var rows = (GB || []).slice(0, A.user ? 4 : 3).map(function (r, i) {
+      return '<div class="row brow' + (A.user && r.id === A.user.id ? ' mine' : '') + '"><span class="bn">' + (i + 1) + '</span>' + avatar(r.avatar, 36) + '<div class="bnick"><span class="clip">' + esc(r.nick) + '</span><small>nivo ' + ((r.streak || 0) + 1) + '</small></div><b>' + rsd(r.best) + '</b></div>';
+    });
+    var want = A.user ? 4 : 3;
+    while (rows.length < want) rows.push('<div class="row brow free"><span class="bn">' + (rows.length + 1) + '</span><span class="ghfree"></span><div class="bnick"><span class="clip">' + (GB ? 'Slobodno mesto' : 'Učitavam…') + '</span><small>' + (GB ? 'pređi nivo i zauzmi ga' : 'treba internet veza') + '</small></div><b>—</b></div>');
+    if (!A.user) rows.push('<a class="row lock" href="#account"><div>Uđi na rang listu<small>bez naloga napredak ostaje na ovom uređaju</small></div><span class="pill">NALOG</span></a>');
+    var ic = function (p) { return '<span class="ghic"><svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg></span>'; };
+    h += '<div class="cols gh"><div><div class="grp">RANG LISTA</div><div class="list">' + rows.join('') + '</div></div>' +
+      '<div><div class="grp">KAKO SE IGRA</div><div class="list">' +
+      '<div class="row">' + ic('<rect x="3" y="9" width="5" height="6"/><rect x="9.500" y="9" width="5" height="6"/><rect x="16" y="9" width="5" height="6"/>') + '<div>Spoji tri iste<small>prevuci figuru na susedno polje</small></div></div>' +
+      '<div class="row">' + ic('<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>') + '<div>Četiri u nizu prave strelu<small>čisti ceo red ili kolonu</small></div></div>' +
+      '<div class="row">' + ic('<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>') + '<div>Ugao ili T pravi bombu<small>čisti polja oko sebe</small></div></div>' +
+      '<div class="row">' + ic('<path d="M7 7l9 9M17 8v9H8"/>') + '<div>Pet u nizu pravi ULOV<small>čisti sve figure jedne vrste</small></div></div></div></div></div>';
     return h;
   }
   function game() {
