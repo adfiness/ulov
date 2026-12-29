@@ -192,7 +192,7 @@
         R(hx - .5, 126, xo + .5 - hx, 8, trim) + S('M' + (hx + 2.5) + ' 127v6M' + (hx + 5.5) + ' 127v6M' + (hx + 8.5) + ' 127v6M' + (hx + 11.5) + ' 127v6M' + (hx + 14.5) + ' 127v6', o.ribc || 'rgba(255,255,255,.22)', .7) +
         P('M' + n(s.tx(70)) + ' 70H' + xo + 'l-3.500 9.500H' + n(s.tx(70) + 5) + 'z', trim) + S('M' + n(s.tx(70) + 3) + ' 72.500H' + (xo - 1.5) + 'M' + n(s.tx(70) + 4.5) + ' 76H' + (xo - 2.8), o.ribc || 'rgba(255,255,255,.22)', .7) +
         S('M' + (xo - 1.1) + ' 79.500V126', zip, 1.5) + S('M' + (xo - 1.1) + ' 79.500V126', DK, .5, ' stroke-dasharray="1 1"') + (o.pocket ? S('M' + (hx + 5) + ' 107l7.500 10', zip, 1.5) + S('M' + (hx + 3.6) + ' 107.800l7.500 10', DK, .8) : '');
-      r.jkt = R(xo - .5, 70, 121 - 2 * xo, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
+      r.jkt = R(xo - .5, 70, 2.6, 64, DK) + R(117.900 - xo, 70, 2.600, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
       r.ua = sl.ua + (o.stripe ? S('M' + n(a + hw - 3) + ' 78V102', o.stripe, 2) : '') + (o.patch ? R(a - 3, 82, 6, 6, o.patch) + S('M' + (a - 1.6) + ' 83.600l3 3M' + (a + 1.7) + ' 84.500v2.400h-2.400', INK, .9) : ''); r.fa = sl.fa + (o.stripe ? S('M' + n(a + hw - 3) + ' 101L' + n(a + hw - 3.6) + ' 121', o.stripe, 2) : '');
       r.cu = [pn]; return r;
     },
@@ -202,7 +202,7 @@
         R(px, 89, xo - px - 2.5, 10, d) + P('M' + px + ' 89h' + (xo - px - 2.5) + 'v4l-' + n((xo - px - 2.5) / 2) + ' 2.500 -' + n((xo - px - 2.5) / 2) + ' -2.500z', c) + S('M' + px + ' 89h' + (xo - px - 2.5) + 'v4l-' + n((xo - px - 2.5) / 2) + ' 2.500 -' + n((xo - px - 2.5) / 2) + ' -2.500z', st, .7) + C(px + (xo - px - 2.5) / 2, 93.4, 1, '#d8d8d2') +
         ST('M' + (px + 1) + ' 101V127', st) + R(hx - .3, 127.5, xo + .3 - hx, 6.5, d) + ST('M' + (hx + 1) + ' 129H' + xo, st) + S('M' + (xo - 1.6) + ' 80V127', d, 1) + C(xo - 3.6, 92, 1.1, '#d8d8d2') + C(xo - 3.6, 104, 1.1, '#d8d8d2') + C(xo - 3.6, 116, 1.1, '#d8d8d2') + C(xo - 3.6, 130.6, 1.1, '#d8d8d2') +
         P('M' + n(s.tx(70) + 2) + ' 70H' + xo + 'l-1 11.500L' + n(s.tx(70) + 6) + ' 76z', c) + S('M' + n(s.tx(70) + 2) + ' 70H' + xo + 'l-1 11.500L' + n(s.tx(70) + 6) + ' 76z', d, .9) + ST('M' + n(s.tx(70) + 5) + ' 72H' + (xo - 1.5), st);
-      r.jkt = R(xo - .5, 70, 121 - 2 * xo, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
+      r.jkt = R(xo - .5, 70, 2.6, 64, DK) + R(117.900 - xo, 70, 2.600, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
       r.ua = sl.ua + ST('M' + n(a + hw - 2.5) + ' 78V102', st); r.fa = sl.fa + ST('M' + n(a - hw + 1) + ' 121H' + n(a + hw - 1), st) + C(a + hw - 2.6, 125.5, 1, '#d8d8d2'); r.cu = [pn]; return r;
     },
     kozna: function (s, o) {
@@ -210,7 +210,7 @@
       var h = P(pn, c) + P('M' + n(s.tx(90) + 2.5) + ' 104l2.500 -30h3.500l-1.500 30z', 'rgba(255,255,255,.16)') + S('M' + n(s.tx(84) + .6) + ' 84L' + n(s.tx(128) + .6) + ' 128', 'rgba(255,255,255,.3)', .9) + S('M' + n(s.tx(104) + 2) + ' 103q4 3 8 1M' + n(s.tx(118) + 1.5) + ' 119q4 2 8 .500', 'rgba(0,0,0,.45)', .8) +
         R(hx - .3, 127, xo + .3 - hx, 7, d) + R(hx + 4, 128.6, 5.5, 3.8, 'none', ' stroke="' + m + '" stroke-width=".9"') + S('M' + (hx + 4) + ' 113l8.500 -3', m, 1.4);
       var lap = P('M' + n(s.tx(70) + 2) + ' 70H' + xo + 'L' + (xo - 1) + ' 97L' + n(s.tx(80) + 5.5) + ' 82z', d) + S('M' + xo + ' 70L' + (xo - 1) + ' 97L' + n(s.tx(80) + 5.5) + ' 82', 'rgba(255,255,255,.28)', .8) + C(n(s.tx(80) + 8.5), 80.5, .9, m) + C(xo - 3, 90, .9, m);
-      r.jkt = R(xo - .5, 70, 121 - 2 * xo, 64, DK) + sym(h + lap, P(pn, SHD)) + S('M' + (xo - 1) + ' 97L' + (121 - xo) + ' 133', m, 1.4) + S('M' + (xo - 1) + ' 97L' + (121 - xo) + ' 133', DK, .5, ' stroke-dasharray="1 1"') + R(hx, 134, 120 - 2 * hx, 2.6, DK);
+      r.jkt = R(xo - .5, 70, 2.6, 64, DK) + R(117.900 - xo, 70, 2.600, 64, DK) + sym(h + lap, P(pn, SHD)) + S('M' + (xo - 1) + ' 97L' + (121 - xo) + ' 133', m, 1.4) + S('M' + (xo - 1) + ' 97L' + (121 - xo) + ' 133', DK, .5, ' stroke-dasharray="1 1"') + R(hx, 134, 120 - 2 * hx, 2.6, DK);
       r.ua = sl.ua + S('M' + n(a - hw + 1.5) + ' 80h' + n(2 * hw - 3), 'rgba(255,255,255,.16)', .8); r.fa = sl.fa + S('M' + n(a + hw - 2.4) + ' 112V128', m, 1.2); r.cu = [pn]; return r;
     },
     kaput: function (s, o) {
@@ -220,7 +220,7 @@
         R(hx + 2, 137, 11, 3.2, d) + S('M' + (hx + 2) + ' 141.500h11', DK, .8) + R(hx - 3.5, len - 2.2, xo - hx + 3.5, 2.2, DK) +
         C(xo - 5, 104, 1.5, b) + C(xo - 5, 118, 1.5, b) + C(xo - 5, 132, 1.5, b);
       var lap = P('M' + n(s.tx(70) + 1.5) + ' 70H' + xo + 'L' + (xo - .5) + ' 100L' + n(s.tx(82) + 5) + ' 85l4 -2.500 -4.500 -4z', d) + S('M' + xo + ' 70L' + (xo - .5) + ' 100L' + n(s.tx(82) + 5) + ' 85l4 -2.500 -4.500 -4', 'rgba(255,255,255,.3)', .8);
-      r.jkt = R(xo - .5, 70, 121 - 2 * xo, 64, DK) + sym(h + lap, P(pn, SHD) + P(sk, SHD)) + (o.belt ? R(s.tx(110) - .5, 108, 121 - 2 * s.tx(110), 5, d) + R(56, 107.2, 7.5, 6.6, 'none', ' stroke="' + b + '" stroke-width="1.3"') : '') + S('M' + xo + ' 100V' + len, DK, .9);
+      r.jkt = R(xo - .5, 70, 2.6, 64, DK) + R(117.900 - xo, 70, 2.600, 64, DK) + sym(h + lap, P(pn, SHD) + P(sk, SHD)) + (o.belt ? R(s.tx(110) - .5, 108, 121 - 2 * s.tx(110), 5, d) + R(56, 107.2, 7.5, 6.6, 'none', ' stroke="' + b + '" stroke-width="1.3"') : '') + S('M' + xo + ' 100V' + len, DK, .9);
       r.ua = sl.ua; r.fa = sl.fa + R(a - hw + .3, 120, 2 * hw - .6, 2.6, d) + C(a + hw - 2.6, 125.5, 1, b);
       r.cu = [pn, sk]; r.crop = '8 58 104 104'; return r;
     },
@@ -231,7 +231,7 @@
       var h = P(pn, c) + S('M' + n(s.tx(86) - 1.5) + ' 86H' + xo + 'M' + n(s.tx(102) - 1.5) + ' 102H' + xo + 'M' + n(s.tx(118) - 1.5) + ' 118H' + xo, o.line || 'rgba(0,0,0,.3)', 1) + S('M' + n(s.tx(86)) + ' 88H' + xo + 'M' + n(s.tx(102)) + ' 104H' + xo + 'M' + n(s.tx(118)) + ' 120H' + xo, 'rgba(255,255,255,.5)', .8) +
         S('M' + n(s.tx(78) - 2.5) + ' 75q-2 4 -.500 8M' + n(s.tx(94) - 3) + ' 90q-2 4 -.500 8', 'rgba(255,255,255,.6)', 1) + R(xo - 3, 70, 3, 64, d) + C(xo - 1.5, 80, 1.3, b) + C(xo - 1.5, 96, 1.3, b) + C(xo - 1.5, 112, 1.3, b) + C(xo - 1.5, 128, 1.3, b) +
         P('M' + n(s.tx(70) + 1) + ' 71H' + xo + 'V60.500q-9 1 -' + n(xo - s.tx(70) - 3) + ' 6z', c) + S('M' + n(s.tx(70) + 3) + ' 67.500q5 -3.500 ' + n(xo - s.tx(70) - 3) + ' -4', d, .9);
-      r.jkt = R(xo - .5, 70, 121 - 2 * xo, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
+      r.jkt = R(xo - .5, 70, 2.6, 64, DK) + R(117.900 - xo, 70, 2.600, 64, DK) + sym(h, P(pn, SHD)) + R(hx, 134, 120 - 2 * hx, 2.6, DK);
       var seg = function (y0, y1, w) { return '<rect x="' + n(a - hw - w) + '" y="' + y0 + '" width="' + n(2 * hw + 2 * w) + '" height="' + (y1 - y0) + '" rx="3.2" fill="' + c + '"/>' + S('M' + n(a - hw - w + 1.2) + ' ' + (y0 + 2.5) + 'v' + (y1 - y0 - 5), 'rgba(255,255,255,.6)', 1) + S('M' + n(a - hw - w + 1) + ' ' + (y1 - .4) + 'h' + n(2 * hw + 2 * w - 2), o.line || 'rgba(0,0,0,.3)', .9); };
       r.ua = C(a, 76, hw + 1.2, c) + seg(71, 82, 1.2) + seg(81.5, 93, 1.2) + seg(92.5, 104, 1.2); r.fa = C(a, 101, hw + 1, c) + seg(99, 110.5, 1) + seg(110, 121.5, .8) + R(a - hw + .4, 121, 2 * hw - .8, 8, d) + S('M' + n(a - hw + 2.5) + ' 122v6M' + n(a) + ' 122v6M' + n(a + hw - 2.5) + ' 122v6', 'rgba(0,0,0,.25)', .7);
       r.cu = [pn]; return r;
@@ -315,9 +315,9 @@
       var f = s.foot, c = o.fill || '#e23d3d', x0 = f[3][0] - 1, x1 = f[2][0], y = f[2][1] + 1, r = { nofoot: 1 }, hh = o.h || 9;
       // stopalo podignuto na petu: prsti dole levo, peta gore desno
       var fur = poly([[f[0][0], 195], [x1, 195], [x1, y - hh + 1], [x0 + 9, y - 2], [x0 + 3, y - 2]], x.fur);
-      r.foot = fur + P('M' + x0 + ' ' + y + 'l1.500 -4.500 8 -3.500 4.500 3.500L' + (x1 + .5) + ' ' + (y - hh - 1) + 'v3.500L' + (x0 + 13) + ' ' + y + 'z', c) + R(x1 - 2.2, y - hh + 1, 2.2, hh - 1, c) + R(x1 - 2.8, y - 1.2, 3.4, 1.2, o.tip || DK) + S('M' + (x0 + 1.8) + ' ' + (y - 4.4) + 'l7.600 -3.400', 'rgba(255,255,255,.5)', .9) +
+      r.foot = fur + P('M' + x0 + ' ' + y + 'l1.500 -4.500 8 -3.500 4.500 3.500L' + (x1 + .5) + ' ' + (y - hh - 1) + 'v3.500L' + (x0 + 13) + ' ' + y + 'z', c) + R(x1 - 3, y - hh + 1, 3, hh - 1, c) + R(x1 - 3.5, y - 1.3, 4, 1.3, o.tip || DK) + S('M' + (x0 + 1.8) + ' ' + (y - 4.4) + 'l7.600 -3.400', 'rgba(255,255,255,.5)', .9) +
         (o.strap ? S('M' + (f[0][0] + .5) + ' 197.200L' + x1 + ' 198.500', o.strap, 1.8) + C(f[0][0] + 3, 197.4, 1, o.buckle || GOLD) : '');
-      if (o.boot) { var lx = s.lx(172) - 1.2, rx = s.rx(172) + 1.2; r.foot = poly([[lx, 172], [rx, 172], [x1 + .5, y - hh + 2.5], [x1 + .5, y - hh - 1], [x0 + 9, y - 4.5], [x0 + 1.5, y - 4.5], [x0, y], [x0 + 13, y], [x1 - 2, y - hh + 4]], c) + poly([[lx, 172], [rx, 172], [x1 + .5, 196], [f[0][0] - 1.5, 199]], c) + R(x1 - 2.2, y - hh + 1, 2.2, hh - 1, c) + R(x1 - 2.8, y - 1.2, 3.4, 1.2, o.tip || DK) + R(lx, 172, rx - lx, 2.4, o.top || DK) + S('M' + n(lx + .6) + ' 175L' + (f[0][0] - .8) + ' 198', 'rgba(255,255,255,.35)', .9) + S('M' + n(rx - 2.6) + ' 175L' + (x1 - 2) + ' 195', o.zip || '#c9c9c4', 1) + S('M' + (x0 + 1.8) + ' ' + (y - 4) + 'l7 -1.500', 'rgba(255,255,255,.4)', .9); }
+      if (o.boot) { var lx = s.lx(172) - 1.2, rx = s.rx(172) + 1.2; r.foot = poly([[lx, 172], [rx, 172], [x1 + .5, y - hh + 2.5], [x1 + .5, y - hh - 1], [x0 + 9, y - 4.5], [x0 + 1.5, y - 4.5], [x0, y], [x0 + 13, y], [x1 - 2, y - hh + 4]], c) + poly([[lx, 172], [rx, 172], [x1 + .5, 196], [f[0][0] - 1.5, 199]], c) + R(x1 - 3, y - hh + 1, 3, hh - 1, c) + R(x1 - 3.5, y - 1.3, 4, 1.3, o.tip || DK) + R(lx, 172, rx - lx, 2.4, o.top || DK) + S('M' + n(lx + .6) + ' 175L' + (f[0][0] - .8) + ' 198', 'rgba(255,255,255,.35)', .9) + S('M' + n(rx - 2.6) + ' 175L' + (x1 - 2) + ' 195', o.zip || '#c9c9c4', 1) + S('M' + (x0 + 1.8) + ' ' + (y - 4) + 'l7 -1.500', 'rgba(255,255,255,.4)', .9); }
       r.cl = [[[x0, y], [x0 + 1.5, y - 4.5], [x0 + 9.5, y - 8], [x1 + .5, y - hh - 1], [x1 + .5, y], [x1 - 2.5, y], [x1 - 2.5, y - hh + 4], [x0 + 13, y]]]; return r;
     },
     torba: function (s, o) {
@@ -404,7 +404,7 @@
     ['bot_plisir', 'bot', 'Plisir', 160, null, '', { g: 'suknja', o: { fill: '@karo', dark: '#17191a', pleat: 1, len: 166, flare: 10, hem: L, buckle: L, shine: 1 }, prem: 1, line: 'karo', only: 'z' }],
     ['bot_mono', 'bot', 'Mono', 160, null, '', { g: 'suknja', o: { fill: '@mono', dark: '#000', len: 160, flare: 5, hem: GOLD, band: GOLD, shine: 1 }, prem: 1, line: 'mono', only: 'z' }],
     ['shoe_visoke', 'shoe', 'Visoke', 70, null, '', { g: 'visoke', o: {} }],
-    ['shoe_karo', 'shoe', 'Karo', 150, null, '', { g: 'cipele', o: { panel: '@karo', shine: 1 }, prem: 1, line: 'karo' }],
+    ['shoe_karo', 'shoe', 'Karo', 150, null, '', { g: 'cipele', o: { fill: '@karo', cap: '#17191a', sock: L, shine: 1 }, prem: 1, line: 'karo' }],
     ['shoe_romb', 'shoe', 'Romb', 150, null, '', { g: 'cizme', o: { fill: '@romb', dark: '#7fcfea', top: '#7fcfea', sole: '#3a5560', puf: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
     ['shoe_trag', 'shoe', 'Trag', 150, null, '', { g: 'visoke', o: { fill: '@trag', sole: W, line: '#ff5d8f', lace: L, patch: L, top: '#ff5d8f', shine: 1 }, prem: 1, line: 'trag' }],
     ['shoe_stikle', 'shoe', 'Štikle', 70, null, '', { g: 'stikle', o: {}, only: 'z' }],
@@ -431,8 +431,8 @@
     tile: { lL: 0, lR: 0, up: [0, 0], hd: 0, aL: [5, 0], aR: [5, 0] },
     stav: { lL: -1, lR: 6, up: [-1.5, -1.6], hd: 2.5, aL: [5, -5], aR: [9, -10] },
     dzep: { lL: 5, lR: -1, up: [1.5, 1.6], hd: -3, aL: [7, -6], aR: [13, -34], hide: 'R' },
-    sef: { lL: 2, lR: 4, up: [0, 0], hd: -2, aL: [3, -98], aR: [3, -106], hide: 'R' },
-    pozdrav: { lL: -1, lR: 5, up: [-1, -1.5], hd: 4, aL: [6, -6], aR: [146, -28] }
+    sef: { lL: 2, lR: 4, up: [0, 0], hd: -2, aL: [4, -97], aR: [4, -105], hide: 'LR' },
+    pozdrav: { lL: -1, lR: 5, up: [-1, -1.5], hd: 4, aL: [6, -6], aR: [158, -22] }
   };
   var BASE = { top: 'top_bela', bot: 'bot_farmerke', shoe: 'shoe_bele', pose: 'pose_stav' };   // sta lik nosi kad nista nije izabrano
   BODY.concat(POSE_ITEMS).forEach(function (i) { ITEMS.push(i); BY[i[0]] = i; });
@@ -449,7 +449,8 @@
     for (k in LINES) { ok = true; for (i = 0; i < LINES[k][2].length; i++) { it = BY[c[LINES[k][2][i]]]; if (LINES[k][2][i] === 'bot' && g === 'z' && BY[c.top] && BY[c.top][6] && BY[c.top][6].g === 'haljina' && BY[c.top][6].line === k) continue; if (!it || !it[6] || it[6].line !== k || (it[6].only && it[6].only !== (g === 'z' ? 'z' : 'm'))) { ok = false; break; } } if (ok) return k; }
     return '';
   }
-  function tf(o, t) { return ' style="transform-origin:' + o[0] + 'px ' + o[1] + 'px;transform:' + t + '"'; }
+  var ATTR = false;   // kartica za deljenje: stav se upisuje kao SVG transform (slika mora da izgleda isto i bez CSS-a)
+  function tf(o, t) { if (ATTR) return ' transform="translate(' + o[0] + ' ' + o[1] + ') ' + t.replace(/deg|px/g, '').replace(/,/g, ' ') + ' translate(' + (-o[0]) + ' ' + (-o[1]) + ')"'; return ' style="transform-origin:' + o[0] + 'px ' + o[1] + 'px;transform:' + t + '"'; }
   // cela figura. g = 'm' ili 'z', wear = izbor po mestima, o = { cls, vb (isecak), w (sirina u px), still (plocica: bez stava i sjaja), pose (stav mimo izbora) }
   function fig(av, g, wear, o) {
     o = o || {}; if (av === 'gost' || !FUR[av]) av = 'lisica'; g = g === 'z' ? 'z' : 'm';
@@ -479,9 +480,9 @@
     var rimL = S('M' + (s.leg[0][0] + .5) + ' 134L' + (s.leg[3][0] + .5) + ' 196', 'rgba(255,255,255,.1)', .9);
     var leg = poly(s.leg, fur) + rimL + X.leg + (nofoot ? '' : poly(s.foot, fur)) + X.foot, legSh = poly(s.leg, SHD) + (nofoot ? '' : poly(s.foot, SHD));
     var arm = function (sd) {
-      var p = ps['a' + sd], hide = ps.hide === sd, sh = sd === 'R', a = s.ax, h = s.hw;
+      var p = ps['a' + sd], hide = (ps.hide || '').indexOf(sd) >= 0, sh = sd === 'R', a = s.ax, h = s.hw;
       return '<g class="f-as f-as' + sd + '"' + tf(s.S, 'rotate(' + p[0] + 'deg)') + '><g class="f-a' + sd + '" style="transform-origin:' + s.S[0] + 'px ' + s.S[1] + 'px">' + C(a, 76, h, fur) + poly(s.ua, fur) + S('M' + n(a - h + .5) + ' 76V102', 'rgba(255,255,255,.1)', .9) + X.ua + (sh ? poly(s.ua, SHD) : '') +
-        '<g class="f-ae f-ae' + sd + '"' + tf(s.E, 'rotate(' + p[1] + 'deg)') + '><g class="f-f' + sd + '" style="transform-origin:' + s.E[0] + 'px ' + s.E[1] + 'px">' + C(a, 101, h, fur) + poly(s.fa, fur) + X.fa + '<g' + (hide ? ' class="f-hh" style="opacity:0"' : '') + '>' + poly(s.hand, fur) + poly([[a + h - .8, 129], [a + h + 1.8, 130.5], [a + h + 1.5, 135], [a + h - .8, 134.5]], fur) + X.hand + (sh ? poly(s.hand, SHD) : '') + '</g>' + (hide ? '<g class="f-pk">' + R(a - h - .5, 126.5, 2 * h + 1, 2.4, DK) + '</g>' : '') + (sh ? poly(s.fa, SHD) : '') + '</g></g></g></g>';
+        '<g class="f-ae f-ae' + sd + '"' + tf(s.E, 'rotate(' + p[1] + 'deg)') + '><g class="f-f' + sd + '" style="transform-origin:' + s.E[0] + 'px ' + s.E[1] + 'px">' + C(a, 101, h, fur) + poly(s.fa, fur) + X.fa + S('M' + n(a + h - .2) + ' 100L' + n(a + h - 1.2) + ' 128', 'rgba(0,0,0,.3)', 1.1) + '<g' + (hide ? ' class="f-hh" style="opacity:0"' : '') + '>' + poly(s.hand, fur) + poly([[a + h - .8, 129], [a + h + 1.8, 130.5], [a + h + 1.5, 135], [a + h - .8, 134.5]], fur) + X.hand + (sh ? poly(s.hand, SHD) : '') + '</g>' + (hide ? '<g class="f-pk">' + R(a - h - .5, 126.5, 2 * h + 1, 2.4, DK) + '</g>' : '') + (sh ? poly(s.fa, SHD) : '') + '</g></g></g></g>';
     };
     var l = layers(av, c), vb = o.vb || '0 -8 120 224', dim = vb.split(' '), w = o.w || 120, swL = shine(cl, 126, 90), swU = shine(cu, 56, 120), aL = arm('L'), aR = arm('R');
     return '<svg class="fig p-' + pn + ' g-' + g + (set ? ' set s-' + set : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="' + vb + '" width="' + w + '" height="' + Math.round(w * dim[3] / dim[2]) + '" role="img" aria-label="Tvoj lik">' + (defs ? '<defs>' + defs + '</defs>' : '') +
@@ -490,6 +491,25 @@
       mir('<g class="f-lR"' + tf(s.H, 'rotate(' + ps.lR + 'deg)') + '>' + leg + legSh + '</g>') + '<g class="f-lL"' + tf(s.H, 'rotate(' + ps.lL + 'deg)') + '>' + leg + '</g>' + X.hip + X.skirt + swL + '</g>' +
       '<g class="f-pu"' + tf([60, 134], 'translate(' + ps.up[0] + 'px,0) rotate(' + ps.up[1] + 'deg)') + '><g class="f-up" style="transform-origin:60px 134px">' + X.back + R(52, 56, 16, 16, fur) + R(60, 56, 8, 16, SHD) + sym(P(s.half(60), fur), P(s.half(60), SHD)) + R(52, 64, 16, 7, 'rgba(0,0,0,.2)') + X.torso + X.jkt + X.pre +
       aL + mir(aR) + X.over + swU + '<g class="f-ph"' + tf([60, 66], 'rotate(' + ps.hd + 'deg)') + '>' + figHead(av, c) + '</g></g></g></g></svg>';
+  }
+  // kartica lika za deljenje (9:16, npr. prica na Instagramu): jedan samostalan SVG bez spoljnih fontova i bez CSS-a.
+  // d = { av, fig ('m'/'z'), wear, nick, title (zvanje), big (veliki broj, npr. '12 400 RSD'), small (natpis uz broj, npr. 'USTEDA'), url, w (sirina u px, podrazumevano 1080) }
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function card(d) {
+    d = d || {}; var c = clean(d.wear), g = d.fig === 'z' ? 'z' : 'm', w = d.w || 1080, id = 'uk' + (++UID), F = ' font-family="\'Arial Black\',\'Helvetica Neue\',Helvetica,Arial,sans-serif" font-weight="900"', F2 = ' font-family="\'Helvetica Neue\',Helvetica,Arial,sans-serif" font-weight="700"';
+    var bg = c.bg ? BY[c.bg][4](AN[d.av] || AN.lisica) : '', look = {}, k, set = setOf(c, g), ac = set ? LINES[set][1] : L; for (k in c) if (k !== 'bg') look[k] = c[k];
+    ATTR = true; var f; try { f = fig(d.av, g, look, { w: 222, cls: 'card' }); } finally { ATTR = false; }
+    f = f.replace('<svg class=', '<svg x="69" y="58" overflow="visible" class=').replace(/<rect class="f-sw"[^>]*\/>/g, '');
+    var nick = esc(String(d.nick || 'Lovac').slice(0, 20).toUpperCase()), big = esc(String(d.big == null ? '' : d.big).slice(0, 14)), ns = nick.length > 15 ? 20 : nick.length > 11 ? 25 : 30, bs = big.length > 11 ? 32 : big.length > 8 ? 38 : 42;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="' + w + '" height="' + Math.round(w * 16 / 9) + '" role="img" aria-label="ULOV kartica: ' + nick + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity="0"/><stop offset=".55" stop-color="#0b0b0c" stop-opacity=".88"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient><linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity=".8"/><stop offset="1" stop-color="#0b0b0c" stop-opacity="0"/></linearGradient></defs>' +
+      (bg ? '<svg width="360" height="640" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + bg + '</svg>' : '<rect width="360" height="640" fill="#141716"/><path d="M-40 420L400 150v120L-40 540z" fill="#1d2221"/><path d="M-40 250L400-20v40L-40 290z" fill="' + L + '" opacity=".9"/><path d="M-40 304L400 34v8L-40 312z" fill="' + L + '" opacity=".35"/><path d="M0 80h360M0 160h360M0 240h360M0 320h360M0 400h360M90 0v640M180 0v640M270 0v640" stroke="rgba(255,255,255,.035)" stroke-width="1"/>') +
+      '<rect width="360" height="120" fill="url(#' + id + 't)"/><rect y="350" width="360" height="290" fill="url(#' + id + ')"/>' +
+      '<rect x="24" y="24" width="34" height="34" fill="' + L + '"/><path d="M33 33l15 15M49.500 35.500V49.500H35.500" fill="none" stroke="' + K + '" stroke-width="5"/><path d="M70 27v18q0 10 9 10t9-10V27M100 27v28h15M126 27h15v28h-15zM150 27l9 28 9-28" fill="none" stroke="' + W + '" stroke-width="6.500"/>' +
+      '<text x="336" y="46" text-anchor="end" font-size="9.500" letter-spacing="2" fill="' + W + '" opacity=".8"' + F2 + '>LOVAC NA SNIŽENJA</text>' + f +
+      '<rect x="24" y="480" width="44" height="5" fill="' + ac + '"/>' + (set ? '<text x="76" y="485.500" font-size="9.500" letter-spacing="2" fill="' + ac + '"' + F2 + '>KOMPLET ' + LINES[set][0] + '</text>' : '') +
+      '<text x="24" y="' + (494 + ns * .8) + '" font-size="' + ns + '" fill="' + W + '"' + F + '>' + nick + '</text>' + (d.title ? '<text x="24" y="540" font-size="11" letter-spacing="2.500" fill="' + L + '"' + F2 + '>' + esc(String(d.title).slice(0, 34).toUpperCase()) + '</text>' : '') +
+      (big ? (d.small ? '<text x="24" y="562" font-size="10" letter-spacing="2.500" fill="' + W + '" opacity=".8"' + F2 + '>' + esc(String(d.small).slice(0, 30).toUpperCase()) + '</text>' : '') + '<text x="23" y="' + (d.small ? 596 : 590) + '" font-size="' + bs + '" fill="' + L + '"' + F + '>' + big + '</text>' : '') +
+      '<rect x="24" y="606" width="312" height="1" fill="rgba(255,255,255,.25)"/><text x="24" y="624" font-size="10.500" letter-spacing="1.500" fill="' + W + '" opacity=".85"' + F2 + '>' + esc(d.url || 'adfiness.github.io/ulov') + '</text><text x="336" y="624" text-anchor="end" font-size="10.500" letter-spacing="1.500" fill="' + L + '"' + F2 + '>NAĐI SVOJ ULOV ↘</text></svg>';
   }
   // isecak figure za plocicu u garderobi: vidi se deo tela na kom je komad
   var CROP = { top: '20 54 80 80', jkt: '20 54 80 80', bot: '20 128 80 80', shoe: '30 152 60 60', bag: '14 92 62 62', glv: '6 100 46 46', pose: '-2 12 124 124' };
@@ -509,5 +529,5 @@
     ['neck', 'eye', 'hat', 'bdg'].forEach(function (s) { if (c[s] && BY[c[s]][4]) over += BY[c[s]][4](a); });
     return { bg: c.bg ? BY[c.bg][4](a) : '', over: over };
   }
-  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, setOf: setOf, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
+  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, card: card, setOf: setOf, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
 })(typeof window !== 'undefined' ? window : globalThis);

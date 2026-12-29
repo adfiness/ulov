@@ -54,9 +54,15 @@
           return ok([{ points: c.pts, earned: 110, streak: 1 }]);
         }
         if (name === 'claim_rewards') { var c3 = cloud(); return ok({ points: c3.pts == null ? 110 : c3.pts, earned: 110, streak: 3, levels: 0, daily: 0, items: c3.gift || [], own: (c3.own || []).concat(c3.gift || []) }); }
+        if (name === 'quest_bonus') {   // kao server: jednom dnevno; qa.noquest = funkcija jos nije pustena u bazi
+          if (localStorage.getItem('qa.noquest')) return Promise.resolve({ data: null, error: { message: 'Could not find the function public.quest_bonus in the schema cache', code: 'PGRST202' } });
+          var c4 = cloud(); c4.pts = c4.pts == null ? 110 : c4.pts; if (!c4.qb) { c4.qb = 1; c4.pts += 15; saveCloud(c4); }
+          return ok([{ points: c4.pts, earned: 125, streak: 1 }]);
+        }
         if (name.indexOf('pack_') === 0 || name === 'season_claim') {   // copor: jedan copor u "oblaku", clanovi su izmisljeni
           var cp = cloud(), me = { me: true, nick: 'Ja', avatar: 'vuk', fig: 'm', wear: {}, best: 4200, level: 12, today: true, wish: (args && args.p_wish) || [] };
           if (name === 'season_claim') return ok({ season: 'zima', days: 3, items: [] });
+          if (name === 'pack_peek') return ok(args.p_code === 'K7M2QX' ? { name: 'Lovci na patike', n: 2 } : null);
           if (name === 'pack_top') return ok([{ name: 'Lovci na patike', n: 4, total: 21000, streak: 6 }, { name: 'Dva vuka', n: 2, total: 9000, streak: 2 }]);
           if (name === 'pack_create') { if (String(args.p_name || '').trim().length < 2) return Promise.resolve({ data: null, error: { message: 'ime copora mora da ima bar 2 znaka' } }); cp.pack = { code: 'K7M2QX', name: String(args.p_name).trim(), owner: true }; saveCloud(cp); }
           if (name === 'pack_join') { if (args.p_code !== 'K7M2QX') return Promise.resolve({ data: null, error: { message: 'ne postoji copor sa tim kodom' } }); cp.pack = { code: 'K7M2QX', name: 'Lovci na patike', owner: false }; saveCloud(cp); }
