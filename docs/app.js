@@ -691,6 +691,7 @@
     var h = location.hash.replace(/^#/, ''), tab = 'home', html;
     try { h = decodeURIComponent(h); } catch (e0) { h = ''; }
     if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
+    if (h.indexOf('p=') === 0 && PACK) { PACK.invite(h.slice(2)); if (P.done) { location.replace('#pack'); return; } }   // link poziva u copor
     document.body.classList.toggle('nonav', !P.done);
     if (!P.done && h !== 'account' && h !== 'about' && h.indexOf('w=') !== 0 && h.indexOf('i-') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
     if (h.indexOf('i-') === 0) html = item(h.slice(2));
@@ -703,6 +704,7 @@
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
     else if (h === 'wardrobe') { tab = 'settings'; html = wardrobe(); }
+    else if (h === 'pack') { tab = 'game'; html = PACK ? PACK.screen(packCtx()) : hub(); }
     else if (h === 'status') { tab = 'settings'; html = status(); }
     else if (h === 'about') { tab = 'settings'; html = about(); }
     else if (h.indexOf('w=') === 0) html = wish(h.slice(2));
@@ -750,6 +752,7 @@
       if (f && !f.disabled) try { f.focus({ preventScroll: true }); } catch (x) {}
     }, 0);
     if (fsAct(act, id)) return;
+    if (PACK && PACK.act(act, id, packCtx())) return;
     if (wearAct(act, id)) { if (act !== 'wbuy') rerender(); else rerender(); return; }
     if (act === 'back') { goBack(); return; }
     if (act === 'reload') { location.reload(); return; }
@@ -916,6 +919,13 @@
   function wtile(i, av, wear) {
     var on = wear[i[1]] === i[0] || (!wear[i[1]] && WR.BASE[i[1]] === i[0]), mine = owns(i[0]), rr = WR.rarity(i[0]), earn = !!i[5];
     return '<button class="wdi r' + rr + (WSEL === i[0] ? ' sel' : '') + (on ? ' on' : '') + (earn && !mine ? ' lock' : '') + '" data-act="wsel" data-id="' + i[0] + '" aria-pressed="' + (WSEL === i[0]) + '"><span class="wdv">' + WR.tile(av, myFig(), i[0]) + '</span><b>' + esc(i[2]) + '</b><small>' + (on ? 'NOSIŠ' : mine ? (WR.free(i[0]) ? 'OSNOVNO' : 'IMAŠ') : earn ? esc(WR.source(i[0])) : i[3] + ' poena') + '</small></button>';
+  }
+  /* copor (grupa) i sezone zive u copor.js; ovde su samo kuke */
+  var PACK = window.ULOV_PACK || null;
+  function packCtx() {
+    var p = A.prof || {};
+    return { sb: A.sb, user: A.user, guest: guest(), esc: esc, rsd: rsd, top: top, toast: toast, rerender: rerender, avatar: avatar, liveById: liveById, savedIds: Object.keys(S.saved), WR: WR, owns: owns, av: guest() ? 'lisica' : (p.avatar || 'lisica'), fig: myFig(),
+      reward: function (ids, kick) { (ids || []).forEach(function (x) { if (OWN.indexOf(x) < 0) OWN.push(x); }); store.set('own', OWN); rwShow(ids, kick); } };
   }
   function wardrobe() {
     if (!WR) return top('GARDEROBA', '', 'account') + empty('SAMO TREN', 'Garderoba se učitava. Osveži stranu.');
@@ -1189,7 +1199,7 @@
       var gain = (row.points || 0) - (W.points || 0);
       W = { points: row.points || 0, earned: row.earned || 0, streak: row.streak || 0 }; applying = true; store.set('wallet', W); applying = false;
       if (gain > 0) { toast('+' + gain + ' poena'); rerender(); }
-      if (kind === 'visit') claimRewards();
+      if (kind === 'visit') { claimRewards(); if (PACK) PACK.touch(packCtx()); }
     }, function () {});
   }
 
@@ -1284,6 +1294,7 @@
     if (!A.user) rows.push('<a class="row lock" href="#account"><div>Uđi na rang listu<small>bez naloga napredak ostaje na ovom uređaju</small></div><span class="pill">NALOG</span></a>');
     var ic = function (p) { return '<span class="ghic"><svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg></span>'; };
     h += '<div class="ghs">' + streakStrip() + '<a class="row wdlink" href="#wardrobe"><div>Garderoba<small>' + (guest() ? 'komadi za tvog lika · kupuju se poenima uz nalog' : 'imaš ' + (W.points || 0) + ' poena · potroši ih na komade za lika') + '</small></div><span class="pill">OTVORI</span></a></div>';
+    if (PACK) h += '<div class="ghp">' + PACK.hubHtml(packCtx()) + '</div>';
     h += '<div class="cols gh"><div><div class="grp">RANG LISTA</div><div class="list">' + rows.join('') + '</div></div>' +
       '<div><div class="grp">KAKO SE IGRA</div><div class="list">' +
       '<div class="row">' + ic('<rect x="3" y="9" width="5" height="6"/><rect x="9.500" y="9" width="5" height="6"/><rect x="16" y="9" width="5" height="6"/>') + '<div>Spoji tri iste<small>prevuci figuru na susedno polje</small></div></div>' +
@@ -1445,7 +1456,7 @@
   var RED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var lastHash = null, lastDepth = 0, io = null;
   root.classList.add('dz');
-  function depth(h) { return h.indexOf('#i-') === 0 ? 2 : /^#(c-|r-|w=|best|new|stores|status|about|account|wardrobe)/.test(h) ? 1 : 0; }
+  function depth(h) { return h.indexOf('#i-') === 0 ? 2 : /^#(c-|r-|w=|best|new|stores|status|about|account|wardrobe|pack)/.test(h) ? 1 : 0; }
   // slike se pojave kad se ucitaju; vec ucitane (kes) su odmah tu
   document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG') t.classList.add('ld'); }, true);
   function imgs() { var a = app.querySelectorAll('img:not(.ld)'); for (var i = 0; i < a.length; i++) if (a[i].complete && a[i].naturalWidth) a[i].classList.add('ld'); }

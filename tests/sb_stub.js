@@ -54,6 +54,16 @@
           return ok([{ points: c.pts, earned: 110, streak: 1 }]);
         }
         if (name === 'claim_rewards') { var c3 = cloud(); return ok({ points: c3.pts == null ? 110 : c3.pts, earned: 110, streak: 3, levels: 0, daily: 0, items: c3.gift || [], own: (c3.own || []).concat(c3.gift || []) }); }
+        if (name.indexOf('pack_') === 0 || name === 'season_claim') {   // copor: jedan copor u "oblaku", clanovi su izmisljeni
+          var cp = cloud(), me = { me: true, nick: 'Ja', avatar: 'vuk', fig: 'm', wear: {}, best: 4200, level: 12, today: true, wish: (args && args.p_wish) || [] };
+          if (name === 'season_claim') return ok({ season: 'zima', days: 3, items: [] });
+          if (name === 'pack_top') return ok([{ name: 'Lovci na patike', n: 4, total: 21000, streak: 6 }, { name: 'Dva vuka', n: 2, total: 9000, streak: 2 }]);
+          if (name === 'pack_create') { if (String(args.p_name || '').trim().length < 2) return Promise.resolve({ data: null, error: { message: 'ime copora mora da ima bar 2 znaka' } }); cp.pack = { code: 'K7M2QX', name: String(args.p_name).trim(), owner: true }; saveCloud(cp); }
+          if (name === 'pack_join') { if (args.p_code !== 'K7M2QX') return Promise.resolve({ data: null, error: { message: 'ne postoji copor sa tim kodom' } }); cp.pack = { code: 'K7M2QX', name: 'Lovci na patike', owner: false }; saveCloud(cp); }
+          if (name === 'pack_leave') { delete cp.pack; saveCloud(cp); return ok(null); }
+          if (!cp.pack) return ok(null);
+          return ok({ code: cp.pack.code, name: cp.pack.name, owner: cp.pack.owner, total: 7200, streak: 4, members: [me, { me: false, nick: 'Jovana', avatar: 'zec', fig: 'z', wear: { hat: 'hat_kapa' }, best: 3000, level: 7, today: false, wish: cp.wish2 || [] }] });
+        }
         if (name === 'set_look') { var c2 = cloud(); c2.look = args.p_wear; saveCloud(c2); return ok(null); }
         return ok([{ points: 110, earned: 110, streak: 1 }]);
       }
