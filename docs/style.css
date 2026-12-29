@@ -983,6 +983,8 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .fs-b .pick.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fs-b .pick.f2 .sz{min-width:0;width:100%}
 /* noc-lik */
 /* figura u delovima (f-*): stav je upisan u samu figuru, ovde su samo pokret u mirovanju i reakcije. Samo transform i opacity. */
+/* svaki zglob je vec pomeren u svoju tacku (translate u SVG-u), pa se sve okrece oko (0,0): isto u svim pregledacima, bez transform-box */
+.fig [class*="f-"]{transform-origin:0 0}
 .fig .f-up{animation:fqbr 3.8s ease-in-out infinite}
 .fig .f-hd{animation:fqhd 7.4s ease-in-out infinite}
 .fig .f-aL{animation:fqar 3.8s ease-in-out infinite}.fig .f-aR{animation:fqar 3.8s -.5s ease-in-out infinite}
