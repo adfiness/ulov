@@ -981,3 +981,44 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 @media (max-width:379px){.three .btn.big{font-size:17px}}
 .grp.szh{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--lime)}
 .fs-b .pick.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fs-b .pick.f2 .sz{min-width:0;width:100%}
+/* noc-lik */
+/* figura u delovima (f-*): stav je upisan u samu figuru, ovde su samo pokret u mirovanju i reakcije. Samo transform i opacity. */
+.fig .f-up{animation:fqbr 3.8s ease-in-out infinite}
+.fig .f-hd{animation:fqhd 7.4s ease-in-out infinite}
+.fig .f-aL{animation:fqar 3.8s ease-in-out infinite}.fig .f-aR{animation:fqar 3.8s -.5s ease-in-out infinite}
+.fig .f-ey{animation:fqbl 5.2s infinite}.fig .f-sw{animation:fqsw 3.6s ease-in-out infinite}
+.fig .f-lR{animation:none}
+@keyframes fqbr{50%{transform:scaleY(1.016) translate(.5px,-.3px)}}
+@keyframes fqhd{0%,100%{transform:rotate(-2deg)}30%{transform:rotate(1deg)}45%,58%{transform:rotate(3deg) translateY(.4px)}}
+@keyframes fqar{50%{transform:rotate(-2.4deg)}}
+@keyframes fqbl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes fqsw{0%,52%{transform:skewX(-18deg) translateX(0)}100%{transform:skewX(-18deg) translateX(200px)}}
+.fig.p-sef .f-aL,.fig.p-sef .f-aR,.fig.p-dzep .f-aR,.fig.p-pozdrav .f-aR{animation:none}
+.fig.p-sef .f-hd{animation-duration:9s}
+.fig.p-pozdrav .f-fR{animation:fqwv 5s ease-in-out infinite}
+@keyframes fqwv{0%,36%,84%,100%{transform:rotate(0)}44%,60%,76%{transform:rotate(22deg)}52%,68%{transform:rotate(-12deg)}}
+.fig .f-hh{opacity:0}
+/* komplet jedne premium linije: oreol i iskre iza lika */
+.fig .f-au{animation:fqau 3.4s ease-in-out infinite}@keyframes fqau{50%{opacity:.55}}
+.fig .f-sp{animation:fqsk 2.6s ease-in-out infinite}.fig .f-sp1{animation-delay:-.9s}.fig .f-sp2{animation-delay:-1.7s}
+@keyframes fqsk{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+/* reakcije: klasa na .fig. Krecu iz izabranog stava i vracaju se u njega. */
+.fig.jump .f-all{animation:fqjp 1.5s 1.1s cubic-bezier(.3,0,.3,1) 2}
+@keyframes fqjp{0%,100%{transform:none}12%{transform:scale(1.06,.9)}40%{transform:translateY(-16px) scale(.97,1.04)}70%{transform:scale(1.05,.93)}82%{transform:none}}
+.fig.jump .f-asL,.fig.jump .f-asR{animation:fqju 1.5s 1.1s 2}@keyframes fqju{30%,50%{transform:rotate(150deg)}}
+.fig.jump .f-aeL,.fig.jump .f-aeR{animation:fqje 1.5s 1.1s 2}@keyframes fqje{30%,50%{transform:rotate(-14deg)}}
+.fig.jump .f-hh,.fig.wave .f-hh,.fig.cheer .f-hh{animation:fqhh 1.5s 1.1s 2}@keyframes fqhh{12%,88%{opacity:1}}
+.fig.jump .f-pk,.fig.wave .f-pk,.fig.cheer .f-pk{animation:fqpk 1.5s 1.1s 2}@keyframes fqpk{12%,88%{opacity:0}}
+.fig.wave .f-asR{animation:fqwa 2.6s ease-in-out 1}@keyframes fqwa{16%,84%{transform:rotate(146deg)}}
+.fig.wave .f-aeR{animation:fqwe 2.6s ease-in-out 1}@keyframes fqwe{16%,84%{transform:rotate(-28deg)}}
+.fig.wave .f-fR{animation:fqwf 2.6s ease-in-out 1}@keyframes fqwf{0%,18%,82%,100%{transform:rotate(0)}28%,52%,74%{transform:rotate(22deg)}40%,63%{transform:rotate(-12deg)}}
+.fig.wave .f-ph{animation:fqwh 2.6s ease-in-out 1}@keyframes fqwh{16%,84%{transform:rotate(6deg)}}
+.fig.wave .f-hh,.fig.wave .f-pk{animation-duration:2.6s;animation-delay:0s;animation-iteration-count:1}
+.fig.cheer .f-all{animation:fqch 2.4s ease-in-out 1}@keyframes fqch{0%,100%{transform:none}14%,40%,66%{transform:scale(1.04,.94)}27%,53%,79%{transform:translateY(-9px) scale(.98,1.03)}90%{transform:scale(1.02,.97)}}
+.fig.cheer .f-asL,.fig.cheer .f-asR{animation:fqca 2.4s ease-in-out 1}@keyframes fqca{14%,86%{transform:rotate(156deg)}27%,53%,79%{transform:rotate(166deg)}}
+.fig.cheer .f-aeL,.fig.cheer .f-aeR{animation:fqce 2.4s ease-in-out 1}@keyframes fqce{14%,86%{transform:rotate(-18deg)}}
+.fig.cheer .f-hh,.fig.cheer .f-pk{animation-duration:2.4s;animation-delay:0s;animation-iteration-count:1}
+.fig.spin .f-all{animation:fqsp 1.2s cubic-bezier(.4,0,.3,1) 1}@keyframes fqsp{0%,100%{transform:none}25%{transform:translateY(-5px) scaleX(0)}50%{transform:translateY(-8px) scaleX(-1)}75%{transform:translateY(-5px) scaleX(0)}}
+.fig.nod .f-ph{animation:fqnd .9s ease-in-out 1}@keyframes fqnd{25%,65%{transform:translateY(2.6px) rotate(0)}45%{transform:translateY(-.8px) rotate(0)}}
+.fig.sad .f-ph{animation:fqsd 2.6s ease-in-out 1}@keyframes fqsd{18%,82%{transform:translateY(3.5px) rotate(-7deg)}}
+.fig.sad .f-asL,.fig.sad .f-asR{animation:fqsa 2.6s ease-in-out 1}@keyframes fqsa{18%,82%{transform:rotate(1deg)}}

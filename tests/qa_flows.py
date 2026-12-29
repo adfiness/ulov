@@ -275,7 +275,7 @@ def test_display_prefs(t):
 
 def test_wardrobe(t):
     c = t.ctx({'prefs': prefs('m')}, w=390, h=844); pg = t.page(c, 'wardrobe')
-    ok('GARDEROBA' in txt(pg) and len(pg.query_selector_all('.wdi')) == 52 and len(pg.query_selector_all('.wdi.lock')) == 12, 'garderoba ne prikazuje komade')
+    ok('GARDEROBA' in txt(pg) and len(pg.query_selector_all('.wdi')) == 100 and len(pg.query_selector_all('.wdi.lock')) == 20, 'garderoba ne prikazuje komade')
     pg.click('.wdi[data-id=hat_kapa]'); t.settle(pg); ok('NAPRAVI NALOG' in pg.inner_text('.wfi .cta'), 'gost treba da dobije poziv na nalog, ne kupovinu')
     pg.click('.wdi[data-id=hat_vrh]'); t.settle(pg); ok('OSVAJA SE: ZONA 8' in txt(pg), 'osvojiv komad ne sme da ima kupovinu: %s' % pg.inner_text('.wfi .cta'))
     t.nav(pg, 'account'); pg.fill('#email', 'g@g.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(800); t.settle(pg)

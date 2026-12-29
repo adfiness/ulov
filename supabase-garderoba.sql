@@ -12,46 +12,86 @@ begin;
 create or replace function public.wear_price(p text)
 returns int language sql immutable set search_path = '' as $$
   select case p
-    when 'bg_noc' then 60
-    when 'bg_pruge' then 120
+    when 'bg_noc' then 50
+    when 'bg_pruge' then 100
     when 'bg_zalazak' then 200
     when 'bg_zlato' then 400
-    when 'hat_traka' then 80
+    when 'hat_traka' then 70
     when 'hat_kapa' then 150
-    when 'hat_kacket' then 200
+    when 'hat_kacket' then 160
     when 'hat_kruna' then 600
-    when 'eye_okrugle' then 100
-    when 'eye_crne' then 120
-    when 'eye_vizir' then 250
-    when 'eye_retro' then 160
-    when 'neck_sal' then 100
-    when 'neck_kragna' then 180
-    when 'neck_lanac' then 300
+    when 'eye_okrugle' then 90
+    when 'eye_crne' then 100
+    when 'eye_vizir' then 200
+    when 'eye_retro' then 150
+    when 'neck_sal' then 90
+    when 'neck_kragna' then 150
+    when 'neck_lanac' then 220
     when 'neck_leptir' then 90
     when 'bdg_zvezda' then 50
-    when 'bdg_munja' then 90
+    when 'bdg_munja' then 80
     when 'bdg_srce' then 70
     when 'bdg_ulov' then 150
     when 'top_bela' then 0
-    when 'top_crna' then 60
-    when 'top_duks' then 180
-    when 'top_duks_crni' then 180
-    when 'jkt_bomber' then 250
-    when 'jkt_bomber_crni' then 250
-    when 'jkt_bomber_lime' then 320
-    when 'jkt_mono' then 900
+    when 'top_crna' then 40
+    when 'top_duks' then 70
+    when 'top_duks_crni' then 70
+    when 'jkt_bomber' then 90
+    when 'jkt_bomber_crni' then 100
+    when 'jkt_bomber_lime' then 120
+    when 'jkt_mono' then 250
     when 'bot_farmerke' then 0
-    when 'bot_farmerke_crne' then 120
-    when 'bot_trenerka' then 150
-    when 'bot_zlatna' then 500
+    when 'bot_farmerke_crne' then 60
+    when 'bot_trenerka' then 70
+    when 'bot_zlatna' then 160
     when 'shoe_bele' then 0
-    when 'shoe_crne' then 120
-    when 'shoe_cizme' then 200
-    when 'shoe_zlatne' then 600
-    when 'bag_crna' then 150
-    when 'bag_lime' then 180
-    when 'bag_roze' then 180
-    when 'bag_mono' then 700
+    when 'shoe_crne' then 60
+    when 'shoe_cizme' then 80
+    when 'shoe_zlatne' then 150
+    when 'bag_crna' then 60
+    when 'bag_lime' then 80
+    when 'bag_roze' then 80
+    when 'bag_mono' then 160
+    when 'top_kosulja' then 60
+    when 'top_pruge' then 60
+    when 'top_rolka' then 70
+    when 'top_trag' then 200
+    when 'top_krop' then 50
+    when 'top_bluza' then 70
+    when 'top_haljina' then 100
+    when 'top_gala' then 200
+    when 'jkt_teksas' then 100
+    when 'jkt_kozna' then 150
+    when 'jkt_karo' then 250
+    when 'jkt_romb' then 250
+    when 'bot_sorc' then 50
+    when 'bot_kargo' then 80
+    when 'bot_karo' then 160
+    when 'bot_romb' then 160
+    when 'bot_suknja' then 60
+    when 'bot_mini' then 70
+    when 'bot_plisir' then 160
+    when 'bot_mono' then 160
+    when 'shoe_visoke' then 70
+    when 'shoe_karo' then 150
+    when 'shoe_romb' then 150
+    when 'shoe_trag' then 150
+    when 'shoe_stikle' then 70
+    when 'shoe_salonke' then 60
+    when 'shoe_cizmice' then 90
+    when 'shoe_lak' then 150
+    when 'bag_ranac' then 70
+    when 'bag_pojas' then 60
+    when 'bag_karo' then 160
+    when 'bag_trag' then 160
+    when 'glv_kozne' then 50
+    when 'glv_vunene' then 40
+    when 'glv_romb' then 120
+    when 'glv_trag' then 120
+    when 'pose_stav' then 0
+    when 'pose_dzep' then 0
+    when 'pose_sef' then 50
+    when 'pose_pozdrav' then 80
     else null end
 $$;
 
@@ -71,6 +111,14 @@ returns text language sql immutable set search_path = '' as $$
     when 'bg_vatra' then 'niz30'
     when 'neck_medalja' then 'r1000'
     when 'bdg_majstor' then 'r3000'
+    when 'hat_zima' then 'w1'
+    when 'bg_zima' then 'w2'
+    when 'neck_cvet' then 'p1'
+    when 'bg_cvet' then 'p2'
+    when 'eye_leto' then 'l1'
+    when 'bg_leto' then 'l2'
+    when 'hat_jesen' then 'j1'
+    when 'bg_jesen' then 'j2'
     else null end
 $$;
 
@@ -142,7 +190,7 @@ declare
   s text; v text; o jsonb := '{}'::jsonb;
 begin
   if u is null then raise exception 'prijava je obavezna'; end if;
-  foreach s in array array['bg', 'hat', 'eye', 'neck', 'bdg', 'top', 'jkt', 'bot', 'shoe', 'bag'] loop
+  foreach s in array array['top', 'jkt', 'bot', 'shoe', 'bag', 'glv', 'pose', 'hat', 'eye', 'neck', 'bg', 'bdg'] loop
     v := p_wear ->> s;
     if v is not null and split_part(v, '_', 1) = s and (public.wear_price(v) is not null or public.wear_earn(v) is not null)
        and (public.wear_price(v) = 0 or exists (select 1 from public.wardrobe where user_id = u and item = v)) then
