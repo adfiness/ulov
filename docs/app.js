@@ -350,6 +350,8 @@
   }
   var SORTS = [['score', 'Najbolji ulov'], ['off', 'Najveći popust'], ['price', 'Najniža cena'], ['priceD', 'Najviša cena']];
   // filteri unutar liste: jedno dugme FILTERI otvara plocu (telefon: odozdo, racunar: zdesna); izabrano stoji kao plocice iznad liste
+  // zakljucavanje skrola strane dok je otvorena ploca: prostor klizaca se cuva, da se strana ne trzne u stranu
+  function pageLock(on) { var d = document.documentElement, w = window.innerWidth - d.clientWidth; if (on) { if (!d.classList.contains('fs-lock')) d.style.paddingRight = w > 0 ? w + 'px' : ''; d.classList.add('fs-lock'); } else { d.classList.remove('fs-lock'); d.style.paddingRight = ''; } }
   var F0 = function () { return { store: '', brand: '', max: 0, off: 0, size: '', ulov: false, fresh: false }; };
   var F = F0(), FD = null, LCTX = [];
   var FMAX = [1000, 2000, 3000, 5000, 8000, 12000], FOFF = [30, 50, 70];
@@ -413,10 +415,10 @@
     FD = {}; for (var k in F) FD[k] = F[k];
     var el = document.getElementById('fsheet');
     if (!el) { el = document.createElement('div'); el.id = 'fsheet'; el.innerHTML = '<div class="fs-bg" data-act="fclose"></div><div class="fs-p" role="dialog" aria-modal="true" aria-label="Filteri"></div>'; document.body.appendChild(el); }
-    fsDraw(); document.documentElement.classList.add('fs-lock'); el.offsetWidth; el.classList.add('on');
+    fsDraw(); pageLock(true); el.offsetWidth; el.classList.add('on');
     var x = el.querySelector('.fs-x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
   }
-  function fsClose() { var el = document.getElementById('fsheet'); FD = null; document.documentElement.classList.remove('fs-lock'); if (el) el.classList.remove('on'); }
+  function fsClose() { var el = document.getElementById('fsheet'); FD = null; pageLock(false); if (el) el.classList.remove('on'); }
   function fsAct(act, id) {
     if (act === 'fopen') { fsOpen(); return true; }
     if (act === 'fclose') { fsClose(); return true; }
@@ -878,13 +880,13 @@
   }
   function rwNext() {
     var old = document.getElementById('rw'); if (old) old.remove();
-    var q = RWQ.shift(); if (!q) { document.documentElement.classList.remove('fs-lock'); return; }
+    var q = RWQ.shift(); if (!q) { pageLock(false); return; }
     var it = WR.BY[q[0]], rr = WR.rarity(it[0]), one = WR.clean(P.wear); one[it[1]] = it[0];
     var el = document.createElement('div'); el.id = 'rw'; el.className = 'r' + rr;
     el.innerHTML = '<div class="rw-bg"></div><div class="rw-c" role="dialog" aria-modal="true" aria-label="Novi komad"><div class="rw-k">' + esc(q[1] || 'NOVI KOMAD') + '</div><div class="rw-box"><i class="rw-lid" aria-hidden="true"></i><i class="rw-ray" aria-hidden="true"></i><div class="rw-av">' + figure(guest() ? 'lisica' : myAv(), one, { cls: 'jump', w: 200 }) + '</div></div>' +
       '<span class="rar r' + rr + '">' + WR.RAR[rr] + '</span><b class="rw-n">' + esc(it[2]) + '</b><p>' + (it[5] ? 'Ovaj komad se ne kupuje, osvaja se: ' + esc(WR.source(it[0])) + '.' : 'Komad je u tvojoj garderobi.') + '</p>' +
       '<div class="rw-a"><button class="btn" data-act="rwclose">' + (RWQ.length ? 'SLEDEĆI' : 'ZATVORI') + '</button><button class="cta" data-act="rwwear" data-id="' + it[0] + '">' + (WR.clean(P.wear)[it[1]] === it[0] ? 'NOSIŠ GA' : 'OBUCI') + '</button></div></div>';
-    document.body.appendChild(el); document.documentElement.classList.add('fs-lock'); el.offsetWidth; el.classList.add('on');
+    document.body.appendChild(el); pageLock(true); el.offsetWidth; el.classList.add('on');
   }
   function streakStrip() {
     var st = guest() ? 0 : (W.streak || 0), pos = st ? ((st - 1) % 7) : -1;

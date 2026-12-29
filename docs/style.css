@@ -777,6 +777,7 @@ html.dz #nav.ir::before{transition:transform .34s cubic-bezier(.3,.9,.3,1),opaci
 #app>.fbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--st);background:var(--bg);display:none}
 #app>.fbar.stuck::before{display:block}
 #app>.fbar:not(.stuck)::after{display:none}
+#app>.fbar:not(.stuck){background:transparent}
 @media (min-width:700px) and (max-width:1023px){#app>.fbar{margin:0 -28px 12px;padding:8px 28px}}
 #app>.fbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 .fbtn{position:relative;display:block;min-width:0;height:48px;padding:6px 44px 0 10px;text-align:left;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
@@ -968,3 +969,8 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
 .rw-av .fig{width:100%;height:auto;background:#1d2020}
 .rw-box{aspect-ratio:120/224}
 @media (min-width:1200px){.wf{grid-template-columns:220px minmax(0,1fr);gap:16px 24px;padding:24px}.wfi>b{font-size:44px}.wfi dd{font-size:28px}.wfi dl>div{padding:10px 14px}.wfi .cta{height:56px;font-size:14px}}
+/* dugme FILTERI: natpis i vrednost na istim visinama kao u polju POREDAJ pored njega */
+.fbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:6px 44px 0 10px}
+.fbtn span{line-height:11px;flex:none}
+.fbtn b{position:relative;top:1px;margin:auto 0;max-width:100%;line-height:1.2}
+.fs-b{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
