@@ -13,6 +13,7 @@
       var b = {
         select: function () { return b; }, order: function () { return b; }, limit: function () { return b; },
         eq: function (k, v) { q.filt[k] = v; return b; },
+        in: function () { return b; },
         maybeSingle: function () { q.single = true; return b; },
         upsert: function (row) { q.op = 'upsert'; q.row = row; return b; },
         delete: function () { q.op = 'delete'; return b; },
@@ -24,6 +25,7 @@
             if (q.op === 'upsert') { c.profiles[q.row.id] = JSON.parse(JSON.stringify(q.row)); saveCloud(c); return ok(null).then(res, rej); }
             return ok(c.profiles[q.filt.id] || null).then(res, rej);
           }
+          if (table === 'wardrobe') return ok((c.own || []).map(function (x) { return { item: x }; })).then(res, rej);
           return ok(q.single ? null : []).then(res, rej);
         }
       };
@@ -43,7 +45,17 @@
         signOut: function () { session = null; localStorage.removeItem('sb-qa-auth-token'); setTimeout(function () { fire('SIGNED_OUT'); }, 0); return ok({}); }
       },
       from: builder,
-      rpc: function (name) { window.__sbCalls.push('rpc:' + name); return ok([{ points: 110, earned: 110, streak: 1 }]); }
+      rpc: function (name, args) {
+        window.__sbCalls.push('rpc:' + name);
+        if (name === 'buy_item') {   // kao server: cena sa strane servera, jednom po komadu, skida poene
+          var PR = { hat_kapa: 150, bdg_zvezda: 50, hat_kruna: 600 }, c = cloud(); c.pts = c.pts == null ? 110 : c.pts; c.own = c.own || [];
+          var pr = PR[args.p_item]; if (!pr) return Promise.resolve({ data: null, error: { message: 'nepoznat komad' } });
+          if (c.own.indexOf(args.p_item) < 0) { if (c.pts < pr) return Promise.resolve({ data: null, error: { message: 'nema dovoljno poena' } }); c.pts -= pr; c.own.push(args.p_item); saveCloud(c); }
+          return ok([{ points: c.pts, earned: 110, streak: 1 }]);
+        }
+        if (name === 'set_look') { var c2 = cloud(); c2.look = args.p_wear; saveCloud(c2); return ok(null); }
+        return ok([{ points: 110, earned: 110, streak: 1 }]);
+      }
     };
   } };
 })();

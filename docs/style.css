@@ -851,3 +851,27 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
   .ghero .ghst b{font-size:36px}.ghero .ghst>div{padding:14px 18px}.ghav{gap:8px}.ghav>*{width:84px!important;height:84px!important}
   .ghzp{margin-bottom:18px}.ghzp p{font-size:12px}
 }
+/* ---------- garderoba ---------- */
+.wdlink{margin:2px 0 0}
+.wdp{background:var(--panel);border-top:4px solid var(--lime);padding:14px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start}
+.wdav{line-height:0;box-shadow:0 6px 0 rgba(0,0,0,.35)}.wdav .av{width:100%;height:auto;display:block}
+.wdin{min-width:0;display:contents}
+.wdin>small{grid-column:2;align-self:end;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.wdin>b{grid-column:2;font:400 30px/1 var(--disp);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdp{grid-template-rows:auto auto 1fr}.wdav{grid-row:1/4}
+.wdin .sum3,.wdin .cta,.wdin p{grid-column:1/-1;margin:0}
+.wdin .sum3 em{font-style:normal;font-size:13px;color:var(--mute)}
+.wdin .cta{width:100%;border:0}.wdin .cta[disabled]{opacity:.45;pointer-events:none}
+.wdin p{font-size:12px}
+.wdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.wdi{min-width:0;padding:0 0 8px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-align:center;transition:border-color .15s,transform .08s}
+.wdi .av{display:block;width:100%;height:auto}
+.wdi b{display:block;margin:7px 4px 1px;font:700 11px/1.3 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdi small{display:block;margin:0 4px;font-size:10px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdi.on small{color:var(--lime)}.wdi.sel{border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime)}
+.wdi:active{transform:scale(.97)}
+@media (min-width:1200px){
+  .cols.wd{align-items:start}.cols.wd>div:first-child{position:sticky;top:36px}
+  .wdp{grid-template-columns:200px minmax(0,1fr);gap:20px;padding:24px}.wdin>b{font-size:44px}.wdg{gap:10px}
+  .wdi b{font-size:12px;margin-top:10px}.wdi small{font-size:11px}.wdi{padding-bottom:12px}
+}

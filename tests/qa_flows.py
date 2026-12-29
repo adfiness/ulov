@@ -273,6 +273,21 @@ def test_display_prefs(t):
     pg.click('[data-act=weekly]'); t.settle(pg); ok(ls(pg, 'prefs')['weekly'] is False, 'nedeljni pregled')
     pg.click('[data-act=cattog][data-id=majice]'); t.settle(pg); t.nav(pg, ''); ok(not pg.query_selector('a.cat[href="#c-majice"]'), 'iskljucena kategorija je i dalje na pocetnoj'); ok(not pg.errs, pg.errs)
 
+def test_wardrobe(t):
+    c = t.ctx({'prefs': prefs('m')}, w=390, h=844); pg = t.page(c, 'wardrobe')
+    ok('GARDEROBA' in txt(pg) and len(pg.query_selector_all('.wdi')) == 20, 'garderoba ne prikazuje komade')
+    pg.click('.wdi[data-id=hat_kapa]'); t.settle(pg); ok('NAPRAVI NALOG DA KUPI' in txt(pg), 'gost treba da dobije poziv na nalog, ne kupovinu')
+    t.nav(pg, 'account'); pg.fill('#email', 'g@g.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(800); t.settle(pg)
+    t.nav(pg, 'wardrobe'); pg.click('.wdi[data-id=hat_kruna]'); t.settle(pg); ok('FALI' in txt(pg), 'skup komad: treba da pise koliko poena fali')
+    pg.click('.wdi[data-id=bdg_zvezda]'); t.settle(pg); ok('KUPI ZA 50 POENA' in txt(pg), 'dugme za kupovinu: %s' % pg.inner_text('.wdin .cta'))
+    pg.click('[data-act=wbuy]'); pg.wait_for_timeout(600); t.settle(pg)
+    ok(ls(pg, 'own') == ['bdg_zvezda'] and ls(pg, 'prefs')['wear'] == {'bdg': 'bdg_zvezda'} and ls(pg, 'wallet')['points'] == 60, 'kupovina: %s %s %s' % (ls(pg, 'own'), ls(pg, 'prefs').get('wear'), ls(pg, 'wallet')))
+    ok('rpc:set_look' in pg.evaluate('window.__sbCalls'), 'izgled nije objavljen za rang listu')
+    ok(pg.inner_text('.wdi[data-id=bdg_zvezda] small') == 'NOSIŠ' and 'SKINI' in pg.inner_text('.wdin .cta'), 'kupljen komad treba da bude obucen')
+    pg.click('[data-act=wtoggle]'); t.settle(pg); ok(ls(pg, 'prefs')['wear'] == {} and pg.inner_text('.wdi[data-id=bdg_zvezda] small') == 'IMAŠ', 'skidanje komada')
+    pg.click('.wdi[data-id=hat_kapa]'); t.settle(pg); ok('FALI 90' in txt(pg), 'posle kupovine fali 90 za kapu: %s' % pg.inner_text('.wdin .cta'))
+    ok(not pg.errs, pg.errs)
+
 def test_account_profile_edit(t):
     c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'account')
     pg.fill('#email', 'n@n.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg)
