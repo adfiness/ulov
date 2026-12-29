@@ -155,7 +155,8 @@
     return '<div class="grid">' + items.slice(0, lim).map(function (it) { return card(it, nofold === true); }).join('') + '</div>' +
       (more ? '<p class="mute" style="text-align:center;margin:24px 0 10px;font-size:13px">Prikazano ' + lim + ' od ' + items.length + '.</p><button class="btn" style="width:100%" data-act="more">PRIKAŽI JOŠ</button>' : '');
   }
-  function empty(t, d) { return '<div class="empty"><b>' + t + '</b>' + d + '</div>'; }
+  function empty(t, d) { return '<div class="empty"><i class="emk" aria-hidden="true"></i><b>' + t + '</b>' + d + '</div>'; }
+  function skel(n) { var c = ''; for (var i = 0; i < (n || 6); i++) c += '<div class="card sk"><div class="ph"></div><div class="nm"></div><div class="pr"></div><div class="nt"></div></div>'; return '<div class="grid skg" role="status" aria-label="Učitavam artikle">' + c + '</div>'; }
   function top(title, sub, back) { return '<div class="back"><a class="b" href="#' + (back || '') + '" aria-label="Nazad">' + BACK + '</a><div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>'; }
   // iste velicine pod jednim imenom, da se broj iz jedne radnje poklopi sa brojem iz druge
   var SZMAP = { '2XL': 'XXL', 'XXXL': '3XL', 'XXXXL': '4XL', 'XXXXXL': '5XL' };
@@ -262,10 +263,10 @@
 
   /* ---------- ekrani ---------- */
   function setup() {
-    return '<div class="setup"><div class="brand big">' + LOGO + '<b>ULOV</b></div><h1>PODESI SVOJ ULOV</h1><p class="mute">Izaberi za koga tražimo i koje veličine nosiš. Prikazujemo samo ono što ima u tvojoj veličini. Sve možeš kasnije da promeniš u podešavanjima.</p>' +
+    return '<div class="setup"><div class="sintro"><div class="brand big">' + LOGO + '<b>ULOV</b></div><h1>PODESI SVOJ ULOV</h1><p class="mute">Izaberi za koga tražimo i koje veličine nosiš. Prikazujemo samo ono što ima u tvojoj veličini. Sve možeš kasnije da promeniš u podešavanjima.</p></div><div class="sform">' +
       loadErr() + '<div class="grp">ZA KOGA</div>' + genderPicker() + sizePicker() +
       '<p class="mute" style="font-size:12px">Možeš izabrati više veličina. Ako u nekoj grupi ne izabereš nijednu, prikazujemo sve.</p>' +
-      '<a class="cta" href="#" data-act="finish">KRENI U LOV →</a><p class="mute" style="font-size:13px;text-align:center">Već imaš nalog? <a class="lime" href="#account">Prijavi se</a> i sve se samo vrati.</p></div>';
+      '<a class="cta" href="#" data-act="finish">KRENI U LOV →</a><p class="mute" style="font-size:13px;text-align:center">Već imaš nalog? <a class="lime" href="#account">Prijavi se</a> i sve se samo vrati.</p></div></div>';
   }
   function loadErr() {
     if (S.error) return '<div class="row warn"><div>Podaci nisu učitani<small>' + esc(S.error) + '</small></div><button class="btn sm" data-act="reload">PONOVO</button></div>';
@@ -297,6 +298,7 @@
     h += nudge();
     h += loadErr();
     if (S.q.trim()) return h + '<div class="sec"><h2>REZULTATI</h2><span class="mute">' + items.length + ' artikala</span></div>' + (items.length ? grid(items) : empty('NEMA', 'Ništa ne odgovara pretrazi u tvojim veličinama.'));
+    if (!items.length && S.loading) return h + skel(6);
     if (!items.length) return h + empty('NEMA ULOVA', S.loading ? 'Učitavam artikle…' : S.error || S.failed ? 'Artikli trenutno ne mogu da se učitaju. Proveri internet vezu pa pokušaj ponovo.' : S.data.items.length ? 'Za izabrane veličine i radnje trenutno nema artikala. Proveri <a class="lime" href="#settings">podešavanja</a>.' : 'Još nema podataka. Prva provera cena stiže za najviše tri sata.');
     h += '<a class="hero" href="#' + (hasNew ? 'new' : 'best') + '"><div class="r1"><div class="n d' + String(hasNew ? fresh.length : nUlov).length + '">' + (hasNew ? fresh.length : nUlov) + '</div><div class="t"><small>' + (hasNew ? 'DANAŠNJI ULOV' : 'TRENUTNO U PONUDI') + '</small><b>' +
       (hasNew ? (fresh.length === 1 ? 'NOVO SNIŽENJE' : 'NOVIH SNIŽENJA') : 'DOBRIH ULOVA') + '<br>U TVOJOJ VELIČINI</b></div></div>' +
@@ -391,7 +393,7 @@
   // o aplikaciji: sta radi, odakle su podaci, sta cuva o korisniku i kako se to brise
   function about() {
     var sec = function (t, rows) { return '<div class="grp">' + t + '</div><div class="list">' + rows.map(function (r) { return '<div class="row arow"><div>' + r[0] + '<small>' + r[1] + '</small></div></div>'; }).join('') + '</div>'; };
-    return top('O ULOV-U', 'šta radi, odakle su podaci, privatnost') + '<div class="cols"><div>' +
+    return top('O ULOV-U', 'šta radi, odakle su podaci, privatnost') + '<div class="cols ab"><div>' +
       sec('ŠTA JE ULOV', [
         ['Pregled sniženja u tvojoj veličini', 'ULOV čita javno istaknute cene na sajtovima radnji i prikazuje ono što postoji u broju koji si izabrao.'],
         ['Nismo radnja', 'Ništa ne prodajemo i ne naplaćujemo. Kupuješ na sajtu radnje ili u radnji, po njihovim uslovima.'],
@@ -425,7 +427,7 @@
   function watchTop() {
     var ids = Object.keys(S.watch), al = alerts(), fresh = visible(true).filter(isNew).length;
     var h = top('PRAĆENJE', 'obaveštenja i ciljne cene');
-    h += '<div class="cols"><div><div class="grp" style="margin-top:0">OBAVEŠTENJA</div>';
+    h += '<div class="cols wt"><div><div class="grp" style="margin-top:0">OBAVEŠTENJA</div>';
     if (!al.length && !fresh) h += '<div class="row"><div>Nema novosti<small>ovde stižu dostignute ciljne cene i pojeftinjenja sačuvanih artikala</small></div></div>';
     if (fresh) h += '<a class="row" href="#new"><div>' + fresh + ' novih sniženja u tvojoj veličini<small>od tvoje poslednje posete</small></div><span class="pill">VIDI</span></a>';
     al.forEach(function (a) {
@@ -447,7 +449,7 @@
     var cats = UCATS.filter(function (u) { return cc[u[0]]; }).map(function (u) { return [u[0], u[1]]; });
     var sel = function (key, label, opts) { return '<label class="fsel' + (R[key] ? ' on' : '') + '"><span>' + label + '</span><select data-r="' + key + '" aria-label="' + label + '"><option value="">sve</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(R[key]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
     var sw = Object.keys(P.sw || {}).map(function (id) { return byId(id) || { id: id, gone: 1 }; });
-    var h = '<div class="cols"><div><div class="grp">PRATI BREND ILI KATEGORIJU</div><div class="fbar rbar">' + sel('b', 'BREND', brands) + sel('c', 'KATEGORIJA', cats) + sel('m', 'CENA DO', [[1000, '1 000 RSD'], [2000, '2 000 RSD'], [3000, '3 000 RSD'], [5000, '5 000 RSD'], [8000, '8 000 RSD'], [12000, '12 000 RSD']]) +
+    var h = '<div class="cols wr"><div><div class="grp">PRATI BREND ILI KATEGORIJU</div><div class="fbar rbar">' + sel('b', 'BREND', brands) + sel('c', 'KATEGORIJA', cats) + sel('m', 'CENA DO', [[1000, '1 000 RSD'], [2000, '2 000 RSD'], [3000, '3 000 RSD'], [5000, '5 000 RSD'], [8000, '8 000 RSD'], [12000, '12 000 RSD']]) +
       '<button class="btn on" data-act="ruleadd"' + (R.b || R.c ? '' : ' disabled') + '>DODAJ</button></div>';
     if (!rules.length) h += '<div class="row"><div>Još nema pravila<small>izaberi brend ili kategoriju i javljamo kad stigne nešto novo u tvojoj veličini</small></div></div>';
     else h += '<div class="list">' + rules.map(function (r, k) { var n = ruleItems(r).length; return '<div class="row"><a href="#r-' + k + '" style="flex:1;min-width:0;color:inherit"><span class="clip">' + esc(ruleLabel(r)) + '</span><small>' + n + (n === 1 ? ' artikal' : ' artikala') + ' sada u tvojoj veličini</small></a><button class="btn sm" data-act="ruledel" data-id="' + k + '">UKLONI</button></div>'; }).join('') + '</div>';
@@ -463,7 +465,7 @@
     (g === 'b' ? ['m', 'z'] : [g === 'z' ? 'z' : 'm']).forEach(function (x) { if (!WG[x]) { WG[x] = 1; loadGender(x).then(function () { if (location.hash.indexOf('#w=') === 0) rerender(); }); } });
     var arr = ids.map(liveById).filter(Boolean), gone = ids.length - arr.length;
     return top('LISTA ŽELJA', arr.length + (arr.length === 1 ? ' artikal' : ' artikala') + ' · poslato linkom') +
-      (arr.length ? grid(arr, true) : empty(S.loading ? 'SAMO TREN' : 'PRAZNO', S.loading ? 'Učitavam listu…' : 'Artikli sa ove liste više nisu na sniženju.')) +
+      (arr.length ? grid(arr, true) : S.loading ? skel(4) : empty('PRAZNO', 'Artikli sa ove liste više nisu na sniženju.')) +
       (gone && arr.length ? '<p class="mute" style="font-size:12px;margin:14px 0 0">Još ' + gone + ' sa liste više nije na sniženju.</p>' : '') +
       (arr.length ? '<button class="cta" style="width:100%;border:0" data-act="wishsave" data-id="' + esc(ids.join(',')) + '">SAČUVAJ SVE KOD SEBE</button>' : '') +
       (P.done ? '' : '<a class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:8px" href="#">NAPRAVI SVOJ ULOV →</a>');
@@ -1151,4 +1153,67 @@
     .then(done);
   if (hasSession()) loadSb().catch(function () {}); else award('visit');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+
+/* ---------- izgled: prelazi izmedju ekrana, ulazak kartica pri skrolu, brojaci, slike, pokazivac u navigaciji.
+   Samo izgled: nista ovde ne menja podatke ni rute. Bez ovog dela aplikacija radi isto, samo bez pokreta. ---------- */
+(function () {
+  var app = document.getElementById('app'), nav = document.getElementById('nav'), root = document.documentElement;
+  if (!app || !window.MutationObserver) return;
+  var RED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var lastHash = null, lastDepth = 0, io = null;
+  root.classList.add('dz');
+  function depth(h) { return h.indexOf('#i-') === 0 ? 2 : /^#(c-|r-|w=|best|new|stores|status|about|account)/.test(h) ? 1 : 0; }
+  // slike se pojave kad se ucitaju; vec ucitane (kes) su odmah tu
+  document.addEventListener('load', function (e) { var t = e.target; if (t && t.tagName === 'IMG') t.classList.add('ld'); }, true);
+  function imgs() { var a = app.querySelectorAll('img:not(.ld)'); for (var i = 0; i < a.length; i++) if (a[i].complete && a[i].naturalWidth) a[i].classList.add('ld'); }
+  // veliki brojevi se odbroje pri ulasku na ekran
+  function count(el) {
+    var tn = el.firstChild; if (!tn || tn.nodeType !== 3) return;
+    var full = tn.nodeValue, m = /^(\D*)(\d[\d ]*)(\D*)$/.exec(full); if (!m) return;
+    var target = parseInt(m[2].replace(/ /g, ''), 10), sp = m[2].indexOf(' ') > 0, t0 = performance.now(); if (!(target > 9)) return;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / 650), v = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (sp) v = v.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      tn.nodeValue = k < 1 ? m[1] + v + m[3] : full; if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  // kartice: one koje su na ekranu ulaze stepenasto odmah, ostale kad skrol dodje do njih (jednom po kartici)
+  function show(el, i) { el.style.setProperty('--i', i); el.classList.add('rv'); }
+  function cards(dir) {
+    if (io) { io.disconnect(); io = null; }
+    if (RED) return;
+    var a = app.querySelectorAll('.grid .card,.cats .cat,.rail a,.wrow'), vh = window.innerHeight, n = 0, late = [];
+    for (var i = 0; i < a.length; i++) {
+      var r = a[i].getBoundingClientRect();
+      if (r.top >= vh) late.push(a[i]);
+      else if (r.bottom > 0 && dir !== 'still' && dir !== 'back') show(a[i], Math.min(n++, 9));
+    }
+    if (!late.length || !window.IntersectionObserver) return;
+    io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target, p = el.parentNode.getBoundingClientRect(), r = e.boundingClientRect;
+        io.unobserve(el); show(el, Math.max(0, Math.min(5, Math.round((r.left - p.left) / Math.max(1, r.width)))));
+      });
+    });
+    late.forEach(function (el) { io.observe(el); });
+  }
+  // pokazivac aktivne stavke klizi sa jedne na drugu
+  function ind() {
+    var on = nav && nav.querySelector('a.on'); if (!nav) return;
+    if (!on) { nav.style.setProperty('--io', '0'); return; }
+    nav.style.setProperty('--ix', on.offsetLeft + 'px'); nav.style.setProperty('--iy', on.offsetTop + 'px');
+    nav.style.setProperty('--iw', on.offsetWidth + 'px'); nav.style.setProperty('--ih', on.offsetHeight + 'px'); nav.style.setProperty('--io', '1');
+    if (!nav.classList.contains('ir')) requestAnimationFrame(function () { requestAnimationFrame(function () { nav.classList.add('ir'); }); });
+  }
+  function polish() {
+    var h = location.hash, d = depth(h), dir = h === lastHash ? 'still' : lastHash === null ? 'tab' : d > lastDepth ? 'fwd' : d < lastDepth ? (lastDepth === 1 && h.length > 1 ? 'tab' : 'back') : d ? 'fwd' : 'tab';
+    if (RED) dir = 'still';
+    root.setAttribute('data-dir', dir); lastHash = h; lastDepth = d;
+    imgs(); cards(dir); ind();
+    if (dir === 'tab' || dir === 'fwd') { var b = app.querySelectorAll('.sum3 b,.hero .stats b,.ghst b'); for (var i = 0; i < b.length; i++) count(b[i]); }
+  }
+  new MutationObserver(polish).observe(app, { childList: true });
+  window.addEventListener('resize', ind);
 })();
