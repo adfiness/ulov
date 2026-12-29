@@ -57,7 +57,8 @@ export default async function scrapeNy(ctx, storeId, store, cfg, log) {
             if (items.has(id)) continue;
             const imgs = [...(v.images || [])].sort((a, b) => (a.position ?? 9) - (b.position ?? 9));
             const im = imgs.find((x) => x.type === 'CUTOUT') || imgs[0];
-            const sizes = [...new Set((v.sizes || []).map((s) => sizeLabel(s.size_name)).filter(Boolean))];
+            // dvojne oznake (S/M, L/XL) vaze za obe velicine
+            const sizes = [...new Set((v.sizes || []).flatMap((s) => (/^[XSML]+\/[XSML]+$/i.test(String(s.size_name).trim()) ? String(s.size_name).split('/') : [s.size_name])).map(sizeLabel).filter(Boolean))];
             items.set(id, { id, store: storeId, profile: sec.profile, cat: catOf(p.maintenance_group), name, brand: p.brand || undefined,
               url: `https://www.newyorker.de/rs/products/detail/${pid}/${v.id}`, img: im ? `https://api.newyorker.de/csp/images/image/public/${im.key}?res=mid` : '', price, old, sizes });
           }
