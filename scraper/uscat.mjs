@@ -53,13 +53,15 @@ export default async function scrapeUsCat(ctx, storeId, store, cfg, log) {
       for (const r of res.rows) {
         if (!r.url || !r.name || !(r.price > 0) || !(r.old > r.price)) continue; // samo snizeno
         const id = storeId + ':' + (r.pid || r.url.split('/').pop().replace(/\.html$/, ''));
-        let it = items.get(id);
+        const key = t.sec.profile + ' ' + id; // uniseks artikal ide u oba profila
+        let it = items.get(key);
         // kategorija iz adrese proizvoda (npr. /lifestyle-patike/...), za slucaj da naziv ne kaze vrstu
-        if (!it) { it = { id, store: storeId, profile: t.sec.profile, cat: new URL(r.url).pathname.split('/')[1] || t.sec.cat || '', name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, brand: r.brand || undefined, sizes: [] }; items.set(id, it); if (!t.size) fresh++; }
+        if (!it) { it = { id, store: storeId, profile: t.sec.profile, cat: new URL(r.url).pathname.split('/')[1] || t.sec.cat || '', name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, brand: r.brand || undefined, sizes: [] }; items.set(key, it); if (!t.size) fresh++; }
         if (!t.size && t.sec.free) it.free = true;
         if (t.size) { const label = LABEL(t.size); if (!it.sizes.includes(label)) { it.sizes.push(label); fresh++; } }
       }
-      if (!res.rows.length || !fresh || pg >= res.maxPg + (only.length ? 1 : 0)) break;
+      // spisak strana na dnu nije pouzdan (ume da prikaze manje strana nego sto ih ima): idemo dok je strana puna
+      if (!fresh || res.rows.length < (store.pageSize || 36)) break;
       await sleep((store.delayMs || 1500) + Math.random() * 1000);
     }
     await sleep((store.delayMs || 1500) + Math.random() * 1000);

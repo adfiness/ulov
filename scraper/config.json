@@ -587,15 +587,33 @@
       "kind": "sport",
       "enabled": false,
       "delayMs": 1500,
-      "maxPages": 120,
+      "maxPages": 40,
       "sections": [
         {
           "profile": "m",
-          "url": "https://www.extrasports.com/SRB_rs/proizvodi/za-muskarce/sezonsko-snizenje"
+          "url": "https://www.extrasports.com/SRB_rs/obuca/za-muskarce+unisex/sezonsko-snizenje"
+        },
+        {
+          "profile": "m",
+          "url": "https://www.extrasports.com/SRB_rs/odeca/za-muskarce+unisex/sezonsko-snizenje"
+        },
+        {
+          "profile": "m",
+          "url": "https://www.extrasports.com/SRB_rs/oprema/za-muskarce+unisex/sezonsko-snizenje",
+          "knownOnly": true
         },
         {
           "profile": "z",
-          "url": "https://www.extrasports.com/SRB_rs/proizvodi/za-zene/sezonsko-snizenje"
+          "url": "https://www.extrasports.com/SRB_rs/obuca/za-zene+unisex/sezonsko-snizenje"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.extrasports.com/SRB_rs/odeca/za-zene+unisex/sezonsko-snizenje"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.extrasports.com/SRB_rs/oprema/za-zene+unisex/sezonsko-snizenje",
+          "knownOnly": true
         }
       ]
     },
