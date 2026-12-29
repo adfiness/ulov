@@ -83,3 +83,22 @@ revoke all on function public.award(text) from public, anon;
 revoke all on function public.submit_daily(int, jsonb, text, text) from public, anon;
 grant execute on function public.award(text) to authenticated;
 grant execute on function public.submit_daily(int, jsonb, text, text) to authenticated;
+
+-- bonus dobrodoslice (100) i poeni koje je gost skupio pre naloga (najvise 300): samo jednom po nalogu
+create or replace function public.welcome(p_pending int)
+returns public.wallet language plpgsql security definer set search_path = public as $$
+declare
+  d date := (now() at time zone 'Europe/Belgrade')::date;
+  amt int := 100 + greatest(0, least(coalesce(p_pending, 0), 300)); w public.wallet;
+begin
+  if auth.uid() is null then raise exception 'nisi prijavljen'; end if;
+  insert into public.wallet (id) values (auth.uid()) on conflict do nothing;
+  if not exists (select 1 from public.ledger where user_id = auth.uid() and kind = 'welcome') then
+    insert into public.ledger (user_id, day, kind, amount) values (auth.uid(), d, 'welcome', amt);
+    update public.wallet set points = points + amt, earned = earned + amt, updated_at = now() where id = auth.uid();
+  end if;
+  select * into w from public.wallet where id = auth.uid();
+  return w;
+end $$;
+revoke all on function public.welcome(int) from public, anon;
+grant execute on function public.welcome(int) to authenticated;
