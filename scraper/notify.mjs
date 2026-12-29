@@ -46,7 +46,14 @@ function sizeEq(it, group) {
 // sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput
 const CATL = { jakne: 'jakne', dzemperi: 'džemperi', duksevi: 'dukserice', majice: 'majice', kosulje: 'košulje', sakoi: 'sakoi', haljine: 'haljine', suknje: 'suknje', farmerke: 'farmerke', pantalone: 'pantalone', sorcevi: 'šorcevi', obuca: 'obuća', torbe: 'torbe', dodaci: 'dodaci', ves: 'veš', kupaci: 'kupaći' };
 const BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
-export function brandOf(it) { const b = String(it.brand || (BRAND_FIRST[it.store] ? String(it.name || '').split(' ')[0] : '') || '').trim(); return b.length > 1 ? b.toUpperCase() : ''; }
+// brendovi od vise reci (isti spisak kao u docs/app.js); stara pravila sacuvana pod prvom reci i dalje vaze
+const BRAND_MULTI = ['NEW BALANCE', 'UNDER ARMOUR', 'THE NORTH FACE', 'SERGIO TACCHINI', 'JUICY COUTURE', 'CALVIN KLEIN', 'TOMMY HILFIGER', 'TOMMY JEANS', 'HELLY HANSEN', 'LE COQ SPORTIF', 'ALPHA INDUSTRIES', 'JACK WOLFSKIN'];
+export const BRAND_ALIAS = { NEW: 'NEW BALANCE', UNDER: 'UNDER ARMOUR', THE: 'THE NORTH FACE', SERGIO: 'SERGIO TACCHINI', JUICY: 'JUICY COUTURE' };
+export function brandOf(it) {
+  let b = it.brand;
+  if (!b && BRAND_FIRST[it.store]) { const up = String(it.name || '').toUpperCase(); b = up.split(' ')[0]; for (const m of BRAND_MULTI) if (up.startsWith(m + ' ') || up === m) { b = m; break; } }
+  b = String(b || '').trim(); return b.length > 1 ? b.toUpperCase() : '';
+}
 export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
   const out = [], mark = {};
@@ -73,7 +80,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
     let n = 0;
     for (const it of items.values()) {
       if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (it.changedAt || 0) <= since) continue;
-      if ((r.b && brandOf(it) !== r.b) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
+      if ((r.b && brandOf(it) !== (BRAND_ALIAS[r.b] || r.b)) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
       n++;
     }
     if (n) { rules.push({ r, n }); mark[key] = now; }
