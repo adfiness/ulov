@@ -324,6 +324,130 @@
       ],
       "concurrency": 1,
       "delayMs": 2000
+    },
+    "buzz": {
+      "name": "Buzz",
+      "engine": "nb",
+      "kind": "sport",
+      "enabled": false,
+      "sizeParam": "sizeEU",
+      "concurrency": 1,
+      "delayMs": 2000,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.buzzsneakers.rs/obuca/za-muskarce/buzz-sale",
+          "cat": "obuca",
+          "sizes": [
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.buzzsneakers.rs/odeca/za-muskarce/buzz-sale",
+          "cat": "odeca",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.buzzsneakers.rs/obuca/za-zene/buzz-sale",
+          "cat": "obuca",
+          "sizes": [
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.buzzsneakers.rs/odeca/za-zene/buzz-sale",
+          "cat": "odeca",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ]
+    },
+    "tike": {
+      "name": "Tike",
+      "engine": "nb",
+      "kind": "sport",
+      "enabled": false,
+      "sizeParam": "sizeEU",
+      "concurrency": 1,
+      "delayMs": 2000,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.tike.rs/obuca/za-muskarce/sezonsko-snizenje",
+          "cat": "obuca",
+          "sizes": [
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.tike.rs/odeca/za-muskarce/sezonsko-snizenje",
+          "cat": "odeca",
+          "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.tike.rs/obuca/za-zene/sezonsko-snizenje",
+          "cat": "obuca",
+          "sizes": [
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.tike.rs/odeca/za-zene/sezonsko-snizenje",
+          "cat": "odeca",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ]
+        }
+      ]
     }
   },
   "planned": [
