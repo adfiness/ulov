@@ -448,6 +448,40 @@
           ]
         }
       ]
+    },
+    "koton": {
+      "name": "Koton",
+      "engine": "akinon",
+      "kind": "moda",
+      "enabled": false,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "z",
+          "url": "https://www.koton.rs/zene/"
+        },
+        {
+          "profile": "m",
+          "url": "https://www.koton.rs/muskarci/"
+        }
+      ]
+    },
+    "newyorker": {
+      "name": "New Yorker",
+      "engine": "ny",
+      "kind": "moda",
+      "enabled": false,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.newyorker.de/rs/products/?gender=MALE&custom=sale"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.newyorker.de/rs/products/?gender=FEMALE&custom=sale"
+        }
+      ]
     }
   },
   "planned": [
