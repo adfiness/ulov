@@ -1,6 +1,6 @@
 // node tests/notify_brand.test.mjs : brend od vise reci i stara pravila
 import assert from 'node:assert';
-import { brandOf, alertsFor } from '../scraper/notify.mjs';
+import { brandOf, alertsFor, fits } from '../scraper/notify.mjs';
 assert.equal(brandOf({ store: 'sportvision', name: 'New Balance 530' }), 'NEW BALANCE');
 assert.equal(brandOf({ store: 'extrasports', name: 'UNDER ARMOUR Patike Charged' }), 'UNDER ARMOUR');
 assert.equal(brandOf({ store: 'buzz', name: 'NIKE Air Max' }), 'NIKE');
@@ -13,4 +13,9 @@ for (const b of ['NEW', 'NEW BALANCE']) {
   const r = alertsFor(prof, items, { ['r:' + b + '|obuca|0']: 100 }, 300, 0, 12);
   assert.equal(r.rules.length, 1, 'pravilo za brend ' + b + ' treba da nadje artikal');
 }
+// zenski gornji deo sa evropskim brojem odgovara slovnoj velicini
+const Pz = { gender: 'z', sizes: { top: ['S'], bottom: [], shoes: [] } };
+assert.equal(fits({ store: 'mohito', profile: 'z', cat: 'jakne', sizes: ['36', '38'] }, Pz), true);
+assert.equal(fits({ store: 'mohito', profile: 'z', cat: 'jakne', sizes: ['40', '42'] }, Pz), false);
+assert.equal(fits({ store: 'reserved', profile: 'm', cat: 'jakne', sizes: ['36'] }, { gender: 'm', sizes: { top: ['S'] } }), false);
 console.log('notify_brand: OK');

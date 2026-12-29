@@ -281,6 +281,32 @@ def test_account_profile_edit(t):
     ok(cl['prefs']['p']['sizes'] == SZ['m'], 'podesavanja gosta treba da odu na nov nalog')
     pg.reload(); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg); ok('LOVAC NA ULOV' in txt(pg).upper() and 'PRIJAVLJEN' in txt(pg), 'posle reload-a korisnik nije prijavljen'); ok(not pg.errs, pg.errs)
 
+def test_home_category_order(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c)
+    cats = pg.eval_on_selector_all('a.cat', "e=>e.map(x=>x.getAttribute('href').slice(3))")
+    ok(cats[0] == 'jakne', 'kategorije na pocetnoj: Jakne i kaputi treba da budu prve, a prve su %s (jakne su na mestu %d)' % (cats[0], cats.index('jakne') + 1))
+
+def test_desktop_store_chips_all_visible(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1440, h=900); pg = t.page(c)
+    r = pg.evaluate("()=>{const W=innerWidth;return [...document.querySelectorAll('.chips .chip')].filter(e=>e.getBoundingClientRect().right>W||e.getBoundingClientRect().right>e.parentElement.getBoundingClientRect().right+1).map(e=>e.textContent)}")
+    ok(not r, 'na racunaru radnje izlaze iz trake i ne mogu da se dohvate misem: %s' % r)
+    w = pg.evaluate("()=>[...new Set([...document.querySelectorAll('.chips .chip')].map(e=>Math.round(e.getBoundingClientRect().width)))]"); ok(len(w) == 1, 'polja radnji nisu iste sirine: %s' % w)
+
+def test_import_field_full_width(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'settings')
+    ok(pg.evaluate("document.getElementById('imp').getBoundingClientRect().width") > 180, 'polje za kod profila je siroko samo 104px')
+
+def test_women_tops_eu_numbers(t):
+    its = [i for i in items('mohito', 'z') if i['cat'] in ('jakne', 'majice', 'kosulje', 'haljine', 'dzemperi') and i.get('sizes') and all(re.match(r'^\d\d$', s) for s in i['sizes'])]
+    yes = [i for i in its if '36' in i['sizes']][0]; no = [i for i in its if '36' not in i['sizes'] and '34' not in i['sizes']][0]
+    c = t.ctx({'prefs': prefs('z')}); pg = t.page(c, 'i-' + yes['id'])
+    ok(pg.eval_on_selector_all('.item .sz.on', 'e=>e.map(x=>x.textContent)') and 'proveri tabelu veličina' in txt(pg), 'zenski gornji deo sa brojem 36 ne prepoznaje se kao S')
+    ok('Nema tvoje veličine' not in txt(pg), 'pise da nema velicine iako ima 36 (S)')
+    t.nav(pg, 'i-' + no['id']); ok('Nema tvoje veličine' in txt(pg), 'artikal bez 34/36 treba da kaze da nema velicine')
+    n = pg.evaluate("fetch('data/mohito-z.json').then(r=>r.json()).then(d=>d.items.length)")
+    t.nav(pg, ''); pg.click('.chip[data-id=mohito]'); t.settle(pg); shown = int(pg.inner_text('.stats div:nth-child(3) b'))
+    ok(shown > 0.45 * n, 'Mohito: u velicini XS/S vidi se samo %d od %d artikala' % (shown, n))
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':
     want = sys.argv[1:]

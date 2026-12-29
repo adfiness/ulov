@@ -38,9 +38,11 @@ export function fits(it, P) {
 const EQ_IT_M_BOTTOM = { 40: ['26'], 42: ['27', '28'], 44: ['28', '29'], 46: ['30', '31'], 48: ['32', '33'], 50: ['34'], 52: ['36'], 54: ['38'], 56: ['40'] };
 const EQ_IT_M_TOP = { 40: ['XXS'], 42: ['XXS'], 44: ['XS'], 46: ['S'], 48: ['M'], 50: ['L'], 52: ['XL'], 54: ['XXL'], 56: ['3XL'], 58: ['3XL'] };
 const EQ_IN_Z_BOTTOM = { 24: ['32'], 25: ['32'], 26: ['34'], 27: ['34', '36'], 28: ['36'], 29: ['38'], 30: ['38', '40'], 31: ['40'], 32: ['42'], 33: ['44'], 34: ['46'] };
+const EQ_EU_Z_TOP = { 32: ['XXS'], 34: ['XS'], 36: ['S'], 38: ['M'], 40: ['L'], 42: ['XL'], 44: ['XXL'], 46: ['3XL'] };   // isto kao u docs/app.js
 function sizeEq(it, group) {
   if (it.store === 'calliope' && it.profile === 'm') return group === 'bottom' ? EQ_IT_M_BOTTOM : group === 'top' ? EQ_IT_M_TOP : null;
   if (it.store === 'tomtailor' && it.profile === 'z' && group === 'bottom') return EQ_IN_Z_BOTTOM;
+  if (it.profile === 'z' && group === 'top') return EQ_EU_Z_TOP;
   return null;
 }
 // sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput

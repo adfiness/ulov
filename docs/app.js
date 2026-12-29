@@ -165,6 +165,8 @@
   var EQ_IT_M_BOTTOM = { '40': ['26'], '42': ['27', '28'], '44': ['28', '29'], '46': ['30', '31'], '48': ['32', '33'], '50': ['34'], '52': ['36'], '54': ['38'], '56': ['40'] };
   var EQ_IT_M_TOP = { '40': ['XXS'], '42': ['XXS'], '44': ['XS'], '46': ['S'], '48': ['M'], '50': ['L'], '52': ['XL'], '54': ['XXL'], '56': ['3XL'], '58': ['3XL'] };
   var EQ_IN_Z_BOTTOM = { '24': ['32'], '25': ['32'], '26': ['34'], '27': ['34', '36'], '28': ['36'], '29': ['38'], '30': ['38', '40'], '31': ['40'], '32': ['42'], '33': ['44'], '34': ['46'] };
+  // zenski gornji delovi sa evropskim brojevima (Mohito, New Yorker, ski jakne): koji broj odgovara slovnoj velicini
+  var EQ_EU_Z_TOP = { '32': ['XXS'], '34': ['XS'], '36': ['S'], '38': ['M'], '40': ['L'], '42': ['XL'], '44': ['XXL'], '46': ['3XL'] };
   // naziv koji govori sta je artikal: ako u njemu nema vrste (samo brend i model, ili strani naziv), dodajemo je ispred
   var KIND_RE = /jakn|kaput|prsluk|park[ae]|mantil|d[zž]emper|kardigan|pulover|rolk|duks|majic|ko[sš]ulj|bluz|sako|haljin|suknj|farmerk|d[zž]ins|pantalon|trenerk|helank|[sš]orc|bermud|patik|cipel|[cč]izm|sandal|papu[cč]|japank|kopa[cč]k|loferk|baletank|mokasin|torb|ran[ac]c|kap[ae]\b|ka[cč]ket|[sš]al\b|rukavic|[cč]arap|bokseric|ga[cć]|pid[zž]am|kupa[cć]|kai[sš]|nov[cč]anik|bodi\b|kombinezon|[sš]u[sš]kavac|top\b|tunik|kimono|veš/i;
   var KIND_BY_CAT = { jakne: 'Jakna', dzemperi: 'Džemper', duksevi: 'Duks', majice: 'Majica', kosulje: 'Košulja', sakoi: 'Sako', haljine: 'Haljina', suknje: 'Suknja', farmerke: 'Farmerke', pantalone: 'Pantalone', sorcevi: 'Šorc', obuca: 'Obuća', torbe: 'Torba', ves: 'Veš', kupaci: 'Kupaći' };
@@ -224,6 +226,7 @@
   function sizeEq(it) {
     if (it.store === 'calliope' && it.profile === 'm') return it.group === 'bottom' ? EQ_IT_M_BOTTOM : it.group === 'top' ? EQ_IT_M_TOP : null;
     if (it.store === 'tomtailor' && it.profile === 'z' && it.group === 'bottom') return EQ_IN_Z_BOTTOM;
+    if (it.profile === 'z' && it.group === 'top') return EQ_EU_Z_TOP;
     return null;
   }
   var LETTERS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
@@ -268,7 +271,8 @@
       if (!cats[it.cat]) { cats[it.cat] = { id: it.cat, label: catLabel(it), n: 0, fresh: 0, max: 0 }; order.push(it.cat); }
       var c = cats[it.cat]; c.n++; if (isNew(it)) c.fresh++; c.max = Math.max(c.max, it.off || 0);
     });
-    order.sort(function (a, b) { return ((UC[a] || {}).order || 99) - ((UC[b] || {}).order || 99); });
+    var ord = function (k) { return UC[k] ? UC[k].order : 99; };                       // Jakne imaju redni broj 0: ne sme da se cita kao "nema"
+    order.sort(function (a, b) { return ord(a) - ord(b); });
     // najjaci ulov: najbolje ocenjeni, ali najvise dva po kategoriji i bez sitnih dodataka dok ima odece
     var best = [], perCat = {}, sorted = items.slice().sort(function (a, b) { return b.score - a.score; });
     for (var pass = 0; pass < 2 && best.length < 12; pass++) sorted.forEach(function (it) {

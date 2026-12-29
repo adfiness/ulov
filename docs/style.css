@@ -561,3 +561,9 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 .search input:focus-visible,.fld:focus-visible{outline:0}
 .tg::before{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 .row>a[href]{min-height:44px;display:flex;flex-direction:column;justify-content:center}
+/* naslov sa strelicom: strelica se ne skuplja, dug naslov se lomi umesto da gura */
+.back a.b{flex:none}.back>div{min-width:0}.back h1{overflow-wrap:anywhere}
+/* polje za kod profila i novu lozinku: puna sirina reda (pravilo .row input ga je suzavalo na 104px) */
+.row input.imp{width:100%;text-align:left;font:500 13px var(--body);padding:0 10px}
+/* racunar: sve radnje vidljive u mrezi jednakih polja (traka se inace pomerala vodoravno, sto misem ne moze) */
+@media (min-width:1200px){.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}.chip{padding:0 8px;text-align:center}a.chip{justify-content:center}}
