@@ -483,3 +483,19 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 .ghfree{border-style:dashed}.brow.free .clip,.brow.free>b{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.ghn.cur b{animation:none}}
 @media (min-width:1200px){.ghero{padding:28px 28px 14px}.ghlvl b{font-size:112px}.ghst b{font-size:40px}.ghst{gap:40px}.ghn,.ghn b,.ghn svg{width:64px}.ghn b,.ghn svg{height:64px;font-size:28px}.ghn svg{padding:19px}.ghpath:before{left:32px;right:32px;top:31px}.ghpath{margin:28px 0 20px}}
+
+/* velicine u pravilnoj mrezi, kartice pracenja */
+.pick.szg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.pick.szg .sz{min-width:0;width:100%;padding:0}
+.wrow{gap:0}.wrow .ph{width:96px}
+.wrow .in{padding:12px 14px;display:flex;flex-direction:column}
+.wrow .wst{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;margin-bottom:3px}
+.wrow .in b{margin-bottom:8px;font-size:14px}
+.wpr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.wpr span{font-family:var(--disp);font-size:26px;line-height:1;white-space:nowrap}.wpr em{font-style:normal;font-size:13px;color:var(--mute)}
+.wpr i{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.wrow .ometer{height:4px;margin:0 0 10px}
+.wtag{align-self:flex-start;margin-top:auto;font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 7px;background:var(--lime);color:var(--bg)}
+.wtag.wait{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
+@media (max-width:1199px){.catpick .cp:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:1200px){.pick.szg{grid-template-columns:repeat(8,minmax(0,1fr))}.wrow .ph{width:120px}}
