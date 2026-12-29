@@ -1000,6 +1000,11 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .fig.p-pozdrav .f-fR{animation:fqwv 5s ease-in-out infinite}
 @keyframes fqwv{0%,36%,84%,100%{transform:rotate(0)}44%,60%,76%{transform:rotate(22deg)}52%,68%{transform:rotate(-12deg)}}
 .fig .f-hh{opacity:0}
+/* brzina garderobe (mereno lik_perf.py, procesor usporen 4x): sjaj preko 25 plocica odjednom je kocio skrol.
+   Plocica sada ima miran odsjaj, a sjaj se krece samo na izabranoj. Figura van ekrana se ne crta i ne pomera. */
+.wdi .wdv::after{animation:none !important;left:14%;opacity:.55}
+.wdi.sel .wdv::after{animation:wdsh 2.8s ease-in-out infinite !important;left:-60%;opacity:1}
+.wfg{content-visibility:auto;contain-intrinsic-size:auto 132px auto 246px}
 /* komplet jedne premium linije: oreol i iskre iza lika */
 .fig .f-au{animation:fqau 3.4s ease-in-out infinite}@keyframes fqau{50%{opacity:.55}}
 .fig .f-sp{animation:fqsk 2.6s ease-in-out infinite}.fig .f-sp1{animation-delay:-.9s}.fig .f-sp2{animation-delay:-1.7s}

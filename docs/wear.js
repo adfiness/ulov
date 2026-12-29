@@ -505,10 +505,10 @@
     var l = layers(av, c), vb = o.vb || '0 -8 120 224', dim = vb.split(' '), w = o.w || 120, swL = shine(cl, 126, 90), swU = shine(cu, 56, 120), aL = arm('L'), aR = arm('R');
     return '<svg class="fig p-' + pn + ' g-' + g + (set ? ' set s-' + set : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="' + vb + '" width="' + w + '" height="' + Math.round(w * dim[3] / dim[2]) + '" role="img" aria-label="Tvoj lik">' + (defs ? '<defs>' + defs + '</defs>' : '') +
       (l.bg ? '<svg x="' + dim[0] + '" y="' + dim[1] + '" width="' + dim[2] + '" height="' + dim[3] + '" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + l.bg + '</svg>' : '') + aura +
-      '<ellipse class="f-shd" cx="60" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.4)"/>' + piv([60, 208], 'f-all', '', '', '<g class="f-lg">' +
-      mir(piv(s.H, 'f-lR', 'rotate(' + ps.lR + 'deg)', '', leg + legSh)) + piv(s.H, 'f-lL', 'rotate(' + ps.lL + 'deg)', '', leg) + X.hip + X.skirt + swL + '</g>' +
+      (o.part === 'up' ? '' : '<ellipse class="f-shd" cx="60" cy="209" rx="36" ry="4.5" fill="rgba(0,0,0,.4)"/>') + piv([60, 208], 'f-all', '', '', (o.part === 'up' ? '' : '<g class="f-lg">' +
+      mir(piv(s.H, 'f-lR', 'rotate(' + ps.lR + 'deg)', '', leg + legSh)) + piv(s.H, 'f-lL', 'rotate(' + ps.lL + 'deg)', '', leg) + X.hip + X.skirt + swL + '</g>') + (o.part === 'low' ? '' :
       piv([60, 134], 'f-pu', 'translate(' + ps.up[0] + 'px,0) rotate(' + ps.up[1] + 'deg)', 'f-up', X.back + R(52, 56, 16, 16, fur) + R(60, 56, 8, 16, SHD) + sym(P(s.half(60), fur), P(s.half(60), SHD)) + R(52, 64, 16, 7, 'rgba(0,0,0,.2)') + X.torso + X.jkt + X.pre +
-      aL + mir(aR) + X.over + swU + piv([60, 66], 'f-ph', 'rotate(' + ps.hd + 'deg)', '', figHead(av, c, g)))) + '</svg>';
+      aL + mir(aR) + X.over + swU + (o.part ? '' : piv([60, 66], 'f-ph', 'rotate(' + ps.hd + 'deg)', '', figHead(av, c, g)))))) + '</svg>';
   }
   // kartica lika za deljenje (9:16, npr. prica na Instagramu): jedan samostalan SVG bez spoljnih fontova i bez CSS-a.
   // d = { av, fig ('m'/'z'), wear, nick, title (zvanje), big (veliki broj, npr. '12 400 RSD'), small (natpis uz broj, npr. 'USTEDA'), url, w (sirina u px, podrazumevano 1080) }
@@ -539,7 +539,8 @@
     var gr = it[6].g, cr = it[6].crop || (gr === 'kaput' ? '8 58 104 104' : gr === 'ceger' ? (g === 'z' ? '12 82 62 62' : '2 82 62 62') : gr === 'haljina' ? '10 62 100 100' : gr === 'ranac' ? '20 54 80 80' : CROP[it[1]]);
     if (it[1] === 'glv' && g === 'z') cr = '14 100 46 46';
     if (it[1] === 'shoe') { var tall = gr === 'cizme' || gr === 'visoke' || (gr === 'stikle' && it[6].o.boot); cr = g === 'z' ? (tall ? '27 169 41 41' : '32 180 29 29') : (tall ? '24 171 40 40' : '27 177 34 34'); }
-    return fig(av, g, w, { vb: cr, cls: 'st', still: 1, w: 72 });
+    // plocica crta samo deo tela koji se vidi u isecku (bez glave; gornji ili donji deo): manje cvorova, brzi skrol
+    return fig(av, g, w, { vb: cr, cls: 'st', still: 1, w: 72, part: it[1] === 'bot' || it[1] === 'shoe' ? 'low' : gr === 'kaput' || gr === 'haljina' ? 'all' : 'up' });
   }
   function clean(w) { var o = {}; if (w && typeof w === 'object') SLOTS.forEach(function (s) { var id = w[s[0]]; if (typeof id === 'string' && BY[id] && BY[id][1] === s[0]) o[s[0]] = id; }); return o; }
   // slojevi za avatar: pozadina ide ispod zivotinje, ostalo preko
