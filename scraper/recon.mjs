@@ -7,6 +7,16 @@ const ctx = await browser.newContext({ locale: 'sr-RS', timezoneId: 'Europe/Belg
   userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
 for (const url of urls) {
   const page = await ctx.newPage();
+  const net = [];
+  if (process.env.NET) page.on('response', async (r) => {
+    try {
+      const ct = r.headers()['content-type'] || '';
+      if (!/json/i.test(ct) || net.length >= 40) return;
+      const b = await r.text();
+      if (b.length < 400) return;
+      net.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 260)} len ${b.length} :: ${b.replace(/\s+/g, ' ').slice(0, Number(process.env.NETLEN) || 500)}`);
+    } catch {}
+  });
   try {
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await sleep(5000);
@@ -46,6 +56,14 @@ for (const url of urls) {
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    if (resp) { const h = resp.headers(); console.log(`  HDR server=${h.server || ''} via=${h.via || ''} cf-ray=${h['cf-ray'] || ''} x-cache=${h['x-cache'] || ''} powered=${h['x-powered-by'] || ''}`); }
+    if (process.env.NET) {
+      for (const n of net) console.log('  NET ' + n);
+      const inl = await page.evaluate(() => [...document.querySelectorAll('script:not([src])')].map((x) => ({ id: x.id || x.type || '', len: x.textContent.length, head: x.textContent.replace(/\s+/g, ' ').slice(0, 300) })).filter((x) => x.len > 1500).sort((a, b) => b.len - a.len).slice(0, 6));
+      for (const i of inl) console.log(`  INLINE ${i.id} len ${i.len} :: ${i.head}`);
+      const gen = await page.evaluate(() => (document.querySelector('meta[name=generator]') || {}).content || '');
+      console.log('  GENERATOR ' + gen);
+    }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
         const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));

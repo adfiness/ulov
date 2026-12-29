@@ -9,6 +9,14 @@ on:
         description: "1 = proba filtera velicine"
         required: false
         default: ""
+      net:
+        description: "1 = ispisi JSON odgovore iz mreze i inline skripte"
+        required: false
+        default: ""
+      netlen:
+        description: "duzina ispisa JSON odgovora"
+        required: false
+        default: ""
       product:
         description: "1 = strana proizvoda"
         required: false
@@ -29,3 +37,5 @@ jobs:
           URLS: ${{ github.event.inputs.urls }}
           PROBE: ${{ github.event.inputs.probe }}
           PRODUCT: ${{ github.event.inputs.product }}
+          NET: ${{ github.event.inputs.net }}
+          NETLEN: ${{ github.event.inputs.netlen }}
