@@ -136,10 +136,10 @@ def test_list_filters_and_sort(t):
     pg.select_option('select[data-f=sort]', 'price'); t.settle(pg); a = pr(); ok(a == sorted(a), 'najniza cena nije poredjana')
     pg.select_option('select[data-f=sort]', 'priceD'); t.settle(pg); a = pr(); ok(a == sorted(a, reverse=True), 'najvisa cena nije poredjana')
     pg.select_option('select[data-f=sort]', 'off'); t.settle(pg); o = pg.eval_on_selector_all('.card .off', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"); ok(o == sorted(o, reverse=True), 'najveci popust nije poredjan')
-    pg.select_option('select[data-f=max]', '3000'); t.settle(pg); ok(max(pr()) <= 3000, 'CENA DO ne radi')
-    pg.select_option('select[data-f=store]', 'deichmann'); t.settle(pg); st = set(pg.eval_on_selector_all('.card .sn', "e=>e.map(x=>x.textContent)")); ok(st == {'DEICHMANN'}, 'filter radnje: %s' % st)
-    n = int(re.search(r'(\d+) artikala', txt(pg)).group(1)); cards = len(pg.query_selector_all('.card')); more = sum(int(x) for x in pg.eval_on_selector_all('.card .nq .mute', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"))
-    ok(n == cards + more or cards == 120, 'broj u naslovu (%d) ne odgovara karticama (%d + %d boja)' % (n, cards, more))
+    pg.click('[data-act=fopen]'); t.settle(pg); pg.click('#fsheet [data-act=fset][data-id="max|3000"]'); pg.click('#fsheet [data-act=fapply]'); t.settle(pg); ok(max(pr()) <= 3000, 'CENA DO ne radi')
+    pg.click('[data-act=fopen]'); t.settle(pg); pg.click('#fsheet [data-act=fset][data-id="store|deichmann"]'); want = int(re.search(r'\d+', pg.inner_text('#fsheet .cta')).group(0)); pg.click('#fsheet [data-act=fapply]'); t.settle(pg); ok(not pg.evaluate("document.documentElement.classList.contains('fs-lock')"), 'ploca filtera je ostala otvorena'); st = set(pg.eval_on_selector_all('.card .sn', "e=>e.map(x=>x.textContent)")); ok(st == {'DEICHMANN'}, 'filter radnje: %s' % st)
+    n = int(re.search(r'(\d+) artik', txt(pg)).group(1)); ok(n == want, 'dugme PRIKAZI (%d) i naslov (%d) se ne slazu' % (want, n)); cards = len(pg.query_selector_all('.card')); more = sum(int(x) for x in pg.eval_on_selector_all('.card .nq .mute', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"))
+    ok(n == cards or cards == 120, 'broj u naslovu (%d) ne odgovara karticama (%d + %d boja)' % (n, cards, more))
     ok(not pg.errs, pg.errs)
 
 def test_new_route_sort_works(t):
@@ -262,7 +262,7 @@ def test_stores_toggle(t):
 
 def test_brand_names(t):
     c = t.ctx({'prefs': prefs('m')}, w=1280, h=900); pg = t.page(c, 'c-obuca')
-    b = pg.eval_on_selector_all('select[data-f=brand] option', "e=>e.map(x=>x.value)")
+    pg.click('[data-act=fopen]'); t.settle(pg); b = pg.eval_on_selector_all('#fsheet select[data-f=brand] option', "e=>e.map(x=>x.value)")
     ok('NEW BALANCE' in b and 'NEW' not in b and 'UNDER' not in b and 'THE' not in b, 'brendovi od dve reci su preseceni na prvu rec: %s' % [x for x in b if x in ('NEW', 'UNDER', 'THE', 'SERGIO')])
 
 def test_display_prefs(t):

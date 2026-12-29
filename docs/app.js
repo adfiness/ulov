@@ -349,25 +349,85 @@
     return h;
   }
   var SORTS = [['score', 'Najbolji ulov'], ['off', 'Najveći popust'], ['price', 'Najniža cena'], ['priceD', 'Najviša cena']];
-  // filteri unutar liste: radnja, brend, najvisa cena
-  var F = { store: '', brand: '', max: 0 };
+  // filteri unutar liste: jedno dugme FILTERI otvara plocu (telefon: odozdo, racunar: zdesna); izabrano stoji kao plocice iznad liste
+  var F0 = function () { return { store: '', brand: '', max: 0, off: 0, size: '', ulov: false, fresh: false }; };
+  var F = F0(), FD = null, LCTX = [];
+  var FMAX = [1000, 2000, 3000, 5000, 8000, 12000], FOFF = [30, 50, 70];
   function fsel(key, label, opts, cur, noAll) { if (cur == null) cur = F[key]; return '<label class="fsel' + (cur && !noAll ? ' on' : '') + (opts.length ? '' : ' dis') + '"><span>' + label + '</span><select data-f="' + key + '" aria-label="' + label + '"' + (opts.length ? '' : ' disabled') + '>' + (noAll ? '' : '<option value="">sve</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
+  function szRank(x) { var LO = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], i = LO.indexOf(x); if (i >= 0) return i; var n = parseFloat(x); return isNaN(n) ? 500 : 100 + n; }
+  function fitSize(it, z) { var a = it.sizes || []; return a.indexOf(z) >= 0 || !!(it.eq && a.some(function (x) { return it.eq[x] && it.eq[x].indexOf(z) >= 0; })); }
+  function applyF(items, f) {
+    return items.filter(function (it) { return (!f.store || it.store === f.store) && (!f.brand || it.brand === f.brand) && (!f.max || it.price <= f.max) && (!f.off || (it.off || 0) >= f.off) && (!f.size || fitSize(it, f.size)) && (!f.ulov || it.ulov) && (!f.fresh || isNew(it)); });
+  }
+  function fCount(f) { return (f.store ? 1 : 0) + (f.brand ? 1 : 0) + (f.max ? 1 : 0) + (f.off ? 1 : 0) + (f.size ? 1 : 0) + (f.ulov ? 1 : 0) + (f.fresh ? 1 : 0); }
+  // sta moze da se bira u ovoj listi
+  function fOpts(items) {
+    var cs = {}, cb = {}, cz = {}, mine = {};
+    ['top', 'bottom', 'shoes'].forEach(function (g) { (P.sizes[g] || []).forEach(function (z) { mine[z] = 1; }); });
+    var hasMine = Object.keys(mine).length > 0;
+    items.forEach(function (it) {
+      cs[it.store] = (cs[it.store] || 0) + 1; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1;
+      if (hasMine) { for (var z in mine) if (fitSize(it, z)) cz[z] = (cz[z] || 0) + 1; } else (it.sizes || []).forEach(function (z) { cz[z] = (cz[z] || 0) + 1; });
+    });
+    return {
+      stores: Object.keys(cs).sort(function (a, b) { return cs[b] - cs[a]; }),
+      brands: Object.keys(cb).filter(function (b) { return cb[b] >= 3; }).sort(function (a, b) { return cb[b] - cb[a]; }).slice(0, 60).sort().map(function (b) { return [b, b + ' (' + cb[b] + ')']; }),
+      sizes: Object.keys(cz).sort(function (a, b) { return cz[b] - cz[a]; }).slice(0, 18).sort(function (a, b) { return szRank(a) - szRank(b); }), cs: cs, cb: cb
+    };
+  }
+  function fLabel(k) { return k === 'store' ? storeName(F.store) : k === 'brand' ? F.brand : k === 'max' ? 'do ' + rsd(F.max) + ' RSD' : k === 'off' ? 'od −' + F.off + '%' : k === 'size' ? 'vel. ' + F.size : k === 'ulov' ? 'dobar ulov' : 'novo'; }
   function listing(title, items, back) {
     if (S.sort === 'new') S.sort = 'score';
-    var cs = {}, cb = {}; items.forEach(function (it) { cs[it.store] = (cs[it.store] || 0) + 1; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1; });
-    if (F.store && !cs[F.store]) F.store = ''; if (F.brand && !cb[F.brand]) F.brand = '';
-    var stores = Object.keys(cs).sort(function (a, b) { return cs[b] - cs[a]; }).map(function (id) { return [id, storeName(id) + ' (' + cs[id] + ')']; });
-    var brands = Object.keys(cb).filter(function (b) { return cb[b] >= 3; }).sort(function (a, b) { return cb[b] - cb[a]; }).slice(0, 60).sort().map(function (b) { return [b, b + ' (' + cb[b] + ')']; });
-    var arr = items.filter(function (it) { return (!F.store || it.store === F.store) && (!F.brand || it.brand === F.brand) && (!F.max || it.price <= F.max); });
+    LCTX = items;
+    var o = fOpts(items);
+    if (F.store && !o.cs[F.store]) F.store = ''; if (F.brand && !o.cb[F.brand]) F.brand = '';
+    var arr = applyF(items, F);
     if (S.sort === 'off') arr.sort(function (a, b) { return b.off - a.off; });
     else if (S.sort === 'price') arr.sort(function (a, b) { return a.price - b.price; });
     else if (S.sort === 'priceD') arr.sort(function (a, b) { return b.price - a.price; });
     else { arr.sort(function (a, b) { return b.score - a.score; }); if (!F.store && !F.brand) arr = diversify(arr.slice(0, 400)).concat(arr.slice(400)); }
-    var active = F.store || F.brand || F.max;
-    return top(title, arr.length + ' artikala u tvojoj veličini', back) +
-      '<div class="fbar">' + fsel('sort', 'POREDAJ', SORTS, S.sort, true) + fsel('store', 'RADNJA', stores.length > 1 ? stores : []) + fsel('brand', 'BREND', brands.length > 1 ? brands : []) + fsel('max', 'CENA DO', [[1000, '1 000 RSD'], [2000, '2 000 RSD'], [3000, '3 000 RSD'], [5000, '5 000 RSD'], [8000, '8 000 RSD'], [12000, '12 000 RSD']]) + '</div>' +
-      (arr.length ? grid(arr) : empty('PRAZNO', active ? 'Nijedan artikal ne prolazi izabrane filtere. Vrati neki filter na „sve".' : 'Nema artikala za ovaj prikaz.'));
+    var n = fCount(F), keys = ['store', 'brand', 'size', 'max', 'off', 'ulov', 'fresh'].filter(function (k) { return F[k]; });
+    var shown = S.q.trim() ? arr.length : fold(arr).length;                 // isti broj kao na dugmetu PRIKAŽI: jedan model u vise boja je jedna kartica
+    return top(title, shown + (shown % 10 === 1 && shown % 100 !== 11 ? ' artikal' : ' artikala') + ' u tvojoj veličini', back) +
+      '<div class="fbar">' + fsel('sort', 'POREDAJ', SORTS, S.sort, true) +
+      '<button class="fbtn' + (n ? ' on' : '') + '" data-act="fopen" aria-haspopup="dialog"><span>FILTERI</span><b>' + (n ? n + (n === 1 ? ' izabran' : ' izabrana') : 'svi artikli') + '</b><i aria-hidden="true">' + (n || '') + '</i></button></div>' +
+      (n ? '<div class="fact">' + keys.map(function (k) { return '<button data-act="fdrop" data-id="' + k + '" aria-label="Skini filter ' + esc(fLabel(k)) + '"><span>' + esc(fLabel(k)) + '</span>' + XICON + '</button>'; }).join('') + '<button class="all" data-act="fdrop" data-id="*"><span>PONIŠTI SVE</span></button></div>' : '') +
+      (arr.length ? grid(arr) : empty('PRAZNO', n ? 'Nijedan artikal ne prolazi izabrane filtere. Skini neki filter.' : 'Nema artikala za ovaj prikaz.'));
   }
+  // ploca sa filterima: zivi van #app, pa otvaranje i izbor ne crtaju listu iznova
+  function fsHtml() {
+    var o = fOpts(LCTX), d = FD, n = fold(applyF(LCTX, d)).length;
+    var chip = function (k, v, lab) { var on = String(d[k]) === String(v); return '<button class="sz' + (on ? ' on' : '') + '" data-act="fset" data-id="' + k + '|' + esc(v) + '" aria-pressed="' + on + '"><span>' + esc(lab) + '</span></button>'; };
+    var h = '<div class="fs-h"><b>FILTERI</b><button class="fs-x" data-act="fclose" aria-label="Zatvori">' + XICON + '</button></div><div class="fs-b">';
+    if (o.stores.length > 1) h += '<div class="grp">RADNJA</div><div class="pick stg">' + o.stores.map(function (id) { return chip('store', id, storeName(id)); }).join('') + '</div>';
+    if (o.sizes.length > 1) h += '<div class="grp">VELIČINA</div><div class="pick szg">' + o.sizes.map(function (z) { return chip('size', z, z); }).join('') + '</div>';
+    h += '<div class="grp">CENA DO</div><div class="pick f3">' + FMAX.map(function (v) { return chip('max', v, rsd(v) + ' RSD'); }).join('') + '</div>';
+    h += '<div class="grp">POPUST OD</div><div class="pick f3">' + FOFF.map(function (v) { return chip('off', v, '−' + v + '%'); }).join('') + '</div>';
+    if (o.brands.length > 1) h += '<div class="grp">BREND</div><div class="fbar one">' + fsel('brand', 'BREND', o.brands, d.brand) + '</div>';
+    h += '<div class="grp">PRIKAŽI SAMO</div><div class="list"><div class="row"><div>Dobar ulov<small>najbolja kupovina za taj novac</small></div>' + tog(d.ulov, 'fset', 'ulov|1', 'Samo dobar ulov') + '</div><div class="row"><div>Novo<small>sniženo od tvoje poslednje posete</small></div>' + tog(d.fresh, 'fset', 'fresh|1', 'Samo novo') + '</div></div>';
+    h += '</div><div class="fs-f"><button class="btn" data-act="freset">PONIŠTI</button><button class="cta" data-act="fapply"' + (n ? '' : ' disabled') + '>' + (n ? 'PRIKAŽI ' + n : 'NEMA ARTIKALA') + '</button></div>';
+    return h;
+  }
+  function fsDraw() { var el = document.getElementById('fsheet'); if (!el) return; var bd = el.querySelector('.fs-b'), y = bd ? bd.scrollTop : 0; el.querySelector('.fs-p').innerHTML = fsHtml(); bd = el.querySelector('.fs-b'); if (bd) bd.scrollTop = y; }
+  function fsOpen() {
+    FD = {}; for (var k in F) FD[k] = F[k];
+    var el = document.getElementById('fsheet');
+    if (!el) { el = document.createElement('div'); el.id = 'fsheet'; el.innerHTML = '<div class="fs-bg" data-act="fclose"></div><div class="fs-p" role="dialog" aria-modal="true" aria-label="Filteri"></div>'; document.body.appendChild(el); }
+    fsDraw(); document.documentElement.classList.add('fs-lock'); el.offsetWidth; el.classList.add('on');
+    var x = el.querySelector('.fs-x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function fsClose() { var el = document.getElementById('fsheet'); FD = null; document.documentElement.classList.remove('fs-lock'); if (el) el.classList.remove('on'); }
+  function fsAct(act, id) {
+    if (act === 'fopen') { fsOpen(); return true; }
+    if (act === 'fclose') { fsClose(); return true; }
+    if (act === 'fdrop') { if (id === '*') F = F0(); else F[id] = (id === 'max' || id === 'off') ? 0 : (id === 'ulov' || id === 'fresh') ? false : ''; S.limit = 0; window.scrollTo(0, 0); route(); return true; }
+    if (!FD) return false;
+    if (act === 'fset') { var pr = id.split('|'), k = pr[0], v = pr.slice(1).join('|'); if (k === 'ulov' || k === 'fresh') FD[k] = !FD[k]; else if (k === 'max' || k === 'off') FD[k] = FD[k] === +v ? 0 : +v; else FD[k] = FD[k] === v ? '' : v; fsDraw(); return true; }
+    if (act === 'freset') { FD = F0(); fsDraw(); return true; }
+    if (act === 'fapply') { F = FD; fsClose(); S.limit = 0; window.scrollTo(0, 0); route(); return true; }
+    return false;
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FD) fsClose(); });
   var IG = {};
   function item(id) {
     var it = byId(id), og = P.gender === 'm' ? 'z' : 'm';
@@ -611,6 +671,9 @@
   window.addEventListener('hashchange', function () {
     var from = lastHash, to = location.hash, y = 0;
     SCR[from] = { y: lastY, limit: S.limit }; hops++;
+    if (FD) fsClose();
+    // filteri vaze za jednu listu: ulazak u drugu listu krece bez njih; povratak sa artikla ih cuva
+    if (from.indexOf('#i-') !== 0 && to.indexOf('#i-') !== 0) F = F0();
     // sa artikla nazad na listu: ista duzina liste i isto mesto; svaki drugi prelaz krece od vrha
     if (from.indexOf('#i-') === 0 && to.indexOf('#i-') !== 0 && SCR[to]) { S.limit = SCR[to].limit; y = SCR[to].y; } else if (to.indexOf('#i-') !== 0) S.limit = 0;
     lastHash = to; route(!y); window.scrollTo(0, y); lastY = y;
@@ -618,7 +681,7 @@
 
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
-    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), pop = null;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), pop = null, nudge0 = NUDGE;
     e.preventDefault();
     // tastatura: posle izmene ekran se iscrtava iznova, pa fokus vracamo na isto dugme (samo kad je aktivirano tastaturom)
     if (e.detail === 0 && act !== 'back') setTimeout(function () {
@@ -627,6 +690,7 @@
       for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-id') === id) { f = all[i]; break; }
       if (f && !f.disabled) try { f.focus({ preventScroll: true }); } catch (x) {}
     }, 0);
+    if (fsAct(act, id)) return;
     if (act === 'back') { goBack(); return; }
     if (act === 'reload') { location.reload(); return; }
     if (act === 'more') { S.limit = (S.limit || PAGE) + PAGE; rerender(); return; }
@@ -665,7 +729,7 @@
     }
     else if (act === 'unwatch') { delete S.watch[id]; store.set('watch', S.watch); }
     else if (act === 'unhide') { S.hidden = {}; store.set('hidden', S.hidden); }
-    else if (act === 'gender') { if (id === P.gender) return; P.szBy = P.szBy || {}; P.szBy[P.gender] = P.sizes; P.gender = id; P.sizes = P.szBy[id] || { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; F = { store: '', brand: '', max: 0 }; savePrefs(); loadGender(id).then(function () { route(); }); }
+    else if (act === 'gender') { if (id === P.gender) return; P.szBy = P.szBy || {}; P.szBy[P.gender] = P.sizes; P.gender = id; P.sizes = P.szBy[id] || { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; F = F0(); savePrefs(); loadGender(id).then(function () { route(); }); }
     else if (act === 'size') { var pr = id.split('|'), arr = P.sizes[pr[0]] || (P.sizes[pr[0]] = []), ix = arr.indexOf(pr[1]); if (ix >= 0) arr.splice(ix, 1); else arr.push(pr[1]); savePrefs(); }
     else if (act === 'pickst') { P.pick = P.pick || {}; if (P.pick[id]) delete P.pick[id]; else P.pick[id] = 1; savePrefs(); }
     else if (act === 'pickall') { P.pick = {}; myStores().forEach(function (k) { P.pick[k] = 1; }); savePrefs(); }
@@ -695,6 +759,10 @@
     else if (act === 'scall') { delete P.scOff[id]; savePrefs(); }
     else if (act === 'scnone') { P.scOff[id] = {}; storeCats(id).forEach(function (c) { P.scOff[id][c.id] = 1; }); savePrefs(); }
     else if (act === 'cattog') { if (P.catsOff[id]) delete P.catsOff[id]; else P.catsOff[id] = 1; savePrefs(); }
+    // srce i iks na kartici u listi: menja se samo ta kartica, ekran se ne crta iznova (120 kartica je sporo na telefonu)
+    var inGrid = b.classList.contains('ib') && b.closest && b.closest('.grid') && NUDGE === nudge0;
+    if (inGrid && act === 'save' && location.hash !== '#saved') { var onS = !!S.saved[id]; b.classList.toggle('on', onS); b.classList.toggle('pop', onS); b.setAttribute('aria-pressed', onS); b.setAttribute('aria-label', onS ? 'Ukloni iz sačuvanog' : 'Sačuvaj artikal'); return; }
+    if (inGrid && act === 'hide') { var cd = b.closest('.card'); if (cd) { cd.remove(); return; } }
     var y = window.scrollY; route(); window.scrollTo(0, y);
     if (pop) { var hb = $app.querySelector('.heart[data-id="' + pop.replace(/"/g, '') + '"]'); if (hb) hb.classList.add('pop'); }
   });
@@ -707,6 +775,7 @@
   document.addEventListener('change', function (e) {
     var rk = e.target && e.target.getAttribute && e.target.getAttribute('data-r'); if (rk) { R[rk] = rk === 'm' ? (parseInt(e.target.value, 10) || 0) : e.target.value; rerender(); return; }
     var fk = e.target && e.target.getAttribute && e.target.getAttribute('data-f'); if (fk === 'sort') { S.sort = e.target.value; window.scrollTo(0, 0); route(); return; }
+    if (fk && FD) { FD[fk] = e.target.value; fsDraw(); return; }
     if (fk) { F[fk] = fk === 'max' ? (parseInt(e.target.value, 10) || 0) : e.target.value; window.scrollTo(0, 0); route(); return; }
     if (e.target.id !== 'tgt') return;
     var id = e.target.getAttribute('data-id'), v = parseInt(String(e.target.value).replace(/[^\d]/g, ''), 10);
