@@ -256,20 +256,21 @@
   function settings() {
     var rep = S.data.stores, nHidden = Object.keys(S.hidden).length;
     var h = top('PODEŠAVANJA') + '<div class="cols"><div><div class="grp" style="margin-top:0">ZA KOGA</div>' + genderPicker() + '<div class="grp">MOJE VELIČINE</div><p class="mute" style="font-size:12px;margin:0">Više veličina odjednom je u redu. Prazna grupa znači: prikaži sve.</p>' + sizePicker();
+    var cn = {};
+    S.data.items.forEach(function (it) { if (it.profile === P.gender && !P.storesOff[it.store]) cn[it.cat] = (cn[it.cat] || 0) + 1; });
+    var catsHtml = '<div class="grp">KATEGORIJE</div><p class="mute" style="font-size:12px;margin:0">Isključi ono što ne želiš da gledaš.</p><div class="catpick">' + UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) {
+      var on = !P.catsOff[u[0]];
+      return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
+    }).join('') + '</div>';
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><div>Samo dobri ulovi<small>prikaži samo ono što je ocenjeno kao dobra kupovina</small></div>' + tog(P.onlyUlov, 'onlyulov', '') + '</div>' +
-      '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="unhide">VRATI SVE</button></div></div></div><div>';
+      '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="unhide">VRATI SVE</button></div></div>' + catsHtml + '</div><div>';
     h += '<div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }).map(function (id) {
       var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0;
       return '<div class="row"><div>' + esc(storeName(id)) + '<small>' + (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala na sniženju') + '</small></div>' + tog(!P.storesOff[id], 'storetog', id) + '</div>';
     }).join('') + (S.data.planned || []).map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>' +
       '<p class="mute" style="font-size:12px">Nova radnja se ne dodaje ovde: za svaki sajt mora da se napiše čitač. Javi koju želiš i pojaviće se u ovoj listi.</p>';
-    var cn = {};
-    S.data.items.forEach(function (it) { if (it.profile === P.gender && !P.storesOff[it.store]) cn[it.cat] = (cn[it.cat] || 0) + 1; });
-    h += '<div class="grp">KATEGORIJE</div><div class="list">' + UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) {
-      return '<div class="row"><div>' + esc(u[1]) + '<small>' + cn[u[0]] + ' artikala na sniženju</small></div>' + tog(!P.catsOff[u[0]], 'cattog', u[0]) + '</div>';
-    }).join('') + '</div>';
     h += '<div class="grp">PRENOS PROFILA</div><div class="list"><div class="row"><div>Kopiraj profil<small>veličine, radnje, sačuvano i praćenje kao kod za drugi telefon</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="export">KOPIRAJ</button></div>' +
       '<div class="row"><div style="flex:1;min-width:0"><label for="imp">Učitaj profil</label><small>nalepi kod sa drugog uređaja</small><input id="imp" class="imp" placeholder="kod profila" autocomplete="off"></div><button class="btn" style="height:36px;padding:0 12px" data-act="import">UČITAJ</button></div></div>';
     h += '<div class="grp">STANJE</div><div class="list"><div class="row"><div>Poslednja provera cena<small>ide na svaka tri sata</small></div><b>' + ago(S.data.updated) + '</b></div>' +

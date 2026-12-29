@@ -153,6 +153,11 @@ h1,h2{margin:0;font-family:var(--disp);font-weight:400;letter-spacing:.05em}
 .search:focus-within{border-color:var(--lime)}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .sz{min-width:48px;height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line2);color:#d0d0cb;font:700 13px var(--body);transition:transform .15s,background-color .15s,color .15s}
+.catpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 12px;background:transparent;border:1px solid var(--line2);color:var(--mute);font:700 12px var(--body);text-align:left;transition:background-color .15s,color .15s,border-color .15s}
+.cp span{min-width:0;overflow-wrap:anywhere}
+.cp small{flex:none;font:600 11px var(--body);opacity:.7}
+.cp.on{background:var(--lime);border-color:var(--lime);color:var(--bg)}
 .sz.on{background:var(--lime);border-color:var(--lime);color:var(--bg)}
 button.sz:active{transform:scale(.92)}
 .btn.big{height:64px;font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:.06em}
@@ -166,6 +171,7 @@ button.sz:active{transform:scale(.92)}
 .setup p{font-size:14px;line-height:1.5}
 body.nonav #nav{display:none}body.nonav{padding-left:0!important}
 .cols>div{min-width:0}
+.cols>div+div{margin-top:22px}
 
 /* v3: obavestenja, deljenje, istorija cene, prenos profila */
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -241,6 +247,7 @@ a.row{color:inherit}
   #nav{grid-template-columns:repeat(4,minmax(0,160px));justify-content:center}
 }
 @media (min-width:1200px){
+  .catpick{grid-template-columns:repeat(3,minmax(0,1fr))}
   body{padding-left:248px}
   #app{max-width:1320px;padding:36px 44px 64px}
   #nav{top:0;right:auto;width:248px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 0 24px}
@@ -283,6 +290,7 @@ a.row{color:inherit}
   .item .lab{font-size:14px;margin-bottom:24px}.item .off{font-size:72px;padding:12px 18px 8px}
   .cta{height:64px;font-size:15px}
   .grp{margin-top:28px}.wrow{max-width:760px}
+  .cols>div+div{margin-top:0}
   .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
   .search{max-width:520px;height:52px;margin-bottom:24px}
   .setup{padding-top:48px}.setup h1{font-size:64px}
