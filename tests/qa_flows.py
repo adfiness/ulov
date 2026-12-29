@@ -314,7 +314,7 @@ def test_wardrobe(t):
 
 def test_pack(t):
     c = t.ctx({'prefs': prefs('m')}, w=390, h=844); pg = t.page(c, 'pack')
-    ok('ČOPOR JE UZ NALOG' in txt(pg), 'gost treba da vidi objasnjenje i poziv na nalog')
+    ok('GRUPA OD 2 DO 5' in txt(pg) and 'NAPRAVI NALOG' in txt(pg), 'gost treba da vidi objasnjenje i poziv na nalog')
     t.nav(pg, 'account'); pg.fill('#email', 'p@p.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(800); t.settle(pg)
     t.nav(pg, 'pack'); wait_text(pg, 'NAPRAVI ČOPOR'); ok(pg.query_selector('#pkname') and pg.query_selector('#pkcode'), 'bez copora: forma za pravljenje i ulazak')
     pg.fill('#pkcode', 'aaaaaa'); pg.click('[data-act=pkjoin]'); wait_text(pg, 'Ne postoji'); ok('Ne postoji čopor sa tim kodom' in txt(pg), 'pogresan kod treba da kaze zasto')
@@ -322,9 +322,14 @@ def test_pack(t):
     ok('Dva vuka' in txt(pg) and 'K7M2QX' in txt(pg) and len(pg.query_selector_all('.pk-m')) == 5 and len(pg.query_selector_all('.pk-m.free')) == 3, 'copor: clanovi i slobodna mesta')
     ok('rpc:pack_touch' in pg.evaluate('window.__sbCalls'), 'dolazak u copor nije zabelezen')
     pg.click('[data-act=pkleave]'); t.settle(pg); ok('POTVRDI' in txt(pg), 'izlazak trazi potvrdu'); pg.click('[data-act=pkleave]'); wait_text(pg, 'NAPRAVI ČOPOR'); ok(pg.query_selector('#pkname'), 'posle izlaska opet forma')
-    pg.evaluate("location.hash='#p=k7m2qx'"); wait_text(pg, 'UĐI KODOM'); t.settle(pg); ok(pg.input_value('#pkcode') == 'K7M2QX', 'link poziva treba da upise kod: %s' % pg.input_value('#pkcode'))
-    pg.click('[data-act=pkjoin]'); wait_text(pg, 'KOD ZA POZIV'); ok('Lovci na patike' in txt(pg), 'ulazak kodom')
+    pg.evaluate("location.hash='#p=k7m2qx'"); wait_text(pg, 'POZVAN SI U ČOPOR'); wait_text(pg, 'ima mesta'); t.settle(pg); ok('Lovci na patike' in pg.inner_text('.pk-inv') and '2 člana' in pg.inner_text('.pk-inv'), 'poziv treba da pokaze ime i broj clanova: %s' % pg.inner_text('.pk-inv'))
+    pg.click('.pk-inv [data-act=pkjoin]'); wait_text(pg, 'KOD ZA POZIV'); ok('Lovci na patike' in txt(pg), 'ulazak kodom')
     t.nav(pg, 'game'); ok('ZIMSKA SEZONA' in txt(pg) and pg.query_selector('.pk-link'), 'ekran IGRA: sezona i ulaz u copor')
+    ok(not pg.errs, pg.errs)
+
+def test_pack_invite_new_visitor(t):
+    c = t.ctx(); pg = t.page(c, 'p=K7M2QX'); wait_text(pg, 'POZVAN SI U ČOPOR'); wait_text(pg, 'ima mesta')
+    ok('Lovci na patike' in txt(pg) and 'NAPRAVI NALOG I UĐI' in txt(pg) and 'PODESI SVOJ ULOV' not in txt(pg), 'nov posetilac sa linkom poziva treba da vidi poziv, ne podesavanje')
     ok(not pg.errs, pg.errs)
 
 def test_account_profile_edit(t):

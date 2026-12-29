@@ -688,9 +688,10 @@
     var h = location.hash.replace(/^#/, ''), tab = 'home', html;
     try { h = decodeURIComponent(h); } catch (e0) { h = ''; }
     if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
-    if (h.indexOf('p=') === 0 && PACK) { PACK.invite(h.slice(2)); if (P.done) { location.replace('#pack'); return; } }   // link poziva u copor
+    if (h.indexOf('p=') === 0 && PACK) { PACK.invite(h.slice(2)); location.replace('#pack'); return; }   // link poziva u copor
     document.body.classList.toggle('nonav', !P.done);
-    if (!P.done && h !== 'account' && h !== 'about' && h.indexOf('w=') !== 0 && h.indexOf('i-') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
+    // igra, garderoba i copor rade i bez podesavanja (ko dodje samo da igra ne dobija zid velicina); podesavanje trazi tek lista snizenja
+    if (!P.done && h !== 'account' && h !== 'about' && h !== 'pack' && h !== 'game' && h !== 'wardrobe' && h.indexOf('w=') !== 0 && h.indexOf('i-') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
     var al = alerts(); jrScan(al); dqGame();
     if (h.indexOf('i-') === 0) html = item(h.slice(2));
     else if (h.indexOf('c-') === 0) { var cid = h.slice(2), its = visible(true).filter(function (i) { return i.cat === cid; }); if (its.length && P.done) { var dqq = dq(); if (dqq.ids.indexOf('kat') >= 0 && !dqq.done.kat) { if (dqq.cats.indexOf(cid) < 0) dqq.cats.push(cid); if (dqq.cats.length >= 2) dqHit('kat'); else quiet('prefs', P); } } html = listing(its[0] ? catLabel(its[0]).toUpperCase() : cid.toUpperCase(), its); }
@@ -943,7 +944,7 @@
   var PACK = window.ULOV_PACK || null;
   function packCtx() {
     var p = A.prof || {};
-    return { sb: A.sb, user: A.user, guest: guest(), esc: esc, rsd: rsd, top: top, toast: toast, rerender: rerender, avatar: avatar, liveById: liveById, savedIds: Object.keys(S.saved), WR: WR, owns: owns, av: guest() ? 'lisica' : (p.avatar || 'lisica'), fig: myFig(),
+    return { sb: A.sb, user: A.user, guest: guest(), esc: esc, rsd: rsd, top: top, toast: toast, rerender: rerender, avatar: avatar, liveById: liveById, loadSb: loadSb, savedIds: Object.keys(S.saved), WR: WR, owns: owns, av: guest() ? 'lisica' : (p.avatar || 'lisica'), fig: myFig(),
       reward: function (ids, kick) { (ids || []).forEach(function (x) { if (OWN.indexOf(x) < 0) OWN.push(x); }); store.set('own', OWN); rwShow(ids, kick); } };
   }
   function wardrobe() {
