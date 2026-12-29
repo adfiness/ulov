@@ -32,21 +32,24 @@ export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
     if (!alg) { log(`  ${sec.collection}: strana nije uputila poziv pretrage (izmena sajta?)`); continue; }
     const headers = { 'content-type': 'application/json' };
     for (const k of ['x-algolia-api-key', 'x-algolia-application-id']) if (alg.headers[k]) headers[k] = alg.headers[k];
-    let nbPages = 1, got = 0, total = 0;
-    for (let pg = 0; pg < nbPages && pg < 20; pg++) {
-      const body = JSON.stringify({ query: '', filters: alg.filters, distinct: true, hitsPerPage: only.size ? 60 : 1000, page: pg, attributesToRetrieve: ATTRS, attributesToHighlight: [], attributesToSnippet: [], analytics: false, clickAnalytics: false });
+    let got = 0, total = 0;
+    const query = async (filters, pg, extra) => {
+      const body = JSON.stringify({ query: '', filters, distinct: true, hitsPerPage: only.size ? 60 : 1000, page: pg, attributesToRetrieve: ATTRS, attributesToHighlight: [], attributesToSnippet: [], analytics: false, clickAnalytics: false, ...(extra || {}) });
       const r = await page.evaluate(async ({ u, headers, body }) => {
         try { const x = await fetch(u, { method: 'POST', headers, body }); return { st: x.status, j: x.ok ? await x.json() : null }; } catch (e) { return { st: 0, err: String(e) }; }
       }, { u: alg.url, headers, body });
       calls++;
-      if (BLOCK.includes(r.st)) { blocked = true; log(`  pretraga ${sec.collection}: http ${r.st}`); break; }
-      if (!r.j || !Array.isArray(r.j.hits)) { log(`  pretraga ${sec.collection}: http ${r.st} ${r.err || ''}`); break; }
-      if (pg === 0) { nbPages = only.size ? 1 : r.j.nbPages || 1; total = r.j.nbHits || 0; }
-      for (const h of r.j.hits) {
+      await sleep((store.delayMs || 1200) + Math.random() * 500);
+      if (BLOCK.includes(r.st)) { blocked = true; log(`  pretraga ${sec.collection}: http ${r.st}`); return null; }
+      if (!r.j || !Array.isArray(r.j.hits)) { log(`  pretraga ${sec.collection}: http ${r.st} ${r.err || ''}`); return null; }
+      return r.j;
+    };
+    const take = (hits) => {
+      for (const h of hits) {
         const price = Math.round(+h.price), old = Math.round(+h.compare_at_price);
         if (!h.handle || !h.title || h.available === false || (h.currency && h.currency !== 'RSD') || !(price > 0) || !(old > price)) continue;
-        got++;
         if (sale.has(h.handle)) continue;
+        got++;
         const cc = h['custom.categoria_commerciale'], cs = h['custom.categorie_shopify_sito'];
         const cat = [h.product_type, cc, ...(Array.isArray(cs) ? cs : [cs])].filter(Boolean).join(' ');
         let img = h.image || '';
@@ -55,7 +58,20 @@ export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
         sale.set(h.handle, { id: `${storeId}:${(h.handle.split('_').pop() || h.handle).toLowerCase()}`, store: storeId, profile: sec.profile, cat: cat || 'ostalo', name: String(h.title).replace(/\s+/g, ' ').trim(), url: `${base}/products/${h.handle}`, img, price, old, sizes: [],
           _opt: (h.options && (h.options.taglia || h.options.size || Object.values(h.options)[0])) || [], _seen: false });
       }
-      await sleep((store.delayMs || 1200) + Math.random() * 500);
+    };
+    const first = await query(alg.filters, 0, { facets: ['product_type'], maxValuesPerFacet: 300 });
+    if (first) {
+      total = first.nbHits || 0;
+      take(first.hits);
+      // pretraga vraca najvise 1000 pogodaka po upitu: vecu kolekciju citamo po vrsti proizvoda
+      if (total > first.hits.length && !only.size) {
+        const types = Object.keys((first.facets && first.facets.product_type) || {});
+        for (const t of types) {
+          if (blocked) break;
+          const f = `${alg.filters} AND product_type:"${t.replace(/"/g, '\\"')}"`;
+          for (let pg = 0, np = 1; pg < np && pg < 5; pg++) { const j = await query(f, pg); if (!j) break; np = j.nbPages || 1; take(j.hits); }
+        }
+      }
     }
     log(`  ${sec.collection}: pretraga prijavljuje ${total}, snizenih na stanju ${got}`);
   }
