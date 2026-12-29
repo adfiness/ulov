@@ -116,6 +116,8 @@ export function message(a, storeName) {
   if (a.fresh > 0) return { title: `Novo u tvojoj veličini: ${a.fresh}`, body: 'Pogledaj šta je stiglo od juče.', url: SITE + '#new', tag: 'ulov-novo' };
   return null;
 }
+// isti spisak kao funkcija ulov_push_ok u bazi (supabase-ispravke.sql)
+export const PUSH_OK = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//;
 function belgradeHour(d) { return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', hour12: false }).format(d)); }
 
 async function db(pathq, opt = {}) {
@@ -149,8 +151,9 @@ async function main() {
   if (!subs.length) { console.log('obavestenja: nema prijavljenih telefona'); return; }
   const { items, storeName } = loadItems();
   const profs = new Map((await db('profiles?select=id,prefs,saved,watch&id=in.(' + [...new Set(subs.map((s) => s.user_id))].join(',') + ')')).map((p) => [p.id, p]));
-  let sentN = 0, gone = 0, failed = 0;
+  let sentN = 0, gone = 0, failed = 0, skipped = 0;
   for (const s of subs) {
+    if (!PUSH_OK.test(s.endpoint || '')) { skipped++; continue; }                        // saljemo samo poznatim servisima za obavestenja, nikad na proizvoljnu adresu
     const prof = profs.get(s.user_id); if (!prof) continue;
     const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0, h), msg = message(a, storeName);
     if (a.list.length) for (const k of Object.keys(a.mark)) if (k.startsWith('r:') && (s.sent || {})[k] != null) delete a.mark[k];   // vest o ceni ide prva; pravila se javljaju u sledecoj proveri
@@ -165,6 +168,6 @@ async function main() {
       else { failed++; console.log('obavestenja: slanje nije uspelo', e && (e.statusCode || e.message)); }
     }
   }
-  console.log(`obavestenja: poslato ${sentN}, odjavljenih telefona ${gone}, neuspelih ${failed}, ukupno prijava ${subs.length}`);
+  console.log(`obavestenja: poslato ${sentN}, odjavljenih telefona ${gone}, neuspelih ${failed}, preskocenih (nepoznat servis) ${skipped}, ukupno prijava ${subs.length}`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.log('obavestenja: greska', e.message); });

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreItems } from './score.mjs';
 import { classify, groupOf } from './classify.mjs';
+import { shrinkGuard, cleanName } from './guard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scraper/config.json'), 'utf8'));
@@ -69,7 +70,7 @@ async function readDetails(ctx, store, list, history) {
 async function finish(ctx, id, store, res) {
   // jedinstvena kategorija i grupa velicina, iste za sve radnje
   const labelOf = Object.fromEntries(res.cats.map((c) => [c.id, c.label + ' ' + c.slug]));
-  for (const it of res.items) { it.storeCat = it.cat; it.cat = classify(it.name, labelOf[`${id}:${it.profile}:${it.cat}`] || it.cat); it.group = groupOf(it.cat); }
+  for (const it of res.items) { it.name = cleanName(it.name); it.storeCat = it.cat; it.cat = classify(it.name, labelOf[`${id}:${it.profile}:${it.cat}`] || it.cat); it.group = groupOf(it.cat); }
 
   if (process.env.ULOV_ONLY) { log(`Probni rad ${store.name} (${process.env.ULOV_ONLY}): ${res.items.length} artikala, nista nije upisano`); log(JSON.stringify(res.cats).slice(0, 1500)); if (res.items[0]) log(JSON.stringify(res.items.slice(0, 2))); return; }
 
@@ -85,6 +86,16 @@ async function finish(ctx, id, store, res) {
     log(`${store.name}: 0 artikala, stari podaci ostaju`);
     return;
   }
+  // nagli pad broja artikala: verovatno greska u citanju, ne rasprodata ponuda; stari podaci ostaju do potvrde
+  const newCounts = {}; for (const it of res.items) newCounts[it.profile] = (newCounts[it.profile] || 0) + 1;
+  const guard = shrinkGuard(prevMeta, newCounts);
+  if (guard.hold) {
+    const m = { ...prevMeta, stale: true, blocked: !!res.blocked, checked: now, shrink: guard.n, note: guard.reason };
+    fs.writeFileSync(metaFile, JSON.stringify(m));
+    log(`${store.name}: sumnjivo malo artikala (${guard.reason}), stari podaci ostaju (${guard.n}. put zaredom)`);
+    return;
+  }
+  if (guard.accepted) log(`${store.name}: manji broj artikala potvrdjen trecu proveru zaredom (${guard.accepted}), upisujem`);
   const histFile = path.join(HIST, `${id}.json`);
   const history = readJson(histFile, {});
   const profiles = [...new Set(res.items.map((i) => i.profile))];

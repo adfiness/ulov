@@ -15,9 +15,9 @@ on:
         required: false
         default: ""
 
+# Podrazumevano samo citanje; pravo upisa dobija jedino posao "publish".
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 concurrency:
   group: ulov-${{ github.ref }}-${{ github.event.inputs.store }}-${{ github.event.inputs.only }}
@@ -29,7 +29,9 @@ jobs:
     outputs:
       stores: ${{ steps.s.outputs.stores }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - id: s
         run: |
           node -e "
@@ -52,17 +54,19 @@ jobs:
       matrix:
         store: ${{ fromJson(needs.list.outputs.stores) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false   # ovaj posao otvara tudje sajtove u pregledacu: bez tokena za upis u repo
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: npm ci || npm install
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: node scraper/scrape.mjs
         env:
           STORE: ${{ matrix.store }}
           ULOV_ONLY: ${{ github.event.inputs.only }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ github.event.inputs.only == '' }}
         with:
           name: store-${{ matrix.store }}
@@ -76,11 +80,20 @@ jobs:
     needs: [list, scrape]
     if: ${{ always() && github.event.inputs.only == '' && needs.list.outputs.stores != '[]' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.ref_name }}   # najnovije stanje grane, da se ne pregaze podaci druge provere
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # paketi se instaliraju iz zakljucanog spiska i pre koraka koji vidi tajnu, bez instalacionih skripti;
+      # ako instalacija ne uspe, objava podataka ide dalje, samo bez obavestenja
+      - run: npm ci --ignore-scripts --no-audit --no-fund || echo "paketi nisu instalirani, obavestenja se preskacu"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: store-*
           merge-multiple: true
@@ -103,7 +116,6 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           if [ -z "$SUPABASE_SERVICE_KEY" ]; then echo "obavestenja: tajna nije podesena, preskacem"; exit 0; fi
-          npm install --no-save --no-audit --no-fund web-push@3 >/dev/null 2>&1 || { echo "obavestenja: web-push nije instaliran"; exit 0; }
           node scraper/notify.mjs || true
       - name: Sacuvaj podatke
         run: |
@@ -111,5 +123,10 @@ jobs:
           git config user.email "ulov-bot@users.noreply.github.com"
           git add -A docs/data data
           git diff --cached --quiet || git commit -m "ulov: nove cene"
-          git pull --rebase --autostash -q || true
-          git push
+          # ako je u medjuvremenu stigla druga izmena, tri pokusaja; neuspeo rebase se ponisti da ne ostane napola
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null || true; }
+            git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::podaci nisu objavljeni (push nije uspeo)"; exit 1
