@@ -169,7 +169,12 @@
   }
   // brend: iz podataka radnje, a kod sportskih radnji je to prva rec naziva
   var BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
-  function brandOf(it) { var b = it.brand || (BRAND_FIRST[it.store] ? String(it.name || '').split(' ')[0] : ''); b = String(b || '').trim(); return b.length > 1 ? b.toUpperCase() : ''; }
+  var BRAND_MULTI = ['NEW BALANCE', 'THE NORTH FACE', 'UNDER ARMOUR', 'SERGIO TACCHINI', 'TOMMY HILFIGER', 'TOMMY JEANS', 'CALVIN KLEIN', 'JACK & JONES', 'JACK WOLFSKIN', 'LE COQ SPORTIF', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'ALPHA INDUSTRIES', 'KARL KANI', 'CATERPILLAR', 'ICE PEAK'];
+  function brandOf(it) {
+    var b = it.brand, n = String(it.name || '').toUpperCase();
+    if (!b && BRAND_FIRST[it.store]) { for (var i = 0; i < BRAND_MULTI.length; i++) if (n.indexOf(BRAND_MULTI[i] + ' ') === 0) { b = BRAND_MULTI[i]; break; } if (!b) b = n.split(' ')[0]; }
+    b = String(b || '').trim().toUpperCase(); return b.length > 1 ? b : '';
+  }
   // "dobar ulov" samo za sam vrh: gornjih 7% po radnji, uz najmanju ocenu
   function strictUlov() {
     var by = {}; S.data.items.forEach(function (it) { var k = it.store + '|' + it.profile; (by[k] || (by[k] = [])).push(it); });
@@ -332,7 +337,7 @@
       (!gone && want.length && !mine.length && it.group !== 'none' ? '<div class="row"><div>Nema tvoje veličine ' + esc(want.join('/')) + '<small>' + ((P.sw || {})[it.id] ? 'čekaš je · javljamo čim se pojavi' : 'javićemo ti čim se pojavi') + '</small></div><button class="btn sm' + ((P.sw || {})[it.id] ? '' : ' on') + '" data-act="szwatch" data-id="' + esc(it.id) + '">' + ((P.sw || {})[it.id] ? 'NE ČEKAJ' : 'JAVI MI') + '</button></div>' : '') +
       '<div class="row"><label for="tgt">Prati cenu<small>označi kad padne na ovu cenu ili niže</small></label><input id="tgt" inputmode="numeric" placeholder="RSD" data-id="' + esc(it.id) + '" value="' + (S.watch[it.id] || '') + '"></div>' +
       (inStore(it.store) ? '<div class="row warn" style="margin-top:0"><div>Kupuje se samo u radnji<small>' + esc(storeName(it.store)) + ' nema online prodaju. Cena je sa njihovog sajta, a da li ima tvoje veličine proveri u radnji.</small></div></div>' : '') +
-      '<a class="cta" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (inStore(it.store) ? 'POGLEDAJ NA ' : 'KUPI NA ') + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
+      '<a class="cta" href="' + esc(outUrl(it.url)) + '" target="_blank" rel="noopener">' + (inStore(it.store) ? 'POGLEDAJ NA ' : 'KUPI NA ') + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
       '<div class="three"><button class="btn' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '">' + (S.saved[it.id] ? 'SAČUVANO' : 'SAČUVAJ') + '</button><button class="btn" data-act="share" data-id="' + esc(it.id) + '">PODELI</button><button class="btn" data-act="hide" data-id="' + esc(it.id) + '" data-back="1">SAKRIJ</button></div>' +
       '<p class="mute fine">Cena i veličine su pročitane sa sajta radnje ' + ago(S.data.updated) + ' i mogu da se promene. Pre kupovine proveri ih u radnji. ULOV nije povezan sa radnjom ' + esc(storeName(it.store)) + '. <a href="#about">Više o ULOV-u</a></p>' +
       (gone ? '' : elsewhereHtml(it) + details(it) + priceHist(it)) + '</div></div>';
@@ -382,6 +387,7 @@
         ['Verzija u pripremi', 'ULOV je u probnoj fazi. Puna politika privatnosti i uslovi korišćenja stižu pre javnog puštanja.']]) +
       '</div></div>';
   }
+  function outUrl(u) { try { var x = new URL(u); if (!x.searchParams.has('utm_source')) { x.searchParams.set('utm_source', 'ulov'); x.searchParams.set('utm_medium', 'referral'); } return x.toString(); } catch (e) { return u; } }
   function saved() {
     var arr = Object.keys(S.saved).map(byId).filter(Boolean);
     var sv = 0, mx = 0; arr.forEach(function (it) { sv += Math.max(0, (it.old || it.price) - it.price); mx = Math.max(mx, it.off || 0); });
@@ -527,7 +533,7 @@
     else if (h === 'about') { tab = 'settings'; html = about(); }
     else if (h.indexOf('w=') === 0) html = wish(h.slice(2));
     else if (h.indexOf('r-') === 0) { var rr = (P.rules || [])[+h.slice(2)]; tab = 'watch'; html = rr ? listing(ruleLabel(rr).toUpperCase(), ruleItems(rr)) : watch(); }
-    else if (h === 'game') { tab = 'game'; html = hub(); loadGameBoard(); }
+    else if (h === 'game') { tab = 'game'; html = hub(); loadGameBoard(); if (A.user) push(); }
     else html = home();
     if (h === '' || h === 'best' || h === 'new') { try { localStorage.setItem('ulov.gift', new Date().toDateString()); } catch (e) {} }   // pogledana snizenja: igra jednom dnevno dopuni zivote
     $app.innerHTML = html;
@@ -619,7 +625,9 @@
     if (fk) { F[fk] = fk === 'max' ? (parseInt(e.target.value, 10) || 0) : e.target.value; window.scrollTo(0, 0); route(); return; }
     if (e.target.id !== 'tgt') return;
     var id = e.target.getAttribute('data-id'), v = parseInt(String(e.target.value).replace(/[^\d]/g, ''), 10);
-    if (v > 0) { S.watch[id] = v; award('watch'); } else delete S.watch[id];
+    var cur = byId(id);
+    if (v > 0 && cur && v >= cur.price) { toast('Cilj treba da bude ispod trenutne cene (' + rsd(cur.price) + ' RSD)'); e.target.value = S.watch[id] || ''; return; }
+    if (v > 0) { S.watch[id] = v; award('watch'); toast('Pratim: javljam kad padne na ' + rsd(v) + ' RSD'); } else { delete S.watch[id]; toast('Praćenje cene je isključeno'); }
     store.set('watch', S.watch);
   });
 
@@ -745,6 +753,19 @@
     return m || 'Nešto nije uspelo. Probaj ponovo.';
   }
   // preuzmi stanje sa naloga; novije stanje pobedjuje, sacuvano se uvek spaja
+  function m3Get() { try { var m = JSON.parse(localStorage.getItem('ulov.m3') || 'null'); return m && m.lvl ? { lvl: m.lvl, stars: m.stars || {}, best: m.best || {}, chest: m.chest || {}, bst: m.bst || null } : null; } catch (e) { return null; } }
+  function m3Merge(c) {
+    if (!c || !c.lvl) return;
+    try {
+      var l = JSON.parse(localStorage.getItem('ulov.m3') || 'null') || { lvl: 1, stars: {}, best: {}, sound: true }, k;
+      l.lvl = Math.max(l.lvl || 1, c.lvl); l.stars = l.stars || {}; l.best = l.best || {}; l.chest = l.chest || {};
+      for (k in (c.stars || {})) l.stars[k] = Math.max(l.stars[k] || 0, c.stars[k]);
+      for (k in (c.best || {})) l.best[k] = Math.max(l.best[k] || 0, c.best[k]);
+      for (k in (c.chest || {})) l.chest[k] = Math.max(l.chest[k] || 0, c.chest[k]);
+      if (!l.bst && c.bst) l.bst = c.bst;
+      localStorage.setItem('ulov.m3', JSON.stringify(l));
+    } catch (e) {}
+  }
   function pull() {
     if (!A.sb || !A.user) return;
     A.sb.from('profiles').select('*').eq('id', A.user.id).maybeSingle().then(function (r) {
@@ -762,6 +783,7 @@
         var sv = row.saved || {};
         Object.keys(sv).forEach(function (id) { if (!S.saved[id]) { var it = sv[id]; it.group = (UC[it.cat] || { group: 'none' }).group; S.saved[id] = it; } });
         store.set('saved', S.saved);
+        m3Merge(pr.m3);
         var g = pr.g || {};
         G.best = Math.max(G.best || 0, g.best || 0); G.xp = Math.max(G.xp || 0, g.xp || 0); G.days = Math.max(G.days || 0, g.days || 0); store.set('game', G);
         applying = false;
@@ -780,7 +802,7 @@
       var nick = String(myNick()).trim().slice(0, 20); if (nick.length < 2) nick = 'Lovac';
       var sv = {}; Object.keys(S.saved).slice(0, 300).forEach(function (id) { sv[id] = slim(S.saved[id]); });
       var ts = new Date().toISOString();
-      A.sb.from('profiles').upsert({ id: A.user.id, nick: nick, avatar: myAv(), prefs: { p: P, h: Object.keys(S.hidden).slice(0, 2000), g: { best: G.best, xp: G.xp, days: G.days } }, saved: sv, watch: S.watch, updated_at: ts })
+      A.sb.from('profiles').upsert({ id: A.user.id, nick: nick, avatar: myAv(), prefs: { p: P, h: Object.keys(S.hidden).slice(0, 2000), g: { best: G.best, xp: G.xp, days: G.days }, m3: m3Get() }, saved: sv, watch: S.watch, updated_at: ts })
         .then(function (r) {
           if (r.error) { A.msg = errText(r.error); return; }
           A.synced = Date.now(); applying = true; store.set('synced', A.synced); store.set('mod', Date.parse(ts)); applying = false;
@@ -1054,9 +1076,10 @@
   /* ---------- start ---------- */
   var t0 = Date.now();
   function seen() { try { if (sessionStorage.getItem('ulov.intro')) return true; sessionStorage.setItem('ulov.intro', '1'); } catch (e) {} return false; }
+  function everSeen() { try { if (localStorage.getItem('ulov.introSeen')) return true; localStorage.setItem('ulov.introSeen', '1'); } catch (e) {} return false; }
   function done() {
     route(true);
-    var wait = seen() ? 0 : Math.max(0, 2300 - (Date.now() - t0));
+    var wait = seen() ? 0 : Math.max(0, (everSeen() ? 700 : 2300) - (Date.now() - t0));
     setTimeout(function () { var i = document.getElementById('intro'); if (i) { i.classList.add('out'); setTimeout(function () { i.remove(); }, 400); } }, wait);
     store.set('lastVisit', Date.now());
   }
@@ -1066,7 +1089,7 @@
     var jobs = Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(g) >= 0 && !S.loaded[id + '-' + g]; }).map(function (id) {
       S.loaded[id + '-' + g] = 1;
       return getJson('data/' + id + '-' + g + '.json').then(function (d) {
-        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); it.eq = sizeEq(it); it.brand = brandOf(it); it.mk = modelKey(it); it.name = clearName(it); S.data.items.push(it); });
+        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); it.eq = sizeEq(it); it.low = !!(it.low && it.first && Date.now() / 36e5 - it.first > 14 * 24); it.brand = brandOf(it); it.mk = modelKey(it); it.name = clearName(it); S.data.items.push(it); });
       }).catch(function () { delete S.loaded[id + '-' + g]; });
     });
     if (!jobs.length) return Promise.resolve();

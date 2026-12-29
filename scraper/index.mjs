@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeDaily } from './daily.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'scraper/config.json'), 'utf8'));
 const DATA = path.join(ROOT, 'docs/data');
@@ -16,4 +15,3 @@ for (const [id, s] of Object.entries(CFG.stores)) {
 }
 fs.writeFileSync(path.join(DATA, 'index.json'), JSON.stringify({ v: 3, updated, stores, planned: CFG.planned || [], cats }));
 console.log('index:', Object.entries(stores).map(([k, v]) => `${k} ${JSON.stringify(v.counts)}${v.stale ? ' (stari podaci)' : ''}`).join(', '));
-try { makeDaily(Object.keys(stores)); } catch (e) { console.log('daily: greska', e.message); }

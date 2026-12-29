@@ -46,7 +46,8 @@ function sizeEq(it, group) {
 // sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput
 const CATL = { jakne: 'jakne', dzemperi: 'džemperi', duksevi: 'dukserice', majice: 'majice', kosulje: 'košulje', sakoi: 'sakoi', haljine: 'haljine', suknje: 'suknje', farmerke: 'farmerke', pantalone: 'pantalone', sorcevi: 'šorcevi', obuca: 'obuća', torbe: 'torbe', dodaci: 'dodaci', ves: 'veš', kupaci: 'kupaći' };
 const BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
-export function brandOf(it) { const b = String(it.brand || (BRAND_FIRST[it.store] ? String(it.name || '').split(' ')[0] : '') || '').trim(); return b.length > 1 ? b.toUpperCase() : ''; }
+const BRAND_MULTI = ['NEW BALANCE', 'THE NORTH FACE', 'UNDER ARMOUR', 'SERGIO TACCHINI', 'TOMMY HILFIGER', 'TOMMY JEANS', 'CALVIN KLEIN', 'JACK & JONES', 'JACK WOLFSKIN', 'LE COQ SPORTIF', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'ALPHA INDUSTRIES', 'KARL KANI', 'CATERPILLAR', 'ICE PEAK'];
+export function brandOf(it) { let b = it.brand; const n = String(it.name || '').toUpperCase(); if (!b && BRAND_FIRST[it.store]) b = BRAND_MULTI.find((m) => n.startsWith(m + ' ')) || n.split(' ')[0]; b = String(b || '').trim().toUpperCase(); return b.length > 1 ? b : ''; }
 export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
   const out = [], mark = {};

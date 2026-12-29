@@ -28,7 +28,8 @@ export function scoreItems(items, history) {
     const saved = clamp((it.old - it.price) / 5000, 0, 1);
     const h = history[it.id];
     // "najniza dosad" vazi tek kad smo artikal vec videli po visoj ceni
-    const lowest = !!(h && h.max > it.price && it.price <= h.min);
+    // i tek kad ga pratimo bar dve nedelje, inace oznaka stoji na jednom danu podataka
+    const lowest = !!(h && h.max > it.price && it.price <= h.min && h.first && Date.now() - h.first > 14 * 864e5);
     const score =
       100 * (0.45 * clamp(disc / 0.6, 0, 1) + 0.25 * cheaper + 0.2 * saved + 0.1 * (lowest ? 1 : 0));
     it.off = Math.round(disc * 100);
