@@ -37,6 +37,10 @@ on:
       evallen:
         required: false
         default: "6000"
+      netgrep:
+        description: "regex: samo ovi mrezni odgovori"
+        required: false
+        default: ""
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -55,6 +59,7 @@ jobs:
           PRODUCT: ${{ github.event.inputs.product }}
           EVAL: ${{ github.event.inputs.eval }}
           EVALLEN: ${{ github.event.inputs.evallen }}
+          NETGREP: ${{ github.event.inputs.netgrep }}
           DEEP: ${{ github.event.inputs.deep }}
           GREP: ${{ github.event.inputs.grep }}
           GREPLEN: ${{ github.event.inputs.greplen }}
