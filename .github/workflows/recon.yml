@@ -17,6 +17,10 @@ on:
         description: "duzina ispisa JSON odgovora"
         required: false
         default: ""
+      grep:
+        description: "regex za pretragu HTML-a"
+        required: false
+        default: ""
       product:
         description: "1 = strana proizvoda"
         required: false
@@ -37,5 +41,6 @@ jobs:
           URLS: ${{ github.event.inputs.urls }}
           PROBE: ${{ github.event.inputs.probe }}
           PRODUCT: ${{ github.event.inputs.product }}
+          GREP: ${{ github.event.inputs.grep }}
           NET: ${{ github.event.inputs.net }}
           NETLEN: ${{ github.event.inputs.netlen }}
