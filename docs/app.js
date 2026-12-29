@@ -162,8 +162,9 @@
     var best = [], perCat = {}, sorted = items.slice().sort(function (a, b) { return b.score - a.score; });
     for (var pass = 0; pass < 2 && best.length < 12; pass++) sorted.forEach(function (it) {
       if (best.length >= 12 || best.indexOf(it) >= 0) return;
-      if (pass === 0 && (it.group === 'none' || (perCat[it.cat] || 0) >= 2)) return;
-      perCat[it.cat] = (perCat[it.cat] || 0) + 1; best.push(it);
+      var key = it.store + '|' + it.name;                                        // ista stvar u drugoj boji: samo jednom
+      if (pass === 0 && (it.group === 'none' || (perCat[it.cat] || 0) >= 2 || perCat[key])) return;
+      perCat[it.cat] = (perCat[it.cat] || 0) + 1; perCat[key] = 1; best.push(it);
     });
     var nUlov = items.filter(function (i) { return i.ulov; }).length, hasNew = fresh.length > 0;
     var h = '<div class="top"><div class="brand">' + LOGO + '<b>ULOV</b></div><a class="sq" href="#settings" aria-label="Podešavanja" style="display:flex;align-items:center;justify-content:center;font-size:15px">' + (P.gender === 'm' ? 'M' : 'Ž') + '</a></div>';
