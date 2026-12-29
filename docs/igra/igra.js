@@ -61,13 +61,18 @@
 
   /* ---------- zvuk (sintetizovan, bez fajlova) ---------- */
   // sve ide kroz jedan izlaz: blagi odjek, filter koji skida ostrinu i meko ogranicenje da nista ne para usi
-  var AC = null, OUT = null, NOISE = null;
+  var AC = null, OUT = null, NOISE = null, MUS = null, MUSF = null;
   function audio() {
     if (!AC) { try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       var cmp = AC.createWaveShaper(), cv2 = new Float32Array(1025), ci, lp = AC.createBiquadFilter(), dly = AC.createDelay(0.5), fb = AC.createGain(), wet = AC.createGain();
       OUT = AC.createGain(); OUT.gain.value = 1; for (ci = 0; ci < 1025; ci++) { var cxv = (ci - 512) / 512 * 2; cv2[ci] = Math.tanh(cxv * 1.15) / 1.15; } cmp.curve = cv2; lp.type = 'lowpass'; lp.frequency.value = 7200; dly.delayTime.value = 0.13; fb.gain.value = 0.22; wet.gain.value = 0.17;
       OUT.connect(lp); OUT.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(lp); lp.connect(cmp); cmp.connect(AC.destination);
+      // drugi, duzi odjek daje prostor (kao sala), ne samo eho
+      var d2 = AC.createDelay(0.8), f2 = AC.createGain(), w2 = AC.createGain(), l2 = AC.createBiquadFilter(); d2.delayTime.value = 0.31; f2.gain.value = 0.34; w2.gain.value = 0.11; l2.type = 'lowpass'; l2.frequency.value = 2600;
+      OUT.connect(d2); d2.connect(l2); l2.connect(f2); f2.connect(d2); l2.connect(w2); w2.connect(lp);
+      // muzika ima svoj izlaz i svoj filter (otvara se kad je igra "vruca")
+      MUS = AC.createGain(); MUS.gain.value = 0; MUSF = AC.createBiquadFilter(); MUSF.type = 'lowpass'; MUSF.frequency.value = 1500; MUSF.Q.value = 0.6; MUS.connect(MUSF); MUSF.connect(lp); MUSF.connect(d2);
       var len = Math.floor(AC.sampleRate * 0.6), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; NOISE = buf;
     } catch (e) { AC = null; } }
     if (AC && AC.state === 'suspended') AC.resume(); return AC;
@@ -95,12 +100,15 @@
     swap: function () { noise(0.12, 0.14, 'bandpass', 700, 2200, 0, 2); tone(392, 0.1, 'sine', 0.09, 1.5); },
     bad: function () { tone(196, 0.1, 'triangle', 0.08, 0.92); tone(155.56, 0.16, 'triangle', 0.08, 0.9, 0.1); },
     // spoj: nota iz pentatonske lestvice, svaki sledeci talas u nizu je za stepen visi
-    pop: function (c, n) { var i = Math.min(PENTA.length - 3, Math.max(0, (c || 1) - 1)); mallet(PENTA[i], 0.13); if (n > 3) mallet(PENTA[i + 2], 0.07, 0.045); if (n > 5) mallet(PENTA[i + 4] || PENTA[i + 2] * 2, 0.05, 0.09); noise(0.05, 0.03, 'highpass', 3000); },
+    pop: function (c, n) { var i = Math.min(PENTA.length - 3, Math.max(0, (c || 1) - 1)); mallet(PENTA[i], 0.13); if (n > 3) mallet(PENTA[i + 2], 0.07, 0.045); if (n > 5) mallet(PENTA[i + 4] || PENTA[i + 2] * 2, 0.05, 0.09); noise(0.05, 0.03, 'highpass', 3000);
+      tone(96 + Math.min(6, c || 1) * 7, 0.13, 'sine', 0.1 + Math.min(0.08, (c || 1) * 0.015), 0.55);                       // mekan udar ispod svakog spoja
+      if (c >= 3) [0, 2, 4].forEach(function (k, j) { bell(PENTA[Math.min(PENTA.length - 1, i + k + 3)], 0.22, 0.035, 0.07 + j * 0.05); });   // iskrice u nizu
+    },
     make: function (sp) { var a = sp === 4 ? [4, 5, 7, 9, 10] : sp === 3 ? [2, 4, 7] : [3, 5, 8]; a.forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.07, 0.05 + k * 0.055); }); },
     blast: function (beams) {
       var b = 0, l = 0, u = 0; (beams || []).forEach(function (x) { if (x.k === 'b') b++; else if (x.k === 'c') u++; else l++; }); if (!b && !l && !u) b = 1;
       if (l) { noise(0.3, 0.11, 'bandpass', 2600, 500, 0, 1.4); tone(880, 0.24, 'sawtooth', 0.045, 0.3); tone(1320, 0.16, 'sine', 0.05, 0.5); }
-      if (b) { tone(130, 0.36, 'sine', 0.24, 0.32); noise(0.34, 0.16, 'lowpass', 1500, 180); noise(0.07, 0.07, 'highpass', 2500); }
+      if (b) { tone(130, 0.36, 'sine', 0.24, 0.32); tone(62, 0.5, 'sine', 0.2, 0.6); noise(0.34, 0.16, 'lowpass', 1500, 180); noise(0.07, 0.07, 'highpass', 2500); noise(0.5, 0.035, 'bandpass', 3200, 900, 0.12, 4); }
       if (u) { [0, 2, 4, 7].forEach(function (ix, k) { bell(PENTA[ix] * 2, 0.34, 0.045, k * 0.04); }); noise(0.4, 0.06, 'bandpass', 900, 5200, 0, 3); }
     },
     ulov: function () { [5, 7, 8, 9, 10].forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.05, k * 0.045); }); noise(0.36, 0.05, 'bandpass', 700, 5000, 0, 3); },
@@ -111,11 +119,51 @@
     hop: function () { tone(440, 0.16, 'sine', 0.08, 1.9); noise(0.12, 0.03, 'bandpass', 800, 2400, 0, 2); },
     count: function (i) { mallet(PENTA[Math.min(PENTA.length - 1, Math.floor((i || 0) / 3))] * (1 + ((i || 0) % 3) * 0.06), 0.06); },
     star: function (i) { if (i === 3) { bell(1046.5, 0.5, 0.07); bell(1318.51, 0.5, 0.05); bell(1567.98, 0.5, 0.05); return; } bell([659.25, 783.99, 1046.5][i] || 659.25, 0.5, 0.1); noise(0.08, 0.05, 'highpass', 3500); tone(110, 0.1, 'sine', 0.1, 0.6); },
-    praise: function () { bell(783.99, 0.25, 0.08); bell(1174.66, 0.32, 0.07, 0.09); },
+    praise: function () { bell(783.99, 0.25, 0.08); bell(1174.66, 0.32, 0.07, 0.09); [392, 493.88, 587.33].forEach(function (f) { tone(f, 0.5, 'triangle', 0.035, 1, 0, 0.02); }); noise(0.35, 0.04, 'bandpass', 600, 6000, 0, 2.5); },
     win: function () { [[523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32]].forEach(function (p) { bell(p[0], 0.4, 0.1, p[1]); tone(p[0] / 2, 0.3, 'triangle', 0.05, 1, p[1]); }); [523.25, 659.25, 783.99].forEach(function (f) { tone(f, 0.7, 'triangle', 0.04, 1, 0.46, 0.03); }); },
     lose: function () { [[392, 0], [311.13, 0.18], [261.63, 0.38]].forEach(function (p) { tone(p[0], 0.42, 'triangle', 0.09, 0.97, p[1], 0.02); tone(p[0] / 2, 0.42, 'sine', 0.06, 0.97, p[1], 0.02); }); },
     chest: function () { [0, 2, 4, 5, 7, 9].forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.06, k * 0.06); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(f, 0.8, 'triangle', 0.04, 1, 0.4, 0.03); }); noise(0.5, 0.04, 'bandpass', 2000, 7000, 0.36, 3); }
   };
+  var CHORDS = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]], ARP = [0, 1, 2, 1, 2, 1, 0, 2], STEP = 60 / 84 / 2;
+  var musT = 0, musI = 0, musTimer = null;
+  function musicOn() { return !!SAVE.sound && SAVE.music !== false; }
+  function mNote(f, t, dur, vol, type, att) { var o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(MUS); o.start(t); o.stop(t + dur + 0.05); }
+  function musTick() {
+    if (!AC || !MUS) return;
+    while (musT < AC.currentTime + 0.5) {
+      var bar = Math.floor(musI / 8), ch = CHORDS[bar % 4], st = musI % 8, k;
+      if (st === 0) for (k = 0; k < 3; k++) { mNote(ch[k], musT, STEP * 8.4, 0.05, 'triangle', 0.7); mNote(ch[k] * 1.006, musT, STEP * 8.4, 0.03, 'sine', 0.9); }      // podloga
+      mNote(ch[ARP[(st + (bar % 2 ? 3 : 0)) % 8]] * 2, musT, 0.42, st % 2 ? 0.03 : 0.045, 'sine', 0.012);                                                                // razlozeni akord
+      if (st === 0 || st === 5) mNote(ch[0] / 2, musT, 0.6, 0.09, 'sine', 0.02);                                                                                         // bas
+      if (bar % 8 >= 4 && st % 4 === 2) mNote(ch[2] * 4, musT, 0.3, 0.012, 'sine', 0.01);                                                                               // zvonce u drugoj polovini
+      musT += STEP; musI++;
+    }
+  }
+  function musStart() {
+    if (musTimer || !musicOn() || document.hidden) return; var ac = audio(); if (!ac || !MUS) return;
+    MUS.gain.cancelScheduledValues(ac.currentTime); MUS.gain.setTargetAtTime(0.55, ac.currentTime, 1.2); musT = ac.currentTime + 0.12; musTimer = setInterval(musTick, 120); musTick();
+  }
+  function musStop() { if (musTimer) { clearInterval(musTimer); musTimer = null; } if (AC && MUS) { MUS.gain.cancelScheduledValues(AC.currentTime); MUS.gain.setTargetAtTime(0, AC.currentTime, 0.25); } }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) musStop(); else musStart(); });
+  document.addEventListener('pointerdown', function () { musStart(); }, { passive: true });
+  /* ---------- "sok": ono sto se desava po celom ekranu kad je potez jak ---------- */
+  var HEAT = 0, heatSet = 0;
+  function cellPx(r, c) { var S = $('s-game').getBoundingClientRect(), C = cv.getBoundingClientRect(); return [C.left - S.left + ox + (c + 0.5) * cs, C.top - S.top + oy + (r + 0.5) * cs]; }
+  function retrig(e, cls) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); }
+  // pow 1..5: prsten udara, bljesak ekrana, trzaj table, iskre koje lete preko celog ekrana
+  function juice(pow, r, c, col) {
+    HEAT = Math.min(1, HEAT + pow * 0.2); if (REDUCED) return;
+    var jx = $('jx'); if (!jx) return; var p = cellPx(r, c), i, e;
+    e = document.createElement('i'); e.className = 'jx-ring'; e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; e.style.color = col || LIME; e.style.setProperty('--s', (1.6 + pow * 1.5).toFixed(1)); jx.appendChild(e); setTimeout(function (x) { x.remove(); }, 760, e);
+    if (pow >= 2) { retrig(cv, 'punch'); var fl = $('jx-fl'); fl.style.setProperty('--a', Math.min(0.5, 0.07 * pow).toFixed(2)); fl.style.color = col || LIME; retrig(fl, 'go'); }
+    if (pow >= 3) for (i = 0; i < 5 * pow && jx.childNodes.length < 70; i++) {
+      var an = Math.random() * 6.283, d = 90 + Math.random() * (60 + pow * 70); e = document.createElement('i'); e.className = 'jx-sp' + (i % 3 === 0 ? ' w' : '');
+      e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; e.style.color = i % 4 === 0 ? '#ffffff' : (col || LIME); e.style.setProperty('--dx', (Math.cos(an) * d).toFixed(0) + 'px'); e.style.setProperty('--dy', (Math.sin(an) * d - 30).toFixed(0) + 'px'); e.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); e.style.animationDuration = (0.5 + Math.random() * 0.45).toFixed(2) + 's';
+      jx.appendChild(e); setTimeout(function (x) { x.remove(); }, 1000, e);
+    }
+  }
+  function combo(n) { var e = $('cmb'); if (!e) return; if (n < 2) { e.classList.remove('on'); return; } e.textContent = '×' + n; e.classList.add('on'); retrig(e, 'hit'); e.style.setProperty('--k', Math.min(1, (n - 2) / 5).toFixed(2)); }
+  function heatTick() { if (HEAT <= 0.002 && !heatSet) return; HEAT *= 0.988; if (HEAT < 0.004) HEAT = 0; var v = Math.round(HEAT * 40); if (v !== heatSet) { heatSet = v; var ry = $('jx-rays'), gw = $('jx-glow'); if (ry) ry.style.opacity = (v / 40 * 0.9).toFixed(3); if (gw) gw.style.opacity = (v / 40 * 0.85).toFixed(3); if (AC && MUSF) MUSF.frequency.setTargetAtTime(1500 + HEAT * 3200, AC.currentTime, 0.2); } }
   function bump(id) { var e = document.getElementById(id); if (!e || REDUCED) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
 
@@ -283,7 +331,7 @@
   }
   function addScore(n, r, c, o) { G.score += n; if (r != null) G.floats.push({ x: c, y: r, t: performance.now(), txt: '+' + n, col: o && o.col, sz: o && o.sz }); }
   async function resolve(prefer) {
-    var g0 = G; G.cascade = 0;
+    var g0 = G; G.cascade = 0; combo(0);
     for (;;) {
       var groups = findGroups(); if (!groups.length) break;
       G.cascade++; G.wave = (G.wave || 0) + 1;
@@ -302,7 +350,8 @@
       var mid = all[Math.floor(all.length / 2)];
       addScore(n * 10 * G.cascade + makes.length * 40, mid[0], mid[1], G.cascade > 1 ? { col: LIME, sz: Math.min(0.8, 0.5 + G.cascade * 0.06) } : null);
       if (G.cascade === 3) praise('DOBRO!'); else if (G.cascade === 4) praise('SJAJNO!'); else if (G.cascade === 5) praise('BRUTALNO!'); else if (G.cascade >= 6 && G.cascade % 2 === 0) praise('ČOPOR!');
-      SFX.pop(G.cascade, n); if (beams.length) { SFX.blast(beams); G.shake = 9; buzz(22); } else buzz(8);
+      SFX.pop(G.cascade, n); if (beams.length) { SFX.blast(beams); G.shake = 9 + Math.min(8, beams.length * 2); buzz(22); } else buzz(8);
+      combo(G.cascade); if (beams.length || G.cascade >= 2) juice(beams.length ? beamPow(beams) : Math.min(3, G.cascade - 1), mid[0], mid[1], beams.length ? '#ffffff' : G.zc || LIME);
       hud(); prefer = null;
       await wait(210 + Math.min(260, md)); if (G !== g0) return;
       drop(); await settle(); if (G !== g0) return; await wait(60); if (G !== g0) return;
@@ -313,7 +362,8 @@
     var nowF = performance.now(); G.beams = G.beams.concat(beams.map(function (b) { b.t = nowF; return b; }));
     var live = G.beams.filter(function (b) { return nowF - b.t < 40; }); G.dl = stagger(all, live); var md = maxDl(G.dl); kick(live, all);
     all.forEach(function (p) { n += clearCells([p], null); }); G.dl = {};
-    addScore(n * 12, all[0][0], all[0][1]); if (live.length) { SFX.blast(live); G.shake = 11; buzz(28); } else { SFX.pop(1, 1); G.shake = 5; buzz(14); } hud();
+    addScore(n * 12, all[0][0], all[0][1]); if (live.length) { SFX.blast(live); G.shake = 11 + Math.min(10, live.length * 2); buzz(28); } else { SFX.pop(1, 1); G.shake = 5; buzz(14); } hud();
+    juice(live.length ? beamPow(live) : 2, all[0][0], all[0][1], live.length ? '#ffffff' : G.zc || LIME);
     var g0 = G; await wait(230 + Math.min(300, md)); if (G !== g0) return; drop(); await settle(); if (G !== g0) return; await wait(60);
   }
   async function trySwap(a, b) {
@@ -385,6 +435,7 @@
       G.parts.push({ x: c + 0.5 + Math.cos(an) * 0.2, y: r + 0.5 + Math.sin(an) * 0.2, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 0.04, t: t0, c: i % 5 === 4 ? '#ffffff' : i % 2 ? col : dk, z: 0.08 + Math.random() * 0.12, k: kind || (i % 3 === 0 ? 'sq' : 'tri'), rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.45, life: 480 + Math.random() * 300 });
     }
   }
+  function beamPow(bs) { var p = 3; bs.forEach(function (b) { if (b.k === 'c') p = 5; else if (b.k === 'b') p = Math.max(p, b.big ? 5 : 4); }); return Math.min(5, p + (bs.length > 2 ? 1 : 0)); }
   function fx(o) { if (!G || REDUCED) return; o.t = performance.now() + (o.delay || 0); G.fx.push(o); }
   // trenutak kad nastane posebna figura: bljesak, dva prstena, zraci i iskre
   function bornFx(m) { m.s = 1.5; m.born = performance.now(); fx({ k: 'ring', x: m.c + 0.5, y: m.r + 0.5, col: LIME, r0: 0.3, r1: 1.25, w: 0.2, dur: 420 }); fx({ k: 'ring', x: m.c + 0.5, y: m.r + 0.5, col: '#ffffff', r0: 0.2, r1: 0.85, w: 0.1, dur: 320, delay: 70 }); fx({ k: 'rays', x: m.c + 0.5, y: m.r + 0.5, col: LIME, dur: 460 }); burst(m.c, m.r, LIME, 8, 60, 'star'); }
@@ -556,7 +607,7 @@
   }
   var last = performance.now();
   function frame(now) {
-    requestAnimationFrame(frame);
+    requestAnimationFrame(frame); heatTick();
     if (!G || !$('s-game').classList.contains('on')) { last = now; return; }
     var dt = Math.min(34, now - last) / 16.67, r, c, t, k; last = now;
     // kretanje figura
@@ -679,7 +730,7 @@
     if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
     G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; });
   }
-  function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); SFX.praise(); }
+  function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); SFX.praise(); juice(4, ROWS / 2 - 0.5, COLS / 2 - 0.5, G && G.zc || LIME); }
   // skupljena figura leti do svog cilja u gornjoj traci
   var flying = 0;
   function fly(r, c, goalIx, kind) {
@@ -936,7 +987,9 @@
   }
 
   /* ---------- dugmad ---------- */
-  function setSound(on) { SAVE.sound = on; persist(); $('snd').classList.toggle('off', !on); $('snd2').classList.toggle('off', !on); }
+  function setSound(on, music) { SAVE.sound = on; if (music != null) SAVE.music = music; persist(); ['snd', 'snd2'].forEach(function (id) { var b = $(id); b.classList.toggle('off', !on); b.classList.toggle('mus', on && SAVE.music !== false); b.setAttribute('aria-label', !on ? 'Zvuk: isključen' : SAVE.music !== false ? 'Zvuk i muzika' : 'Zvuk bez muzike'); }); if (musicOn()) musStart(); else musStop(); }
+  function sndNext() { if (SAVE.sound && SAVE.music !== false) setSound(true, false); else if (SAVE.sound) setSound(false, false); else setSound(true, true); audio(); SFX.tap(); if (musicOn()) musStart(); sndTip(); }
+  function sndTip() { var t = $('sndtip'); if (!t) return; t.textContent = !SAVE.sound ? 'BEZ ZVUKA' : SAVE.music !== false ? 'ZVUK I MUZIKA' : 'SAMO ZVUK'; retrig(t, 'on'); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return; audio(); SFX.tap();
     var a = b.getAttribute('data-a'), n = parseInt(b.getAttribute('data-n'), 10);
@@ -947,8 +1000,8 @@
   $('b-back').addEventListener('click', function () { boardTok++; show('s-map'); drawMap(); });
   $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card(heartsHtml(lives().n, 'lose') + '<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });
   document.addEventListener('click', function (e) { if (e.target.id === 'stay') closeCard(); });
-  $('snd').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
-  $('snd2').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
+  $('snd').addEventListener('click', sndNext);
+  $('snd2').addEventListener('click', sndNext);
   setSound(SAVE.sound !== false);
   window.addEventListener('resize', function () { if ($('s-map').classList.contains('on') && $('mapwrap').clientWidth !== mapW) drawMap(); });
   drawMap(); paintLives();
