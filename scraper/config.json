@@ -448,6 +448,217 @@
           ]
         }
       ]
+    },
+    "djak": {
+      "name": "Đak Sport",
+      "engine": "magento",
+      "kind": "sport",
+      "enabled": false,
+      "delayMs": 1500,
+      "maxPages": 90,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.djaksport.com/snizenje-do-40?erp_gender=ds_muskarci"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.djaksport.com/snizenje-do-40?erp_gender=ds_zene"
+        }
+      ]
+    },
+    "nsport": {
+      "name": "N Sport",
+      "engine": "uscat",
+      "kind": "sport",
+      "enabled": false,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=Mu%C5%A1karci&filters[Tip][]=Obu%C4%87a",
+          "cat": "obuca",
+          "sizes": [
+            "40",
+            "40.5",
+            "41",
+            "41.5",
+            "411/3",
+            "42",
+            "42.5",
+            "422/3",
+            "43",
+            "43.5",
+            "431/3",
+            "44",
+            "44.5",
+            "442/3",
+            "45",
+            "45.5",
+            "451/3",
+            "46"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=Mu%C5%A1karci&filters[Tip][]=Ode%C4%87a",
+          "cat": "odeca",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "3XL",
+            "30",
+            "32"
+          ]
+        },
+        {
+          "profile": "m",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=Mu%C5%A1karci&filters[Tip][]=Aksesoari",
+          "cat": "dodaci",
+          "free": true,
+          "sizes": [
+            ""
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=%C5%BDene&filters[Tip][]=Obu%C4%87a",
+          "cat": "obuca",
+          "sizes": [
+            "36",
+            "36.5",
+            "362/3",
+            "37",
+            "37.5",
+            "371/3",
+            "38",
+            "38.5",
+            "382/3",
+            "39",
+            "39.5",
+            "391/3",
+            "40",
+            "40.5",
+            "402/3",
+            "41",
+            "41.5",
+            "411/3",
+            "42"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=%C5%BDene&filters[Tip][]=Ode%C4%87a",
+          "cat": "odeca",
+          "sizes": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "34",
+            "36",
+            "38",
+            "40",
+            "42",
+            "44",
+            "46"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.n-sport.net/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=%C5%BDene&filters[Tip][]=Aksesoari",
+          "cat": "dodaci",
+          "free": true,
+          "sizes": [
+            ""
+          ]
+        }
+      ]
+    },
+    "extrasports": {
+      "name": "Extra Sports",
+      "engine": "nbsizes",
+      "kind": "sport",
+      "enabled": false,
+      "delayMs": 1500,
+      "maxPages": 120,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.extrasports.com/SRB_rs/proizvodi/za-muskarce/sezonsko-snizenje"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.extrasports.com/SRB_rs/proizvodi/za-zene/sezonsko-snizenje"
+        }
+      ]
+    },
+    "intersport": {
+      "name": "Intersport",
+      "engine": "uscat",
+      "kind": "sport",
+      "enabled": false,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.intersport.rs/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=Mu%C5%A1karci",
+          "sizes": [
+            "",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "3XL",
+            "40",
+            "40.5",
+            "41",
+            "41.5",
+            "42",
+            "42.5",
+            "43",
+            "43.5",
+            "44",
+            "44.5",
+            "45",
+            "45.5",
+            "46"
+          ]
+        },
+        {
+          "profile": "z",
+          "url": "https://www.intersport.rs/index.php?mod=catalog&op=browse&view=promo&filters[promo][]=outlet&filters[Pol][]=%C5%BDene",
+          "sizes": [
+            "",
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL",
+            "36",
+            "36.5",
+            "37",
+            "37.5",
+            "38",
+            "38.5",
+            "39",
+            "39.5",
+            "40",
+            "40.5",
+            "41",
+            "41.5",
+            "42"
+          ]
+        }
+      ]
     }
   },
   "planned": [
