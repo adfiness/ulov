@@ -465,13 +465,14 @@
           "profile": "z",
           "url": "https://www.djaksport.com/snizenje-do-40?erp_gender=ds_zene"
         }
-      ]
+      ],
+      "note": "Blokirano: Cloudflare vraca 403 (Attention Required) vec na drugoj strani liste sa GitHub adresa. Citac magento.mjs je spreman, radnja ostaje iskljucena."
     },
     "nsport": {
       "name": "N Sport",
       "engine": "uscat",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "delayMs": 1500,
       "sections": [
         {
@@ -585,7 +586,7 @@
       "name": "Extra Sports",
       "engine": "nbsizes",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "delayMs": 1500,
       "maxPages": 40,
       "sections": [
@@ -621,7 +622,7 @@
       "name": "Intersport",
       "engine": "uscat",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "delayMs": 1500,
       "sections": [
         {
@@ -680,10 +681,6 @@
     }
   },
   "planned": [
-    {
-      "id": "nsport",
-      "name": "N Sport"
-    },
     {
       "id": "djak",
       "name": "Đak Sport"

@@ -1,6 +1,8 @@
 // Citac za NB Shop sajtove kod kojih dostupne velicine stoje na kartici proizvoda (Extra Sports).
 // Lista snizenja po kategoriji i polu, strane .../page-N; nema posebnog citanja po velicini.
 import { classify } from './classify.mjs';
+const ALIAS = { '2XL': 'XXL', XXXL: '3XL', XSM: 'XS', SM: 'S', MD: 'M', LG: 'L', XLG: 'XL' };
+const NOSIZE = /^(MISC|ONE SIZE|ONESIZE|OS|OSFA|NS|BV|UNI|N\/A)$/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function extractCards() {
@@ -77,7 +79,8 @@ export default async function scrapeNbSizes(ctx, storeId, store, cfg, log) {
         const pcat = r.url.split('/').slice(-2, -1)[0] || cat;
         if (sec.knownOnly && classify(r.name, pcat) === 'ostalo') { fresh++; continue; } // sportski rekviziti (lopte, tegovi...) nisu deo ponude
         if (r.hasSizes && !r.sizes.length) { fresh++; continue; } // sve velicine rasprodate
-        const sizes = r.sizes.map((s) => s.toUpperCase().replace(/^2XL$/, 'XXL').replace(/^XXXL$/, '3XL'));
+        // isto ime velicine kao u ostalim radnjama; oznake "bez velicine" (MISC, ONE SIZE, BV...) se izostavljaju
+        const sizes = [...new Set(r.sizes.map((s) => s.toUpperCase()).filter((s) => !NOSIZE.test(s)).map((s) => ALIAS[s] || s))];
         items.set(key, { id, store: storeId, profile: sec.profile, cat: pcat, name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, sizes });
         fresh++; secCount++;
       }
