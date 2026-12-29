@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Provera tokova aplikacije ULOV u headless Chromiumu.
+Pokretanje:  python3 tests/qa_flows.py [ime_testa ...]
+Servira docs/ lokalno, blokira sve spoljne hostove, nalog ide preko lazne biblioteke tests/sb_stub.js."""
+import json, os, re, subprocess, sys, time, traceback, functools, http.server, threading
+from playwright.sync_api import sync_playwright
+HERE = os.path.dirname(os.path.abspath(__file__)); DOCS = os.path.join(HERE, '..', 'docs'); BASE = None
+STUB = open(os.path.join(HERE, 'sb_stub.js')).read()
+SZ = {'m': {'top': ['S'], 'bottom': ['29'], 'shoes': ['43']}, 'z': {'top': ['XS', 'S'], 'bottom': ['32', '34'], 'shoes': ['38', '39']}}
+
+def items(st, g): return json.load(open(os.path.join(DOCS, 'data', '%s-%s.json' % (st, g))))['items']
+def prefs(g='m', **kw):
+    p = {'done': True, 'gender': g, 'sizes': SZ[g], 'storesOff': {}, 'catsOff': {}, 'scOff': {}, 'minOff': 0, 'onlyUlov': False}; p.update(kw); return p
+def init_js(ls):
+    s = ''.join('localStorage.setItem(%s,%s);' % (json.dumps('ulov.' + k if not k.startswith('!') else k[1:]), json.dumps(json.dumps(v))) for k, v in (ls or {}).items())
+    return "if(!sessionStorage.getItem('qa.init')){sessionStorage.setItem('qa.init','1');" + s + "}sessionStorage.setItem('ulov.intro','1');"
+
+class T:
+    def __init__(self, browser): self.b = browser; self.ctxs = []
+    def ctx(self, ls=None, w=390, h=800, fail=None):
+        c = self.b.new_context(viewport={'width': w, 'height': h}, service_workers='block', permissions=['clipboard-read', 'clipboard-write'])
+        c.add_init_script(init_js(ls))
+        def handle(r):
+            u = r.request.url
+            if 'localhost' not in u: return r.abort()
+            if u.split('?')[0].endswith('vendor/supabase.js'): return r.fulfill(body=STUB, content_type='application/javascript')
+            if fail and re.search(fail, u): return r.fulfill(status=404, body='nema')
+            return r.continue_()
+        c.route('**/*', handle); self.ctxs.append(c); return c
+    def page(self, c, route=''):
+        pg = c.new_page(); pg.errs = []
+        pg.on('pageerror', lambda e: pg.errs.append(str(e)[:200]))
+        pg.goto(BASE + '#' + route); self.settle(pg); return pg
+    def settle(self, pg, wait=250):
+        try: pg.wait_for_function("()=>document.querySelector('#app').children.length>0 && !document.getAnimations().some(a=>a.playState==='running' && a.effect && a.effect.getComputedTiming().iterations!==Infinity)", timeout=8000)
+        except Exception: pass
+        pg.wait_for_timeout(wait)
+    def nav(self, pg, route):
+        pg.evaluate("h=>{location.hash=h}", route); self.settle(pg)
+    def close(self):
+        for c in self.ctxs: c.close()
+
+def ls(pg, k): return pg.evaluate("k=>JSON.parse(localStorage.getItem('ulov.'+k)||'null')", k)
+def txt(pg): return pg.inner_text('#app')
+def wait_text(pg, s, ms=8000):
+    try: pg.wait_for_function("s=>document.getElementById('app').innerText.includes(s)", arg=s, timeout=ms)
+    except Exception: pass
+def ok(cond, msg):
+    if not cond: raise AssertionError(msg)
+
+# ---------- testovi ----------
+def test_setup_first_run(t):
+    c = t.ctx(); pg = t.page(c)
+    ok('PODESI SVOJ ULOV' in txt(pg), 'nov korisnik treba da vidi podesavanje')
+    pg.click('[data-act=gender][data-id=z]'); t.settle(pg)
+    for s in ('top|XS', 'top|S', 'bottom|34', 'shoes|38'): pg.click('button.sz[data-id="%s"]' % s); pg.wait_for_timeout(60)
+    pg.click('[data-act=finish]'); t.settle(pg)
+    p = ls(pg, 'prefs'); ok(p['done'] and p['gender'] == 'z' and p['sizes'] == {'top': ['XS', 'S'], 'bottom': ['34'], 'shoes': ['38']}, 'prefs nisu sacuvani: %s' % p)
+    ok(pg.query_selector('.hero') is not None, 'pocetna posle podesavanja nema hero')
+    pg.reload(); t.settle(pg); ok(pg.query_selector('.hero') is not None, 'posle reload-a opet podesavanje'); ok(not pg.errs, pg.errs)
+
+def test_gender_tap_keeps_sizes(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'settings')
+    pg.click('[data-act=gender][data-id=m]'); t.settle(pg)
+    ok(ls(pg, 'prefs')['sizes'] == SZ['m'], 'tap na vec izabran pol je obrisao velicine')
+    pg.click('[data-act=gender][data-id=z]'); t.settle(pg)
+    ok(ls(pg, 'prefs')['sizes'] == {'top': [], 'bottom': [], 'shoes': []}, 'drugi pol krece od praznih velicina')
+    pg.click('button.sz[data-id="top|M"]'); t.settle(pg)
+    pg.click('[data-act=gender][data-id=m]'); t.settle(pg)
+    ok(ls(pg, 'prefs')['sizes'] == SZ['m'], 'povratak na prvi pol treba da vrati njegove velicine')
+    pg.click('[data-act=gender][data-id=z]'); t.settle(pg)
+    ok(ls(pg, 'prefs')['sizes']['top'] == ['M'], 'velicine drugog pola treba da se pamte'); ok(not pg.errs, pg.errs)
+
+def test_save_and_hide(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'c-majice')
+    hid = pg.get_attribute('.card .heart', 'data-id'); pg.click('.card .heart'); t.settle(pg)
+    ok(hid in ls(pg, 'saved'), 'srce nije sacuvalo artikal')
+    n0 = len(pg.query_selector_all('.card')); second = pg.get_attribute('.card:nth-child(2) .hide', 'data-id')
+    pg.click('.card:nth-child(2) .hide'); t.settle(pg)
+    ok(second in ls(pg, 'hidden'), 'X nije sakrio artikal'); ok(not pg.query_selector('.card .hide[data-id="%s"]' % second), 'sakriven artikal je i dalje u listi')
+    pg.reload(); t.settle(pg); t.nav(pg, 'saved')
+    ok(len(pg.query_selector_all('.card')) == 1 and '1 artikala' in txt(pg) or '1 artikal' in txt(pg), 'sacuvano posle reload-a')
+    t.nav(pg, 'settings'); ok('1 sakriveno' in txt(pg), 'broj sakrivenih'); pg.click('[data-act=unhide]'); t.settle(pg); ok(ls(pg, 'hidden') == {}, 'VRATI SVE')
+    t.nav(pg, 'saved'); pg.click('.card .heart'); t.settle(pg); ok(ls(pg, 'saved') == {} and 'PRAZNO' in txt(pg), 'uklanjanje iz sacuvanog'); ok(not pg.errs, pg.errs)
+
+def test_hide_on_saved_removes(t):
+    it = items('reserved', 'm')[0]
+    c = t.ctx({'prefs': prefs('m'), 'saved': {it['id']: dict(it, store='reserved', profile='m', group='top')}}); pg = t.page(c, 'saved')
+    ok(not pg.query_selector('.card .hide'), 'na ekranu SACUVANO dugme X ne radi nista vidljivo, ne treba da postoji')
+
+def test_target_price(t):
+    its = [i for i in items('reserved', 'm') if 'S' in i['sizes'] and i['cat'] == 'majice']
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'i-' + its[0]['id'])
+    pg.fill('#tgt', str(its[0]['price'] - 200)); pg.dispatch_event('#tgt', 'change'); t.settle(pg)
+    ok(ls(pg, 'watch') == {its[0]['id']: its[0]['price'] - 200}, 'ciljna cena nije sacuvana')
+    t.nav(pg, 'watch'); ok('JOŠ 200 RSD' in txt(pg), 'pracenje ne prikazuje koliko jos fali')
+    t.nav(pg, 'i-' + its[0]['id']); pg.fill('#tgt', ''); pg.dispatch_event('#tgt', 'change'); t.settle(pg); ok(ls(pg, 'watch') == {}, 'brisanje ciljne cene'); ok(not pg.errs, pg.errs)
+
+def test_watch_gone_items_removable(t):
+    c = t.ctx({'prefs': prefs('m', sw={'reserved:nema-vise': 1}), 'watch': {'reserved:nema-vise': 1500}}); pg = t.page(c, 'watch')
+    ok(len(pg.query_selector_all('[data-act=unwatch]')) == 1, 'ciljna cena za artikal koga vise nema ne vidi se i ne moze da se ukloni')
+    pg.click('[data-act=unwatch]'); t.settle(pg); ok(ls(pg, 'watch') == {}, 'uklanjanje ciljne cene')
+    ok(len(pg.query_selector_all('[data-act=szwatch]')) == 1, 'cekanje velicine za artikal koga vise nema ne vidi se')
+    pg.click('[data-act=szwatch]'); t.settle(pg); ok(not ls(pg, 'prefs').get('sw'), 'uklanjanje cekanja'); ok(not pg.errs, pg.errs)
+
+def test_rules(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'watch')
+    ok(pg.is_disabled('[data-act=ruleadd]'), 'DODAJ treba da bude iskljuceno dok nista nije izabrano')
+    pg.select_option('select[data-r=c]', 'obuca'); t.settle(pg); pg.select_option('select[data-r=m]', '5000'); t.settle(pg)
+    pg.click('[data-act=ruleadd]'); t.settle(pg)
+    ok(ls(pg, 'prefs')['rules'] == [{'b': '', 'c': 'obuca', 'm': 5000}], 'pravilo nije dodato')
+    pg.select_option('select[data-r=c]', 'obuca'); t.settle(pg); pg.select_option('select[data-r=m]', '5000'); t.settle(pg); pg.click('[data-act=ruleadd]'); t.settle(pg)
+    ok(len(ls(pg, 'prefs')['rules']) == 1, 'isto pravilo se dodaje dva puta')
+    t.nav(pg, 'r-0'); ok('OBUĆA · DO 5 000 RSD' in txt(pg).upper(), 'lista pravila'); prices = pg.eval_on_selector_all('.card .pr', "e=>e.map(x=>parseInt(x.firstChild.textContent.replace(/\\D/g,'')))")
+    ok(prices and max(prices) <= 5000, 'pravilo propusta skuplje artikle')
+    ok(pg.get_attribute('.back a.b', 'href') == '#watch', 'nazad sa liste pravila treba da vodi na PRACENJE')
+    t.nav(pg, 'watch'); pg.click('[data-act=ruledel]'); t.settle(pg); ok(ls(pg, 'prefs')['rules'] == [], 'brisanje pravila'); ok(not pg.errs, pg.errs)
+
+def test_wishlist_link_new_user(t):
+    zi = [i for i in items('reserved', 'z') if i.get('img')][:3]; mi = items('reserved', 'm')[:1]
+    sv = {i['id']: dict(i, store='reserved', profile='z', group='top') for i in zi}; sv[mi[0]['id']] = dict(mi[0], store='reserved', profile='m', group='top')
+    c = t.ctx({'prefs': prefs('z'), 'saved': sv}); pg = t.page(c, 'saved')
+    pg.evaluate("navigator.share=undefined"); pg.click('[data-act=sharelist]'); pg.wait_for_timeout(300)
+    link = pg.evaluate("navigator.clipboard.readText()"); ok('#w=' in link, 'link liste nije kopiran: %r' % link)
+    c2 = t.ctx(); p2 = t.page(c2, link.split('#', 1)[1]); p2.wait_for_timeout(2500); t.settle(p2)
+    ok('LISTA ŽELJA' in txt(p2), 'nov korisnik ne vidi listu zelja'); ok(len(p2.query_selector_all('.card')) == 4, 'lista sa artiklima oba pola treba da prikaze sva 4, ima %d' % len(p2.query_selector_all('.card')))
+    p2.click('.card a'); t.settle(p2)
+    ok('PODESI SVOJ ULOV' not in txt(p2) and p2.query_selector('.item'), 'klik na artikal sa liste zelja nov korisnika baca na podesavanje')
+    p2.go_back(); t.settle(p2); p2.click('[data-act=wishsave]'); t.settle(p2); ok(len(ls(p2, 'saved')) == 4, 'SACUVAJ SVE KOD SEBE')
+    ok(not p2.errs and not pg.errs, p2.errs + pg.errs)
+
+def test_list_filters_and_sort(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1280, h=900); pg = t.page(c, 'c-obuca')
+    ok(not pg.query_selector('.fsel.off'), 'iskljuceno polje filtera nosi klasu .off (ista kao znacka popusta)')
+    pr = lambda: pg.eval_on_selector_all('.card .pr', "e=>e.map(x=>parseInt(x.firstChild.textContent.replace(/\\D/g,'')))")
+    pg.select_option('select[data-f=sort]', 'price'); t.settle(pg); a = pr(); ok(a == sorted(a), 'najniza cena nije poredjana')
+    pg.select_option('select[data-f=sort]', 'priceD'); t.settle(pg); a = pr(); ok(a == sorted(a, reverse=True), 'najvisa cena nije poredjana')
+    pg.select_option('select[data-f=sort]', 'off'); t.settle(pg); o = pg.eval_on_selector_all('.card .off', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"); ok(o == sorted(o, reverse=True), 'najveci popust nije poredjan')
+    pg.select_option('select[data-f=max]', '3000'); t.settle(pg); ok(max(pr()) <= 3000, 'CENA DO ne radi')
+    pg.select_option('select[data-f=store]', 'deichmann'); t.settle(pg); st = set(pg.eval_on_selector_all('.card .sn', "e=>e.map(x=>x.textContent)")); ok(st == {'DEICHMANN'}, 'filter radnje: %s' % st)
+    n = int(re.search(r'(\d+) artikala', txt(pg)).group(1)); cards = len(pg.query_selector_all('.card')); more = sum(int(x) for x in pg.eval_on_selector_all('.card .nq .mute', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"))
+    ok(n == cards + more or cards == 120, 'broj u naslovu (%d) ne odgovara karticama (%d + %d boja)' % (n, cards, more))
+    ok(not pg.errs, pg.errs)
+
+def test_new_route_sort_works(t):
+    c = t.ctx({'prefs': prefs('m'), 'lastVisit': 1}, w=1280, h=900); pg = t.page(c, 'new')
+    ok(len(pg.query_selector_all('.card')) > 3, 'NOVO je prazno')
+    pg.select_option('select[data-f=sort]', 'price'); t.settle(pg)
+    ok(pg.eval_on_selector('select[data-f=sort]', 'e=>e.value') == 'price', 'na ekranu NOVO poredak se sam vraca na staro')
+    a = pg.eval_on_selector_all('.card .pr', "e=>e.map(x=>parseInt(x.firstChild.textContent.replace(/\\D/g,'')))"); ok(a == sorted(a), 'NOVO nije poredjano po ceni')
+    t.nav(pg, 'c-majice'); ok(len(pg.query_selector_all('.card')) > 3, 'posle NOVO kategorija je prazna'); ok(not pg.errs, pg.errs)
+
+def test_more_button(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1280, h=900); pg = t.page(c, 'c-majice')
+    ok(len(pg.query_selector_all('.card')) == 120, 'ocekivano prvih 120')
+    ok(pg.query_selector('[data-act=more]'), 'nema dugmeta PRIKAZI JOS: artikli posle 120. ne mogu da se vide')
+    pg.click('[data-act=more]'); t.settle(pg); ok(len(pg.query_selector_all('.card')) == 240, 'PRIKAZI JOS ne dodaje kartice')
+
+def test_search(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c)
+    def q(s):
+        pg.fill('#q', s); pg.wait_for_timeout(450); t.settle(pg); return [x.lower() for x in pg.eval_on_selector_all('.card .nm', 'e=>e.map(x=>x.textContent)')]
+    r = q('jakna'); ok(r and all('jakn' in x for x in r), 'pretraga jakna')
+    r2 = q('kapuljacom jakna'); ok(r2 and all('jakn' in x and 'kapulja' in x for x in r2), 'pretraga sa dve reci u drugom redosledu ne nalazi nista')
+    ok(q('qqqzzz') == [] and 'NEMA' in txt(pg), 'prazno stanje pretrage')
+    q(''); pg.click('.chip[data-id=cropp]'); t.settle(pg); r3 = q('patike')
+    st = set(pg.eval_on_selector_all('.card .sn', "e=>e.map(x=>x.textContent.split(' · ')[0])")); ok(len(st) > 1, 'pretraga je precutno ogranicena na radnju izabranu ranije: %s' % st)
+    ok(pg.evaluate("document.activeElement.id") == 'q', 'fokus ostaje u polju pretrage'); ok(not pg.errs, pg.errs)
+
+def test_scroll_restored_after_item(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'c-majice')
+    pg.evaluate("window.scrollTo(0,2400)"); pg.wait_for_timeout(200); y0 = pg.evaluate("scrollY")
+    pg.evaluate("[...document.querySelectorAll('.card .ph>a')].find(a=>a.getBoundingClientRect().top>100).click()"); t.settle(pg)
+    ok(pg.query_selector('.item') and pg.evaluate("scrollY") == 0, 'artikal treba da se otvori od vrha')
+    pg.click('.item .bk'); t.settle(pg)
+    ok(abs(pg.evaluate("scrollY") - y0) < 5, 'povratak sa artikla vraca listu na vrh (bilo %d, sada %d)' % (y0, pg.evaluate("scrollY")))
+
+def test_item_direct_open_back(t):
+    it = [i for i in items('reserved', 'm') if 'S' in i['sizes']][0]
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'i-' + it['id'])
+    pg.click('.item .bk'); t.settle(pg)
+    ok(not pg.query_selector('.item') and pg.query_selector('.hero'), 'strelica nazad na direktno otvorenom artiklu ne radi nista')
+
+def test_item_other_gender_direct(t):
+    it = items('mohito', 'z')[0]
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'i-' + it['id']); 
+    try: pg.wait_for_selector('.item', timeout=10000)
+    except Exception: pass
+    ok(pg.query_selector('.item') and 'NEMA GA' not in txt(pg), 'artikal drugog pola otvoren linkom prikazuje se kao da ne postoji')
+
+def test_bad_hash_no_crash(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'c-%E0%A4%A')
+    ok(pg.query_selector('#app').inner_html() != '', 'pokvaren znak u adresi ostavlja prazan ekran'); ok(not pg.errs, pg.errs)
+    pg = t.page(c, 'i-nema:123'); ok('NEMA GA' in txt(pg), 'nepoznat artikal')
+    pg = t.page(c, 'c-<img src=x onerror=window.xss=1>'); ok(not pg.evaluate('window.xss'), 'XSS kroz adresu')
+
+def test_export_import(t):
+    zi = items('reserved', 'z')[:2]
+    sv = {i['id']: dict(i, store='reserved', profile='z', group='top') for i in zi}
+    c = t.ctx({'prefs': prefs('z', minOff=30), 'saved': sv, 'watch': {zi[0]['id']: 999}, 'hidden': {zi[1]['id']: 1}}); pg = t.page(c, 'settings')
+    pg.click('[data-act=export]'); pg.wait_for_timeout(300); code = pg.evaluate("navigator.clipboard.readText()"); ok(len(code) > 50, 'kod profila nije kopiran')
+    c2 = t.ctx({'prefs': prefs('m')}); p2 = t.page(c2, 'settings'); p2.fill('#imp', code); p2.click('[data-act=import]'); p2.wait_for_timeout(2500); t.settle(p2)
+    p = ls(p2, 'prefs'); ok(p['gender'] == 'z' and p['minOff'] == 30 and p['sizes'] == SZ['z'], 'prefs posle ucitavanja')
+    ok(ls(p2, 'watch') == {zi[0]['id']: 999} and ls(p2, 'hidden') == {zi[1]['id']: 1}, 'pracenje i sakriveno posle ucitavanja')
+    ok(set(ls(p2, 'saved')) == set(sv), 'sacuvani artikli drugog pola se gube pri ucitavanju profila: %s' % list(ls(p2, 'saved')))
+    # stari kod bez novijih polja ne sme da srusi aplikaciju
+    old = p2.evaluate("btoa(JSON.stringify({p:{done:true,gender:'m',sizes:{top:['S']}},s:[],w:{},h:[]}))")
+    t.nav(p2, 'settings'); p2.fill('#imp', old); p2.click('[data-act=import]'); p2.wait_for_timeout(700); t.nav(p2, ''); 
+    ok(p2.query_selector('.hero') and not p2.errs, 'stari kod profila rusi aplikaciju: %s' % p2.errs)
+    t.nav(p2, 'settings'); p2.fill('#imp', 'nije-kod'); p2.click('[data-act=import]'); p2.wait_for_timeout(200); ok('Kod nije ispravan' in p2.inner_text('#toast'), 'poruka za los kod')
+
+def test_data_failure_states(t):
+    c = t.ctx({'prefs': prefs('m')}, fail=r'data/index\.json'); pg = t.page(c)
+    ok('Podaci nisu učitani' in txt(pg), 'nema poruke kad index ne moze da se ucita'); ok('Prva provera cena stiže' not in txt(pg), 'pogresna poruka "prva provera stize" kad je greska u mrezi')
+    ok(pg.query_selector('[data-act=reload]'), 'nema dugmeta za ponovni pokusaj')
+    for r in ('saved', 'watch', 'settings', 'stores', 'status', 'game', 'account', 'c-majice', 'best', 'new'): t.nav(pg, r)
+    ok(not pg.errs, 'JS greske bez podataka: %s' % pg.errs)
+    c = t.ctx({}, fail=r'data/index\.json'); pg = t.page(c); ok('Podaci nisu učitani' in txt(pg), 'podesavanje bez podataka ne kaze da podaci nisu ucitani')
+    c = t.ctx({'prefs': prefs('m')}, fail=r'data/(reserved|cropp)-m\.json'); pg = t.page(c)
+    ok(pg.query_selector('.hero') and 'nisu učitane' in txt(pg), 'kad deo radnji ne moze da se ucita, korisnik to ne vidi'); ok(not pg.errs, pg.errs)
+
+def test_account_sync(t):
+    its = [i for i in items('reserved', 'm') if 'S' in i['sizes']][:4]
+    cloudrow = {'id': 'u-a@b.rs', 'nick': 'Stari', 'avatar': 'vuk', 'updated_at': '2026-01-01T00:00:00Z', 'saved': {its[0]['id']: dict(its[0], store='reserved', profile='m')},
+                'watch': {its[1]['id']: 500}, 'prefs': {'p': prefs('m', minOff=40), 'h': [its[2]['id']], 'g': {'best': 5, 'xp': 0, 'days': 3}}}
+    # drugi uredjaj: gost je vec prosao podesavanje i nesto sacuvao, pa se prijavi
+    c = t.ctx({'prefs': prefs('m'), 'saved': {its[3]['id']: dict(its[3], store='reserved', profile='m', group='top')}, 'watch': {its[3]['id']: 700}, 'mod': 1798000000000, '!qa.cloud': {'profiles': {'u-a@b.rs': cloudrow}}})
+    pg = t.page(c, 'account')
+    ok('BEZ NALOGA' in txt(pg), 'gost')
+    pg.fill('#email', 'a@b.rs'); pg.fill('#pass', 'pogresna-lozinka'); pg.click('[data-act=login]'); wait_text(pg, 'nisu tačni'); ok('nisu tačni' in txt(pg), 'poruka za pogresnu lozinku')
+    pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=login]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(1200); t.settle(pg)
+    ok('PRIJAVLJEN' in txt(pg), 'prijava nije prosla: %s' % txt(pg)[:200])
+    ok(set(ls(pg, 'saved')) == {its[0]['id'], its[3]['id']}, 'sacuvano se spaja sa nalogom')
+    w = ls(pg, 'watch'); ok(w.get(its[1]['id']) == 500 and w.get(its[3]['id']) == 700, 'ciljne cene sa naloga se gube pri prvoj prijavi na uredjaju gde je gost vec nesto pratio: %s' % w)
+    ok(its[2]['id'] in ls(pg, 'hidden'), 'sakriveno sa naloga se gubi pri prvoj prijavi')
+    cl = pg.evaluate("JSON.parse(localStorage.getItem('qa.cloud')).profiles['u-a@b.rs']")
+    ok(cl['watch'].get(its[1]['id']) == 500 and its[0]['id'] in cl['saved'] and its[3]['id'] in cl['saved'], 'stanje na nalogu posle prijave je osiromaseno: %s' % cl['watch'])
+    ok(ls(pg, 'prefs')['minOff'] == 40, 'pri prvoj prijavi na uredjaju treba da vaze podesavanja sa naloga')
+    t.nav(pg, 'account'); pg.click('[data-act=signout]'); pg.wait_for_timeout(500); t.settle(pg); ok('BEZ NALOGA' in txt(pg), 'odjava'); ok(ls(pg, 'saved'), 'podaci ostaju na uredjaju posle odjave'); ok(not pg.errs, pg.errs)
+
+def test_login_reads_autofilled_email(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'account')
+    pg.evaluate("document.getElementById('email').value='x@y.rs';document.getElementById('pass').value='test-lozinka-1'")   # kao menadzer lozinki: bez input dogadjaja
+    pg.click('[data-act=login]'); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg)
+    ok('Upiši ispravan mejl' not in txt(pg) and 'PRIJAVLJEN' in txt(pg), 'mejl koji upise menadzer lozinki se ne cita')
+
+def test_newness_survives_reload(t):
+    c = t.ctx({'prefs': prefs('m'), 'lastVisit': 1798549102272 - 3600e3 * 5}); pg = t.page(c)
+    a = pg.inner_text('.hero .t'); ok('NOV' in a, 'ocekivana nova snizenja: %s' % a)
+    pg.reload(); t.settle(pg); b = pg.inner_text('.hero .t'); ok('NOV' in b, 'posle osvezavanja stranice "novo" nestaje (bilo: %s, sada: %s)' % (a.replace('\n', ' '), b.replace('\n', ' ')))
+
+def test_back_links(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'status'); ok(pg.get_attribute('.back a.b', 'href') == '#settings', 'nazad sa STANJE RADNJI treba na podesavanja')
+    t.nav(pg, 'stores'); ok(pg.get_attribute('.back a.b', 'href') == '#settings', 'nazad sa MOJE RADNJE treba na podesavanja')
+
+def test_stores_toggle(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'stores')
+    pg.click('.tg[data-act=storetog][data-id=reserved]'); t.settle(pg); ok(ls(pg, 'prefs')['storesOff'] == {'reserved': 1}, 'iskljucivanje radnje')
+    t.nav(pg, ''); ok(not pg.query_selector('.chip[data-id=reserved]'), 'iskljucena radnja je i dalje u trakama'); t.nav(pg, 'c-majice'); ok('RESERVED' not in set(pg.eval_on_selector_all('.card .sn', "e=>e.map(x=>x.textContent)")), 'artikli iskljucene radnje')
+    t.nav(pg, 'stores'); pg.click('.spick[data-id=cropp]'); t.settle(pg); pg.click('.sdet.m [data-act=scnone]'); t.settle(pg); ok(len(ls(pg, 'prefs')['scOff']['cropp']) > 3, 'iskljuci sve kategorije')
+    pg.click('.sdet.m [data-act=scall]'); t.settle(pg); ok('cropp' not in ls(pg, 'prefs')['scOff'], 'ukljuci sve'); ok(not pg.errs, pg.errs)
+
+def test_brand_names(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1280, h=900); pg = t.page(c, 'c-obuca')
+    b = pg.eval_on_selector_all('select[data-f=brand] option', "e=>e.map(x=>x.value)")
+    ok('NEW BALANCE' in b and 'NEW' not in b and 'UNDER' not in b and 'THE' not in b, 'brendovi od dve reci su preseceni na prvu rec: %s' % [x for x in b if x in ('NEW', 'UNDER', 'THE', 'SERGIO')])
+
+def test_display_prefs(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1280, h=900); pg = t.page(c, 'settings')
+    pg.click('[data-act=minoff][data-id="50"]'); t.settle(pg); ok(ls(pg, 'prefs')['minOff'] == 50, 'najmanji popust')
+    t.nav(pg, 'c-majice'); o = pg.eval_on_selector_all('.card .off', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"); ok(o and min(o) >= 50, 'najmanji popust ne filtrira listu: %s' % o[:5])
+    t.nav(pg, 'settings'); pg.click('[data-act=onlyulov]'); t.settle(pg); ok(ls(pg, 'prefs')['onlyUlov'] is True, 'samo dobri ulovi')
+    pg.click('[data-act=weekly]'); t.settle(pg); ok(ls(pg, 'prefs')['weekly'] is False, 'nedeljni pregled')
+    pg.click('[data-act=cattog][data-id=majice]'); t.settle(pg); t.nav(pg, ''); ok(not pg.query_selector('a.cat[href="#c-majice"]'), 'iskljucena kategorija je i dalje na pocetnoj'); ok(not pg.errs, pg.errs)
+
+def test_account_profile_edit(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'account')
+    pg.fill('#email', 'n@n.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg)
+    ok('PRIJAVLJEN' in txt(pg), 'pravljenje naloga'); pg.fill('#nick', 'Lovac Na Ulov'); pg.click('.avb[data-id=sova]'); pg.wait_for_timeout(2200)
+    cl = pg.evaluate("JSON.parse(localStorage.getItem('qa.cloud')).profiles['u-n@n.rs']"); ok(cl['nick'] == 'Lovac Na Ulov' and cl['avatar'] == 'sova', 'nadimak i avatar nisu stigli na nalog: %s' % [cl['nick'], cl['avatar']])
+    ok(cl['prefs']['p']['sizes'] == SZ['m'], 'podesavanja gosta treba da odu na nov nalog')
+    pg.reload(); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg); ok('LOVAC NA ULOV' in txt(pg).upper() and 'PRIJAVLJEN' in txt(pg), 'posle reload-a korisnik nije prijavljen'); ok(not pg.errs, pg.errs)
+
+def test_home_category_order(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c)
+    cats = pg.eval_on_selector_all('a.cat', "e=>e.map(x=>x.getAttribute('href').slice(3))")
+    ok(cats[0] == 'jakne', 'kategorije na pocetnoj: Jakne i kaputi treba da budu prve, a prve su %s (jakne su na mestu %d)' % (cats[0], cats.index('jakne') + 1))
+
+def test_desktop_store_chips_all_visible(t):
+    c = t.ctx({'prefs': prefs('m')}, w=1440, h=900); pg = t.page(c)
+    r = pg.evaluate("()=>{const W=innerWidth;return [...document.querySelectorAll('.chips .chip')].filter(e=>e.getBoundingClientRect().right>W||e.getBoundingClientRect().right>e.parentElement.getBoundingClientRect().right+1).map(e=>e.textContent)}")
+    ok(not r, 'na racunaru radnje izlaze iz trake i ne mogu da se dohvate misem: %s' % r)
+    w = pg.evaluate("()=>[...new Set([...document.querySelectorAll('.chips .chip')].map(e=>Math.round(e.getBoundingClientRect().width)))]"); ok(len(w) == 1, 'polja radnji nisu iste sirine: %s' % w)
+
+def test_import_field_full_width(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'settings')
+    ok(pg.evaluate("document.getElementById('imp').getBoundingClientRect().width") > 180, 'polje za kod profila je siroko samo 104px')
+
+def test_women_tops_eu_numbers(t):
+    its = [i for i in items('mohito', 'z') if i['cat'] in ('jakne', 'majice', 'kosulje', 'haljine', 'dzemperi') and i.get('sizes') and all(re.match(r'^\d\d$', s) for s in i['sizes'])]
+    yes = [i for i in its if '36' in i['sizes']][0]; no = [i for i in its if '36' not in i['sizes'] and '34' not in i['sizes']][0]
+    c = t.ctx({'prefs': prefs('z')}); pg = t.page(c, 'i-' + yes['id'])
+    ok(pg.eval_on_selector_all('.item .sz.on', 'e=>e.map(x=>x.textContent)') and 'proveri tabelu veličina' in txt(pg), 'zenski gornji deo sa brojem 36 ne prepoznaje se kao S')
+    ok('Nema tvoje veličine' not in txt(pg), 'pise da nema velicine iako ima 36 (S)')
+    t.nav(pg, 'i-' + no['id']); ok('Nema tvoje veličine' in txt(pg), 'artikal bez 34/36 treba da kaze da nema velicine')
+    n = pg.evaluate("fetch('data/mohito-z.json').then(r=>r.json()).then(d=>d.items.length)")
+    t.nav(pg, ''); pg.click('.chip[data-id=mohito]'); t.settle(pg); shown = int(pg.inner_text('.stats div:nth-child(3) b'))
+    ok(shown > 0.45 * n, 'Mohito: u velicini XS/S vidi se samo %d od %d artikala' % (shown, n))
+
+def test_same_model_only_within_category(t):
+    jk = [i for i in items('buzz', 'm') if i['name'] == 'NIKE Jakna Club'][0]
+    sh = [i for i in items('extrasports', 'z') if i['name'] == 'NIKE Patike Pacific'][0]
+    c = t.ctx({'prefs': prefs('m', sizes={'top': [], 'bottom': [], 'shoes': []})}); pg = t.page(c, 'i-' + jk['id'])
+    ok('ISTI MODEL U DRUGIM RADNJAMA' not in txt(pg), 'jakna Nike Club se poredi sa duksericom Nike Club iz druge radnje: %r' % txt(pg)[txt(pg).find('ISTI MODEL'):][:160])
+    c = t.ctx({'prefs': prefs('z', sizes={'top': [], 'bottom': [], 'shoes': []})}); pg = t.page(c, 'i-' + sh['id'])
+    ok('ISTI MODEL U DRUGIM RADNJAMA' in txt(pg) and 'Sport Vision' in txt(pg), 'iste patike u drugoj radnji treba i dalje da se vide')
+
+TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
+if __name__ == '__main__':
+    want = sys.argv[1:]
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    h = functools.partial(H, directory=DOCS)
+    srv = http.server.ThreadingHTTPServer(('localhost', 0), h); BASE = 'http://localhost:%d/' % srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
+    fails = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--proxy-server=http://127.0.0.1:9'])   # nista ne izlazi van localhost-a
+        for fn in TESTS:
+            if want and not any(w in fn.__name__ for w in want): continue
+            t = T(b)
+            try: fn(t); print('PASS', fn.__name__)
+            except AssertionError as e: fails += 1; print('FAIL', fn.__name__, '::', str(e)[:300])
+            except Exception as e: fails += 1; print('ERR ', fn.__name__, '::', (str(e).split('\n')[0])[:300])
+            finally: t.close()
+        b.close()
+    srv.shutdown(); print('neuspelih:', fails); sys.exit(1 if fails else 0)

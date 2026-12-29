@@ -543,7 +543,7 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 .fsel.on{border-color:var(--lime)}.fsel.on span{color:var(--lime)}
 @media (min-width:768px){.fbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1200px){.fbar{gap:10px;margin-bottom:20px}}
-.fsel.off{opacity:.45}
+.fsel.dis{opacity:.45}
 
 /* kartica: radnja u jednom redu, ocena u drugom, nista se ne sece */
 .card .nt{white-space:normal;min-height:30px}
@@ -578,3 +578,19 @@ body{background:radial-gradient(120% 55% at 50% -12%,rgba(200,255,46,.075) 0%,rg
 
 /* telefon: zaglavlje ispod zone koju sistem zamucuje pri vrhu ekrana */
 @media (max-width:767px){#app{padding-top:calc(var(--st) + 22px)}}
+/* pristupacnost: vidljiv fokus sa tastature, veca meta za prekidac i redove-linkove */
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.card .ph>a:focus-visible,.fsel select:focus-visible,.item .bk:focus-visible,.rail a:focus-visible,.chip:focus-visible,#nav a:focus-visible{outline-offset:-2px}
+.fsel select:focus-visible,.cta:focus-visible,.btn.on:focus-visible,.hero:focus-visible,.sz.on:focus-visible,.chip.on:focus-visible{outline-color:var(--ink)}
+.search input:focus-visible,.fld:focus-visible{outline:0}
+.tg::before{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+.row>a[href]{min-height:44px;display:flex;flex-direction:column;justify-content:center}
+/* naslov sa strelicom: strelica se ne skuplja, dug naslov se lomi umesto da gura */
+.back a.b{flex:none}.back>div{min-width:0}.back h1{overflow-wrap:anywhere}
+/* polje za kod profila i novu lozinku: puna sirina reda (pravilo .row input ga je suzavalo na 104px) */
+.row input.imp{width:100%;text-align:left;font:500 13px var(--body);padding:0 10px}
+/* racunar: sve radnje vidljive u mrezi jednakih polja (traka se inace pomerala vodoravno, sto misem ne moze) */
+@media (min-width:1200px){.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}.chip{padding:0 8px;text-align:center}a.chip{justify-content:center}}
+
+/* telefon: polja za unos od 16px, inace iPhone zumira celu stranicu kad se polje dodirne */
+@media (max-width:1023px){input,select,textarea,.fsel select,.row input,.fld,.imp{font-size:16px}}

@@ -38,16 +38,24 @@ export function fits(it, P) {
 const EQ_IT_M_BOTTOM = { 40: ['26'], 42: ['27', '28'], 44: ['28', '29'], 46: ['30', '31'], 48: ['32', '33'], 50: ['34'], 52: ['36'], 54: ['38'], 56: ['40'] };
 const EQ_IT_M_TOP = { 40: ['XXS'], 42: ['XXS'], 44: ['XS'], 46: ['S'], 48: ['M'], 50: ['L'], 52: ['XL'], 54: ['XXL'], 56: ['3XL'], 58: ['3XL'] };
 const EQ_IN_Z_BOTTOM = { 24: ['32'], 25: ['32'], 26: ['34'], 27: ['34', '36'], 28: ['36'], 29: ['38'], 30: ['38', '40'], 31: ['40'], 32: ['42'], 33: ['44'], 34: ['46'] };
+const EQ_EU_Z_TOP = { 32: ['XXS'], 34: ['XS'], 36: ['S'], 38: ['M'], 40: ['L'], 42: ['XL'], 44: ['XXL'], 46: ['3XL'] };   // isto kao u docs/app.js
 function sizeEq(it, group) {
   if (it.store === 'calliope' && it.profile === 'm') return group === 'bottom' ? EQ_IT_M_BOTTOM : group === 'top' ? EQ_IT_M_TOP : null;
   if (it.store === 'tomtailor' && it.profile === 'z' && group === 'bottom') return EQ_IN_Z_BOTTOM;
+  if (it.profile === 'z' && group === 'top') return EQ_EU_Z_TOP;
   return null;
 }
 // sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput
 const CATL = { jakne: 'jakne', dzemperi: 'džemperi', duksevi: 'dukserice', majice: 'majice', kosulje: 'košulje', sakoi: 'sakoi', haljine: 'haljine', suknje: 'suknje', farmerke: 'farmerke', pantalone: 'pantalone', sorcevi: 'šorcevi', obuca: 'obuća', torbe: 'torbe', dodaci: 'dodaci', ves: 'veš', kupaci: 'kupaći' };
 const BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
-const BRAND_MULTI = ['NEW BALANCE', 'THE NORTH FACE', 'UNDER ARMOUR', 'SERGIO TACCHINI', 'TOMMY HILFIGER', 'TOMMY JEANS', 'CALVIN KLEIN', 'JACK & JONES', 'JACK WOLFSKIN', 'LE COQ SPORTIF', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'ALPHA INDUSTRIES', 'KARL KANI', 'CATERPILLAR', 'ICE PEAK'];
-export function brandOf(it) { let b = it.brand; const n = String(it.name || '').toUpperCase(); if (!b && BRAND_FIRST[it.store]) b = BRAND_MULTI.find((m) => n.startsWith(m + ' ')) || n.split(' ')[0]; b = String(b || '').trim().toUpperCase(); return b.length > 1 ? b : ''; }
+// brendovi od vise reci (isti spisak kao u docs/app.js); stara pravila sacuvana pod prvom reci i dalje vaze
+const BRAND_MULTI = ['NEW BALANCE', 'UNDER ARMOUR', 'THE NORTH FACE', 'SERGIO TACCHINI', 'JUICY COUTURE', 'CALVIN KLEIN', 'TOMMY HILFIGER', 'TOMMY JEANS', 'HELLY HANSEN', 'LE COQ SPORTIF', 'ALPHA INDUSTRIES', 'JACK WOLFSKIN', 'JACK & JONES', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'KARL KANI', 'ICE PEAK'];
+export const BRAND_ALIAS = { NEW: 'NEW BALANCE', UNDER: 'UNDER ARMOUR', THE: 'THE NORTH FACE', SERGIO: 'SERGIO TACCHINI', JUICY: 'JUICY COUTURE' };
+export function brandOf(it) {
+  let b = it.brand;
+  if (!b && BRAND_FIRST[it.store]) { const up = String(it.name || '').toUpperCase(); b = up.split(' ')[0]; for (const m of BRAND_MULTI) if (up.startsWith(m + ' ') || up === m) { b = m; break; } }
+  b = String(b || '').trim(); return b.length > 1 ? b.toUpperCase() : '';
+}
 export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
   const out = [], mark = {};
@@ -74,7 +82,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
     let n = 0;
     for (const it of items.values()) {
       if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (it.changedAt || 0) <= since) continue;
-      if ((r.b && brandOf(it) !== r.b) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
+      if ((r.b && brandOf(it) !== (BRAND_ALIAS[r.b] || r.b)) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
       n++;
     }
     if (n) { rules.push({ r, n }); mark[key] = now; }
