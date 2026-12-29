@@ -64,6 +64,16 @@ for (const url of urls) {
       const gen = await page.evaluate(() => (document.querySelector('meta[name=generator]') || {}).content || '');
       console.log('  GENERATOR ' + gen);
     }
+    if (process.env.LINKS) {
+      const l = await page.evaluate(() => ({ hrefs: [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')))].slice(0, 400), inputs: Object.entries([...document.querySelectorAll('input')].reduce((o, c) => { const k = (c.type || '') + ':' + (c.name || ''); (o[k] = o[k] || []).push(c.value); return o; }, {})).map(([k, v]) => k + '=' + v.slice(0, 30).join('|')) }));
+      console.log('  HREFS ' + l.hrefs.join(' ')); for (const i of l.inputs) console.log('  INPUT ' + i.slice(0, 600));
+    }
+    if (process.env.FETCH) {
+      for (const f of process.env.FETCH.split(/\s+/).filter(Boolean)) {
+        const r = await page.evaluate(async (u) => { try { const x = await fetch(u, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }); const t = await x.text(); return x.status + ' ' + (x.headers.get('content-type') || '') + ' len ' + t.length + ' :: ' + t.replace(/\s+/g, ' ').slice(0, 6000); } catch (e) { return 'ERR ' + e.message; } }, f);
+        console.log('  FETCH ' + f + ' -> ' + r);
+      }
+    }
     if (process.env.GREP) {
       const html = await page.content(); const re = new RegExp(process.env.GREP, 'gi'); let n = 0;
       for (const m of html.matchAll(re)) { if (n++ >= 14) break; console.log('  GREP ' + html.slice(Math.max(0, m.index - 150), m.index + 350).replace(/\s+/g, ' ')); }

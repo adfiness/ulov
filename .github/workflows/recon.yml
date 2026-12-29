@@ -21,6 +21,14 @@ on:
         description: "regex za pretragu HTML-a"
         required: false
         default: ""
+      links:
+        description: "1 = svi linkovi i polja"
+        required: false
+        default: ""
+      fetch:
+        description: "adrese (razmak) koje strana sama dohvata kao JSON"
+        required: false
+        default: ""
       product:
         description: "1 = strana proizvoda"
         required: false
@@ -42,5 +50,7 @@ jobs:
           PROBE: ${{ github.event.inputs.probe }}
           PRODUCT: ${{ github.event.inputs.product }}
           GREP: ${{ github.event.inputs.grep }}
+          LINKS: ${{ github.event.inputs.links }}
+          FETCH: ${{ github.event.inputs.fetch }}
           NET: ${{ github.event.inputs.net }}
           NETLEN: ${{ github.event.inputs.netlen }}
