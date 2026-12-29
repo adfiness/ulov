@@ -339,7 +339,7 @@
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
-    else if (h === 'game') { tab = 'game'; html = game(); loadBoard(); }
+    else if (h === 'game') { tab = 'game'; html = game(); loadDayBoard(); }
     else html = home();
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
@@ -362,11 +362,12 @@
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), pop = null;
     e.preventDefault();
     if (accountAct(act, id)) { rerender(); return; }
-    if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; } } store.set('saved', S.saved); }
+    if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; award('save'); } } store.set('saved', S.saved); }
     else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); if (b.getAttribute('data-back')) { history.back(); return; } }
     else if (act === 'share') {
       var sit = byId(id); if (!sit) return;
       var text = sit.name + ' · ' + rsd(sit.price) + ' RSD' + (sit.off ? ' (−' + sit.off + '%)' : '') + ' · ' + storeName(sit.store);
+      award('share');
       if (navigator.share) navigator.share({ title: 'ULOV', text: text, url: sit.url }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + sit.url).then(function () { toast('Link je kopiran'); }, function () { toast('Kopiranje nije uspelo'); });
       return;
@@ -414,7 +415,7 @@
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'tgt') return;
     var id = e.target.getAttribute('data-id'), v = parseInt(String(e.target.value).replace(/[^\d]/g, ''), 10);
-    if (v > 0) S.watch[id] = v; else delete S.watch[id];
+    if (v > 0) { S.watch[id] = v; award('watch'); } else delete S.watch[id];
     store.set('watch', S.watch);
   });
 
@@ -443,9 +444,9 @@
   }
   var A = { sb: null, loading: null, user: null, prof: store.get('profile', null), step: '', email: '', code: '', busy: false, msg: '', board: null, boardAt: 0, synced: store.get('synced', 0) };
   var G = store.get('game', null) || { best: 0, xp: 0, days: 0, last: '' };
-  var GS = null;                                       // tekuca runda igre
-  var RANKS = [[0, 'POČETNIK'], [25, 'TRAGAČ'], [100, 'LOVAC'], [300, 'MAJSTOR LOVA']];
-  function rank() { var r = RANKS[0], n = null; RANKS.forEach(function (x) { if (G.xp >= x[0]) r = x; else if (!n) n = x; }); return { name: r[1], next: n }; }
+  var RANKS = [[0, 'POČETNIK'], [200, 'TRAGAČ'], [1000, 'LOVAC'], [3000, 'MAJSTOR LOVA']];
+  function pts() { return (typeof W !== 'undefined' && W && W.earned) || 0; }
+  function rank() { var r = RANKS[0], n = null; RANKS.forEach(function (x) { if (pts() >= x[0]) r = x; else if (!n) n = x; }); return { name: r[1], next: n }; }
   function myNick() { return (A.prof && A.prof.nick) || 'Lovac'; }
   function myAv() { return (A.prof && A.prof.avatar) || 'lisica'; }
   function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -513,10 +514,10 @@
         var g = pr.g || {};
         G.best = Math.max(G.best || 0, g.best || 0); G.xp = Math.max(G.xp || 0, g.xp || 0); G.days = Math.max(G.days || 0, g.days || 0); store.set('game', G);
         applying = false;
-        loadGender(P.gender).then(function () { push(true); rerender(); });
+        loadGender(P.gender).then(function () { push(true); award('visit'); rerender(); });
       } else {
         if (!A.prof) { A.prof = { nick: '', avatar: 'lisica' }; }
-        push(true); rerender();
+        push(true); award('visit'); rerender();
       }
     }, function (e) { A.msg = errText(e); rerender(); });
   }
@@ -534,24 +535,16 @@
           A.synced = Date.now(); applying = true; store.set('synced', A.synced); store.set('mod', Date.parse(ts)); applying = false;
           var el = document.getElementById('syncinfo'); if (el) el.textContent = 'sačuvano na nalogu ' + ago(A.synced);
         });
-      A.sb.from('board').upsert({ id: A.user.id, nick: nick, avatar: myAv(), best: Math.min(G.best || 0, 100000), streak: Math.min(G.days || 0, 10000), updated_at: ts }).then(function () { A.boardAt = 0; });
     }, now ? 0 : 1500);
   }
-  function loadBoard() {
-    if (Date.now() - A.boardAt < 60000) return;
-    A.boardAt = Date.now();
-    loadSb().then(function (sb) { return sb.from('board').select('id,nick,avatar,best,streak').order('best', { ascending: false }).limit(20); })
-      .then(function (r) { if (!r.error) { A.board = r.data || []; if (location.hash === '#game') rerender(); } }, function () {});
-  }
-
   /* ekran naloga */
   function account() {
     var p = A.prof || { nick: '', avatar: 'lisica' }, rk = rank();
     var h = top('NALOG', 'avatar, nadimak i prijava');
     h += '<div class="me hero2"><div class="mav">' + avatar(p.avatar, 96) + '</div><div class="min"><b>' + esc(p.nick || 'Lovac') + '</b><span class="pill">' + rk.name + '</span>' +
-      '<small>' + (G.days || 1) + (G.days === 1 ? ' dan' : ' dana') + ' zaredom · rekord u igri ' + (G.best || 0) + '</small></div></div>' +
+      '<small>' + (G.days || 1) + (G.days === 1 ? ' dan' : ' dana') + ' zaredom · ' + (W.points || 0) + ' poena</small></div></div>' +
       '<div class="ranks">' + RANKS.map(function (r) {
-        var on = rk.name === r[1], past = !on && G.xp >= r[0];
+        var on = rk.name === r[1], past = !on && pts() >= r[0];
         return '<div class="rk' + (on ? ' on' : past ? ' past' : '') + '"><b>' + r[1] + '</b><small>' + (on ? 'ti si ovde' : r[0] ? 'od ' + r[0] + ' poena' : 'početak') + '</small></div>';
       }).join('') + '</div>' +
       '<div class="cols acc"><div><div class="grp" style="margin-top:0">NADIMAK</div><input id="nick" class="fld" maxlength="20" autocomplete="nickname" placeholder="kako da te zovemo" value="' + esc(p.nick || '') + '" aria-label="Nadimak">' +
@@ -575,47 +568,108 @@
         '<p class="mute" style="font-size:12px;margin:10px 0 0">Aplikacija radi i bez naloga. Tada sve ostaje samo na ovom uređaju.</p>';
     }
     if (A.msg) h += '<div class="row warn" role="status"><div>' + esc(A.msg) + '</div></div>';
-    h += '<a class="cta end" href="#game">IGRAJ: SKUPLJE ILI JEFTINIJE →</a></div></div>';
+    h += '<a class="cta end" href="#game">IGRAJ: OUTFIT DANA →</a></div></div>';
     return h;
   }
 
-  /* igra: koji od dva artikla je sada jeftiniji */
-  function newPair() {
-    var pool = visible(true).filter(function (i) { return i.img && i.price > 0; });
-    if (pool.length < 2) return null;
-    for (var t = 0; t < 60; t++) {
-      var a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
-      if (a.id === b.id || a.name === b.name) continue;
-      var hi = Math.max(a.price, b.price), lo = Math.min(a.price, b.price);
-      if (hi / lo >= 1.2 && hi / lo <= 6) return [a, b];
-    }
-    return null;
+  /* poeni: dodeljuje ih server (funkcija award), ovde se samo prikazuju */
+  var W = store.get('wallet', null) || { points: 0, earned: 0, streak: 0 };
+  function award(kind) {
+    if (!A.sb || !A.user) return;
+    A.sb.rpc('award', { p_kind: kind }).then(function (r) {
+      if (r.error || !r.data) return;
+      var row = Array.isArray(r.data) ? r.data[0] : r.data; if (!row) return;
+      var gain = (row.points || 0) - (W.points || 0);
+      W = { points: row.points || 0, earned: row.earned || 0, streak: row.streak || 0 }; applying = true; store.set('wallet', W); applying = false;
+      if (gain > 0) { toast('+' + gain + ' poena'); rerender(); }
+    }, function () {});
   }
-  function gcard(it, k) {
-    var done = GS.pick !== null, cheaper = GS.pair[0].price < GS.pair[1].price ? 0 : 1, cls = 'gc';
-    if (done) cls += k === cheaper ? ' good' : ' bad'; if (done && GS.pick === k) cls += ' picked';
-    return '<' + (done ? 'a href="#i-' + encodeURIComponent(it.id) + '"' : 'button data-act="gpick" data-id="' + k + '"') + ' class="' + cls + '"><div class="ph stripes">' + img(it) +
-      (done ? '<span class="gp">' + rsd(it.price) + ' RSD</span>' : '<span class="gq">?</span>') + '</div><div class="nm">' + esc(it.name) + '</div><div class="nt"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + '</span></div></' + (done ? 'a' : 'button') + '>';
+
+  /* igra: Outfit dana. Isti zadatak za sve, jedan pokusaj dnevno. */
+  var D = null, DL = null, DP = store.get('daily', null) || { day: '', picks: [], done: false, score: 0 }, DB = null, DBat = 0;
+  function loadDaily() {
+    if (D) return Promise.resolve(D);
+    if (!DL) DL = getJson('data/daily.json').then(function (d) { D = d; if (DP.day !== d.day) { DP = { day: d.day, picks: [], done: false, score: 0 }; } return d; }, function () { DL = null; return null; });
+    return DL;
   }
+  function dz() { return D && (D[P.gender] || D.m || D.z); }
+  function dsum() {
+    var z = dz(), cost = 0, save = 0, n = 0;
+    z.slots.forEach(function (sl, k) { var i = DP.picks[k]; if (i != null && sl.items[i]) { cost += sl.items[i].price; save += sl.items[i].old - sl.items[i].price; n++; } });
+    return { cost: cost, save: save, n: n, left: z.budget - cost };
+  }
+  function dbest() {                                     // najbolja moguca kombinacija, za prikaz posle zakljucavanja
+    var z = dz(), best = { save: -1, pick: [] };
+    (function walk(k, cost, save, pick) {
+      if (cost > z.budget) return;
+      if (k === z.slots.length) { if (save > best.save) best = { save: save, pick: pick.slice() }; return; }
+      z.slots[k].items.forEach(function (it, i) { pick[k] = i; walk(k + 1, cost + it.price, save + it.old - it.price, pick); });
+    })(0, 0, 0, []);
+    return best;
+  }
+  function loadDayBoard() {
+    if (!D || Date.now() - DBat < 45000) return;
+    DBat = Date.now();
+    loadSb().then(function (sb) { return sb.from('daily_scores').select('user_id,nick,avatar,score').eq('day', D.day).order('score', { ascending: false }).limit(20); })
+      .then(function (r) { DB = r.error ? [] : (r.data || []); if (location.hash === '#game') rerender(); }, function () { DB = []; });
+  }
+  function dayLabel(d) { var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' : ''; }
   function game() {
-    if (!GS || !GS.pair) { var pr = newPair(); GS = { pair: pr, pick: null, score: GS ? GS.score : 0, over: false }; }
-    var rk = rank(), h = top('SKUPLJE ILI JEFTINIJE', 'tapni artikal koji je sada jeftiniji');
-    h += '<div class="gstats"><div><b>' + GS.score + '</b><small>POGODAKA</small></div><div><b>' + (G.best || 0) + '</b><small>REKORD</small></div><div><b>' + (G.days || 1) + '</b><small>DANA U NIZU</small></div><div class="grk"><b>' + rk.name + '</b><small>' + (rk.next ? 'još ' + (rk.next[0] - G.xp) + ' do: ' + rk.next[1] : 'najviši rang') + '</small></div></div>';
-    var stats = h.slice(h.indexOf('<div class="gstats">')); h = h.slice(0, h.indexOf('<div class="gstats">'));
-    if (!GS.pair) return h + stats + empty('NEMA ARTIKALA', S.loading ? 'Učitavam artikle…' : 'Za igru trebaju bar dva artikla sa slikom u tvojoj ponudi.');
-    h += '<div class="cols gcols"><div><div class="gpair">' + gcard(GS.pair[0], 0) + '<span class="gvs" aria-hidden="true">ILI</span>' + gcard(GS.pair[1], 1) + '</div>';
-    if (GS.pick !== null) {
-      h += '<div class="gres ' + (GS.over ? 'bad' : 'good') + '" role="status">' + (GS.over ? 'PROMAŠAJ · niz ' + GS.score + (GS.record ? ' · NOVI REKORD' : '') : 'TAČNO') + '</div>' +
-        '<a class="cta" href="#" data-act="' + (GS.over ? 'gnew' : 'gnext') + '">' + (GS.over ? 'NOVA IGRA' : 'SLEDEĆE →') + '</a><p class="mute" style="font-size:12px;text-align:center;margin:0">Tapni artikal da ga otvoriš.</p>';
+    if (!D) { loadDaily().then(function () { if (location.hash === '#game') rerender(); }); return top('OUTFIT DANA', 'učitavam današnji zadatak') + empty('SAMO TREN', 'Učitavam današnji zadatak…'); }
+    var z = dz();
+    if (!z) return top('OUTFIT DANA') + empty('NEMA ZADATKA', 'Današnji zadatak još nije spreman. Probaj malo kasnije.');
+    var s = dsum(), done = DP.done, best = done ? dbest() : null, over = s.left < 0, pct = Math.min(100, Math.round(100 * s.cost / z.budget));
+    var h = top('OUTFIT DANA', dayLabel(D.day) + ' · isti zadatak za sve · jedan pokušaj');
+    h += '<div class="obar' + (over ? ' over' : '') + '"><div><small>BUDŽET</small><b>' + rsd(z.budget) + '</b></div><div><small>' + (over ? 'PREKO' : 'OSTALO') + '</small><b>' + rsd(Math.abs(s.left)) + '</b></div><div class="osave"><small>UŠTEDA</small><b>' + rsd(s.save) + '</b></div></div>';
+    h += '<div class="cols gcols"><div>';
+    if (!done) h += '<p class="mute lead">Složi outfit od četiri komada: što veća ušteda, a da staneš u budžet od <b style="color:var(--ink)">' + rsd(z.budget) + ' RSD</b>.</p>';
+    z.slots.forEach(function (sl, k) {
+      h += '<div class="grp"' + (k || !done ? '' : ' style="margin-top:0"') + '>' + esc(sl.label) + '</div><div class="ogrid">' + sl.items.map(function (it, i) {
+        var on = DP.picks[k] === i, isBest = done && best.pick[k] === i, cls = 'oc' + (on ? ' on' : '') + (done && !on ? ' dim' : '');
+        var inner = '<div class="ph stripes">' + img(it) + (on ? '<span class="otag">' + (done ? 'TVOJ IZBOR' : 'IZABRANO') + '</span>' : '') + (isBest && !on ? '<span class="otag alt">NAJBOLJE</span>' : '') + '</div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD</div><div class="sv"><span>ušteda </span>' + rsd(it.old - it.price) + '</div><div class="nt"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + '</span></div>';
+        return done ? '<a class="' + cls + '" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<button class="' + cls + '" data-act="opick" data-id="' + k + '|' + i + '" aria-pressed="' + on + '">' + inner + '</button>';
+      }).join('') + '</div>';
+    });
+    h += '</div><div><div class="opanel">';
+    if (!done) {
+      h += '<div class="grp" style="margin-top:0">TVOJ OUTFIT</div><div class="ometer' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="list">' + z.slots.map(function (sl, k) { var it = sl.items[DP.picks[k]]; return '<div class="row"><div style="min-width:0">' + esc(sl.label) + '<small class="clip">' + (it ? esc(it.name) : 'nije izabrano') + '</small></div><b>' + (it ? rsd(it.price) : '—') + '</b></div>'; }).join('') +
+        '<div class="row tot"><div>Ukupno<small>' + (over ? 'preko budžeta za ' + rsd(-s.left) + ' RSD' : 'ostaje ' + rsd(s.left) + ' RSD') + '</small></div><b>' + rsd(s.cost) + '</b></div></div>' +
+        (s.n < z.slots.length ? '<span class="cta off">IZABERI JOŠ ' + (z.slots.length - s.n) + '</span>' : over ? '<span class="cta off">PREKO BUDŽETA</span>' : '<a class="cta" href="#" data-act="olock">ZAKLJUČAJ OUTFIT · UŠTEDA ' + rsd(s.save) + '</a>') +
+        '<p class="mute" style="font-size:12px;margin:0;text-align:center">Posle zaključavanja nema izmena do sutra.</p>';
+    } else {
+      var q = best.save > 0 ? Math.round(100 * DP.score / best.save) : 100, stars = q >= 100 ? 3 : q >= 85 ? 2 : 1;
+      h += '<div class="ores"><small>TVOJA UŠTEDA</small><b>' + rsd(DP.score) + ' RSD</b><span>' + (q >= 100 ? 'SAVRŠENO · najbolja moguća kombinacija' : q + '% najbolje moguće (' + rsd(best.save) + ' RSD)') + '</span><i aria-label="' + stars + ' od 3">' + '★★★'.slice(0, stars) + '<em>' + '★★★'.slice(stars) + '</em></i></div>' +
+        '<div class="two"><button class="btn" data-act="oshare">PODELI REZULTAT</button><a class="btn" href="#best" style="display:flex;align-items:center;justify-content:center">NAJJAČI ULOVI</a></div>' +
+        '<p class="mute" style="font-size:12px;margin:10px 0 0;text-align:center">Novi outfit stiže sutra. Tapni komad da ga otvoriš u radnji.</p>';
     }
-    else h += '<p class="mute ghint">Tapni artikal za koji misliš da je sada jeftiniji.</p>';
-    h += '</div><div>' + stats + '<div class="grp">NAJBOLJI LOVCI</div>';
-    if (A.board && A.board.length) h += '<div class="list">' + A.board.map(function (r, i) {
-      return '<div class="row brow' + (A.user && r.id === A.user.id ? ' mine' : '') + '"><span class="bn">' + (i + 1) + '</span>' + avatar(r.avatar, 36) + '<div class="bnick"><span class="clip">' + esc(r.nick) + '</span><small>' + r.streak + (r.streak === 1 ? ' dan' : ' dana') + ' zaredom</small></div><b>' + r.best + '</b></div>';
+    h += '</div><div class="grp">DANAŠNJA TABELA</div>';
+    if (DB && DB.length) h += '<div class="list">' + DB.map(function (r, i) {
+      return '<div class="row brow' + (A.user && r.user_id === A.user.id ? ' mine' : '') + '"><span class="bn">' + (i + 1) + '</span>' + avatar(r.avatar, 36) + '<div class="bnick"><span class="clip">' + esc(r.nick) + '</span></div><b>' + rsd(r.score) + '</b></div>';
     }).join('') + '</div>';
-    else h += '<div class="row"><div>' + (A.board ? 'Tabela je još prazna' : 'Učitavam tabelu…') + '<small>' + (A.board ? 'budi prvi na njoj' : 'treba internet veza') + '</small></div></div>';
-    if (!A.user) h += '<a class="row" href="#account"><div>Prijavi se da uđeš na tabelu<small>tvoj rekord se pamti i bez naloga, ali ga drugi ne vide</small></div><span class="pill">NALOG</span></a>';
+    else h += '<div class="row"><div>' + (DB ? 'Još niko nije na tabeli' : 'Učitavam tabelu…') + '<small>' + (DB ? 'zaključaj outfit i budi prvi' : 'treba internet veza') + '</small></div></div>';
+    h += A.user ? '<div class="row"><div>Tvoji poeni<small>igra donosi 20 poena dnevno, bez obzira na rezultat</small></div><b class="lime">' + (W.points || 0) + '</b></div>'
+      : '<a class="row" href="#account"><div>Prijavi se da skupljaš poene<small>i da tvoj rezultat uđe na tabelu</small></div><span class="pill">NALOG</span></a>';
     return h + '</div></div>';
+  }
+  function gameAct(act, id) {
+    if (act === 'opick') { if (DP.done) return true; var p = id.split('|'), k = +p[0], i = +p[1]; if (DP.picks[k] === i) DP.picks[k] = null; else DP.picks[k] = i; applying = true; store.set('daily', DP); applying = false; return true; }
+    if (act === 'olock') {
+      var s = dsum(), z = dz(); if (DP.done || s.n < z.slots.length || s.left < 0) return true;
+      DP.done = true; DP.score = s.save; applying = true; store.set('daily', DP); applying = false;
+      if (A.sb && A.user) A.sb.rpc('submit_daily', { p_score: s.save, p_picks: DP.picks, p_nick: String(myNick()).slice(0, 20), p_avatar: myAv() }).then(function (r) {
+        if (!r.error && r.data) { var row = Array.isArray(r.data) ? r.data[0] : r.data; if (row) { var gain = (row.points || 0) - (W.points || 0); W = { points: row.points || 0, earned: row.earned || 0, streak: row.streak || 0 }; applying = true; store.set('wallet', W); applying = false; if (gain > 0) toast('+' + gain + ' poena'); } }
+        DBat = 0; loadDayBoard(); rerender();
+      }, function () {});
+      window.scrollTo(0, 0); return true;
+    }
+    if (act === 'oshare') {
+      var text = 'ULOV · Outfit dana ' + dayLabel(D.day) + ' Moja ušteda: ' + rsd(DP.score) + ' RSD. Probaj i ti:', url = location.origin + location.pathname + '#game';
+      if (navigator.share) navigator.share({ title: 'ULOV', text: text, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(function () { toast('Rezultat je kopiran'); }, function () { toast('Kopiranje nije uspelo'); });
+      return true;
+    }
+    return false;
   }
   function accountAct(act, id) {
     if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
@@ -647,16 +701,7 @@
       return true;
     }
     if (act === 'signout') { if (A.sb) A.sb.auth.signOut().then(function () { A.user = null; toast('Odjavljen si'); rerender(); }); return true; }
-    if (act === 'gpick') {
-      if (!GS || GS.pick !== null) return true;
-      var k = parseInt(id, 10), cheaper = GS.pair[0].price < GS.pair[1].price ? 0 : 1;
-      GS.pick = k;
-      if (k === cheaper) { GS.score++; G.xp = (G.xp || 0) + 1; if (GS.score > (G.best || 0)) { G.best = GS.score; GS.record = true; } }
-      else GS.over = true;
-      store.set('game', G); return true;
-    }
-    if (act === 'gnext') { GS = { pair: null, pick: null, score: GS.score, record: GS.record }; return true; }
-    if (act === 'gnew') { GS = null; return true; }
+    if (gameAct(act, id)) return true;
     return false;
   }
   document.addEventListener('input', function (e) {
