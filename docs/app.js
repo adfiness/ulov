@@ -250,7 +250,8 @@
       if (!cats[it.cat]) { cats[it.cat] = { id: it.cat, label: catLabel(it), n: 0, fresh: 0, max: 0 }; order.push(it.cat); }
       var c = cats[it.cat]; c.n++; if (isNew(it)) c.fresh++; c.max = Math.max(c.max, it.off || 0);
     });
-    order.sort(function (a, b) { return ((UC[a] || {}).order || 99) - ((UC[b] || {}).order || 99); });
+    var ord = function (k) { return UC[k] ? UC[k].order : 99; };   // redni broj 0 (jakne) je ranije padao na kraj spiska
+    order.sort(function (a, b) { return ord(a) - ord(b); });
     // najjaci ulov: najbolje ocenjeni, ali najvise dva po kategoriji i bez sitnih dodataka dok ima odece
     var best = [], perCat = {}, sorted = items.slice().sort(function (a, b) { return b.score - a.score; });
     for (var pass = 0; pass < 2 && best.length < 12; pass++) sorted.forEach(function (it) {
