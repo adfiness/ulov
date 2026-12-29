@@ -328,9 +328,19 @@ a.row{color:inherit}
 .fld.code::placeholder{font:600 14px var(--body);letter-spacing:0}
 .lead{font-size:13px;line-height:1.5;margin:0 0 12px}
 .avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.avb{padding:0;border:3px solid transparent;background:transparent;line-height:0;aspect-ratio:1;transition:transform .15s,border-color .15s}
+.avb{position:relative;padding:0;border:0;background:transparent;line-height:0;aspect-ratio:1;opacity:.8;transition:opacity .15s}
 .avb .av{width:100%;height:100%}
-.avb.on{border-color:var(--ink);transform:scale(.94)}
+.avb.on{opacity:1}
+.avb.on:after{content:'';position:absolute;inset:0;border:4px solid var(--ink);pointer-events:none}
+.me.hero2{margin-bottom:2px}
+.ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin-bottom:22px}
+.rk{background:var(--panel);padding:10px 14px;min-width:0;border-bottom:3px solid #2a2a2e}
+.rk b{display:block;font-family:var(--disp);font-weight:400;font-size:16px;letter-spacing:.05em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.rk.past b{color:var(--ink)}.rk.past{border-bottom-color:var(--ink)}
+.rk.on{background:var(--lime);border-bottom-color:var(--lime)}.rk.on b,.rk.on small{color:var(--bg)}
+@media (min-width:700px){.ranks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cta.end{margin-bottom:0}
 .btn.sm{height:36px;padding:0 12px;flex:none}
 .cta.busy{opacity:.6;pointer-events:none}
 .row.warn{border-left:3px solid var(--warn);margin-top:8px}
@@ -360,6 +370,8 @@ a.row{color:inherit}
 .brow .bnick{flex:1;min-width:0;font-weight:600}
 .brow>b{font-family:var(--disp);font-weight:400;font-size:24px;flex:none}
 .brow.mine{background:#20241a}.brow.mine .bn{color:var(--lime)}
-@media (hover:hover){.me.link:hover{background:#1e1e22}.avb:hover{transform:scale(.96)}.gc:not(a):hover .ph{outline-color:var(--line2)}}
+@media (hover:hover){.me.link:hover{background:#1e1e22}.avb:hover{opacity:1}.gc:not(a):hover .ph{outline-color:var(--line2)}}
 @media (min-width:700px){.gstats{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr)}.gstats .grk{grid-column:auto}.avgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.gpair{max-width:720px}}
 @media (min-width:1200px){.avgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+@media (min-width:1200px){.cols.acc{align-items:stretch}.cols.acc>div{display:flex;flex-direction:column}.cols.acc .cta.end{margin-top:auto}}

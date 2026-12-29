@@ -319,7 +319,7 @@
     var mine = GROUPS.map(function (g) { return (P.sizes[g[0]] || []).join('/'); }).filter(Boolean).join(' · ');
     $nav.innerHTML = '<a class="nbrand" href="#">' + LOGO + '<b>ULOV</b><small>LOVAC NA SNIŽENJA</small></a>' +
       T.map(function (t) { return '<a href="#' + t[1] + '" class="' + (t[0] === tab ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg><span>' + t[2] + '</span>' + (t[0] === 'watch' && nAl ? '<i class="dot">' + nAl + '</i>' : '') + '</a>'; }).join('') +
-      '<a class="nfoot" href="#account"><span class="nme">' + avatar(myAv(), 40) + '<span><b>' + esc(myNick()) + '</b><small>' + rank().name + (A.user ? '' : ' · bez naloga') + '</small></span></span><small>' + (P.gender === 'm' ? 'Muškarci' : 'Žene') + ' · ' + esc(mine || 'sve veličine') + '</small><small>Ažurirano ' + ago(S.data.updated) + '</small></a>';
+      '<a class="nfoot" href="#account"><span class="nme">' + avatar(myAv(), 40) + '<span><b>' + esc(myNick()) + '</b><small>' + rank().name + '</small></span></span><small>' + (P.gender === 'm' ? 'Muškarci' : 'Žene') + ' · ' + esc(mine || 'sve veličine') + '</small><small>Ažurirano ' + ago(S.data.updated) + '</small></a>';
     if (animate) enter();
   }
   var lastHash = null;
@@ -512,9 +512,13 @@
   function account() {
     var p = A.prof || { nick: '', avatar: 'lisica' }, rk = rank();
     var h = top('NALOG', 'avatar, nadimak i prijava');
-    h += '<div class="cols"><div><div class="me"><div class="mav">' + avatar(p.avatar, 96) + '</div><div class="min"><b>' + esc(p.nick || 'Lovac') + '</b><span class="pill">' + rk.name + '</span>' +
+    h += '<div class="me hero2"><div class="mav">' + avatar(p.avatar, 96) + '</div><div class="min"><b>' + esc(p.nick || 'Lovac') + '</b><span class="pill">' + rk.name + '</span>' +
       '<small>' + (G.days || 1) + (G.days === 1 ? ' dan' : ' dana') + ' zaredom · rekord u igri ' + (G.best || 0) + '</small></div></div>' +
-      '<div class="grp">NADIMAK</div><input id="nick" class="fld" maxlength="20" autocomplete="nickname" placeholder="kako da te zovemo" value="' + esc(p.nick || '') + '" aria-label="Nadimak">' +
+      '<div class="ranks">' + RANKS.map(function (r) {
+        var on = rk.name === r[1], past = !on && G.xp >= r[0];
+        return '<div class="rk' + (on ? ' on' : past ? ' past' : '') + '"><b>' + r[1] + '</b><small>' + (on ? 'ti si ovde' : r[0] ? 'od ' + r[0] + ' poena' : 'početak') + '</small></div>';
+      }).join('') + '</div>' +
+      '<div class="cols acc"><div><div class="grp" style="margin-top:0">NADIMAK</div><input id="nick" class="fld" maxlength="20" autocomplete="nickname" placeholder="kako da te zovemo" value="' + esc(p.nick || '') + '" aria-label="Nadimak">' +
       '<div class="grp">AVATAR</div><div class="avgrid">' + AV.map(function (a) {
         return '<button class="avb' + (p.avatar === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (p.avatar === a[0]) + '">' + avatar(a[0], 64) + '</button>';
       }).join('') + '</div></div><div>';
@@ -535,10 +539,7 @@
         '<p class="mute" style="font-size:12px;margin:10px 0 0">Aplikacija radi i bez naloga. Tada sve ostaje samo na ovom uređaju.</p>';
     }
     if (A.msg) h += '<div class="row warn" role="status"><div>' + esc(A.msg) + '</div></div>';
-    h += '<div class="grp">RANG</div><div class="list">' + RANKS.map(function (r) {
-      var on = rk.name === r[1];
-      return '<div class="row"><div>' + r[1] + '<small>' + (r[0] ? 'od ' + r[0] + ' tačnih odgovora u igri' : 'početak') + '</small></div>' + (on ? '<span class="pill">TI SI OVDE</span>' : G.xp >= r[0] ? '<span class="mute" style="font-size:12px;font-weight:700">PREĐENO</span>' : '') + '</div>';
-    }).join('') + '</div><a class="cta" href="#game">IGRAJ: SKUPLJE ILI JEFTINIJE →</a></div></div>';
+    h += '<a class="cta end" href="#game">IGRAJ: SKUPLJE ILI JEFTINIJE →</a></div></div>';
     return h;
   }
 
