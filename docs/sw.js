@@ -9,7 +9,8 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/data/')) return;
   // mreza prvo, kes kao rezerva: nova verzija stize cim ima interneta
-  e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  // u kes ide samo uspesan odgovor: greska servera ne sme da zameni dobru sacuvanu verziju
+  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then((x) => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((m) => m || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
 });
 
 // obavestenja: prikaz i otvaranje pravog ekrana kad se tapne
@@ -19,7 +20,9 @@ self.addEventListener('push', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || './';
+  // otvara se samo adresa unutar aplikacije
+  let url = (e.notification.data && e.notification.data.url) || './';
+  try { if (new URL(url, self.registration.scope).origin !== location.origin) url = './'; } catch (x) { url = './'; }
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
     for (const c of cs) if ('focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); }
     return self.clients.openWindow(url);
