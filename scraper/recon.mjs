@@ -46,6 +46,26 @@ for (const url of urls) {
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    {
+      const hint = await page.evaluate(() => {
+        const h = document.documentElement.outerHTML;
+        const gen = (document.querySelector('meta[name=generator]') || {}).content || '';
+        const marks = ['Magento', 'mage/', 'amshopby', 'nb-product', 'nbshop', 'Shopify', 'woocommerce', 'wp-content', 'prestashop', '__NEXT_DATA__', '__NUXT__', 'vtex', 'shopware', 'opencart', 'cloudflare', 'captcha', 'Access Denied', 'dataLayer'].filter((m) => h.includes(m));
+        const hosts = [...new Set([...document.querySelectorAll('script[src]')].map((x) => { try { return new URL(x.src).host; } catch { return ''; } }))].slice(0, 15);
+        return { gen, marks, hosts };
+      });
+      console.log('  PLATFORM gen="' + hint.gen + '" marks ' + hint.marks.join(',') + ' hosts ' + hint.hosts.join(','));
+    }
+    if (process.env.NAV) {
+      const nav = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href.split('#')[0]).filter((h) => h.startsWith(location.origin)))].slice(0, 400));
+      console.log('  NAV ' + nav.map((h) => h.replace(/^https?:\/\/[^/]+/, '')).join(' | '));
+    }
+    if (process.env.GREP) {
+      const html = await page.content();
+      const re = new RegExp(process.env.GREP, 'gi'); let n = 0;
+      for (const m of html.matchAll(re)) { if (n++ >= Number(process.env.GREPN || 12)) break; console.log('  GREP ' + html.slice(Math.max(0, m.index - 200), m.index + Number(process.env.GREPLEN || 500)).replace(/\s+/g, ' ')); }
+      console.log('  GREP ukupno ' + [...html.matchAll(re)].length);
+    }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
         const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));
