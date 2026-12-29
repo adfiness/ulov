@@ -1,0 +1,3 @@
+# ULOV se ne nudi pretrazivacima dok radnje ne odgovore na pitanje o dozvoli
+User-agent: *
+Disallow: /

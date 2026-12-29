@@ -125,3 +125,21 @@ create policy push_own_delete on public.push_subs for delete using (auth.uid() =
 -- kljucevi za slanje: bez ijedne polise, pa ih vidi samo servis
 create table if not exists public.app_secrets (k text primary key, v text not null);
 alter table public.app_secrets enable row level security;
+
+
+-- ===== brisanje naloga: korisnik brise sebe i sve svoje podatke =====
+create or replace function public.delete_me() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'nisi prijavljen'; end if;
+  delete from public.push_subs where user_id = uid;
+  delete from public.daily_scores where user_id = uid;
+  delete from public.ledger where user_id = uid;
+  delete from public.wallet where user_id = uid;
+  delete from public.board where id = uid;
+  delete from public.profiles where id = uid;
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;

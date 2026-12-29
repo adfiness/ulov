@@ -20,7 +20,7 @@ async function runStore(browser, id, store) {
   const engine = (await import(`./${store.engine}.mjs`)).default;
   const ctx = await browser.newContext({
     locale: 'sr-RS', timezoneId: 'Europe/Belgrade', viewport: { width: 1366, height: 900 },
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    userAgent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/${browser.version()} Safari/537.36 ULOV-bot/1.0 (+https://github.com/adfiness/ulov)`,
   });
   // slike nam ne trebaju za citanje: brze je i laksie za sajt
   await ctx.route('**/*', (r) => (['media', 'font'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
@@ -134,7 +134,7 @@ async function finish(ctx, id, store, res) {
 }
 
 const want = (process.env.STORE || '').trim();
-const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
+const browser = await chromium.launch();
 for (const [id, store] of Object.entries(CFG.stores)) {
   if (want ? want !== id : !store.enabled) continue; // izricito trazena radnja ide i kad je iskljucena (proba)
   await runStore(browser, id, store);

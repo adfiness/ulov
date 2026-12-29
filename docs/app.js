@@ -78,7 +78,7 @@
     return '<img src="' + esc(big) + '" data-f="' + esc(it.img) + '" alt="" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.src=this.dataset.f;this.dataset.f=\'\'}else this.remove()">';
   }
   var PACK = { sportvision: 1, buzz: 1, tike: 1, nsport: 1, extrasports: 1, intersport: 1, deichmann: 1, ccc: 1 };   // radnje cije su slike proizvod na beloj pozadini: prikazujemo ih cele, bez secenja
-  function img(it) { return it.img ? '<img' + (PACK[it.store] ? ' class="fit"' : '') + ' src="' + esc(it.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; }
+  function img(it) { return it.img ? '<img' + (PACK[it.store] ? ' class="fit"' : '') + ' src="' + esc(it.img) + '" alt="" loading="lazy" onerror="this.remove()">' : ''; }
   function note(it) {
     if (it.low) return ['NAJNIŽA CENA DOSAD', 'lime'];
     if (it.ulov) return ['DOBAR ULOV', 'lime'];
@@ -333,6 +333,7 @@
       (inStore(it.store) ? '<div class="row warn" style="margin-top:0"><div>Kupuje se samo u radnji<small>' + esc(storeName(it.store)) + ' nema online prodaju. Cena je sa njihovog sajta, a da li ima tvoje veličine proveri u radnji.</small></div></div>' : '') +
       '<a class="cta" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (inStore(it.store) ? 'POGLEDAJ NA ' : 'KUPI NA ') + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
       '<div class="three"><button class="btn' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '">' + (S.saved[it.id] ? 'SAČUVANO' : 'SAČUVAJ') + '</button><button class="btn" data-act="share" data-id="' + esc(it.id) + '">PODELI</button><button class="btn" data-act="hide" data-id="' + esc(it.id) + '" data-back="1">SAKRIJ</button></div>' +
+      '<p class="mute fine">Cena i veličine su pročitane sa sajta radnje ' + ago(S.data.updated) + ' i mogu da se promene. Pre kupovine proveri ih u radnji. ULOV nije povezan sa radnjom ' + esc(storeName(it.store)) + '. <a href="#about">Više o ULOV-u</a></p>' +
       (gone ? '' : elsewhereHtml(it) + details(it) + priceHist(it)) + '</div></div>';
   }
   // mala traka na pocetnoj koja vodi u igru
@@ -353,6 +354,32 @@
     return top('STANJE RADNJI', 'provera ide na svaka tri sata') +
       '<div class="sum3"><div><small>RADNJI</small><b>' + ids.length + '</b></div><div><small>ZASTARELO</small><b>' + bad + '</b></div><div class="on"><small>ARTIKALA</small><b>' + rsd(tot) + '</b></div></div>' +
       '<div class="list">' + rows + '</div><p class="mute" style="font-size:12px">Ako radnja odbije čitanje, u aplikaciji ostaju poslednji dobri podaci i ovde piše da su stari.</p>';
+  }
+  // o aplikaciji: sta radi, odakle su podaci, sta cuva o korisniku i kako se to brise
+  function about() {
+    var sec = function (t, rows) { return '<div class="grp">' + t + '</div><div class="list">' + rows.map(function (r) { return '<div class="row arow"><div>' + r[0] + '<small>' + r[1] + '</small></div></div>'; }).join('') + '</div>'; };
+    return top('O ULOV-U', 'šta radi, odakle su podaci, privatnost') + '<div class="cols"><div>' +
+      sec('ŠTA JE ULOV', [
+        ['Pregled sniženja u tvojoj veličini', 'ULOV čita javno istaknute cene na sajtovima radnji i prikazuje ono što postoji u broju koji si izabrao.'],
+        ['Nismo radnja', 'Ništa ne prodajemo i ne naplaćujemo. Kupuješ na sajtu radnje ili u radnji, po njihovim uslovima.'],
+        ['Nismo povezani sa radnjama', 'Nazivi radnji i brendova pripadaju njihovim vlasnicima i navedeni su samo da se zna odakle je ponuda.']]) +
+      sec('CENE I PODACI', [
+        ['Cene mogu da zastare', 'Provera ide na oko tri sata. Između dve provere cena ili veličina mogu da se promene; merodavno je ono što piše u radnji.'],
+        ['Ocena „dobar ulov"', 'Računa je ULOV iz popusta, cene u odnosu na slične artikle i uštede. To je naša procena, ne preporuka radnje.'],
+        ['Slike i linkovi', 'Slike se prikazuju direktno sa sajta radnje, a link vodi na stranu artikla u toj radnji.'],
+        ['Radnja želi da je uklonimo', 'Javi se preko kontakta ispod i uklanjamo je iz pregleda.']]) +
+      '</div><div>' +
+      sec('PRIVATNOST', [
+        ['Bez naloga', 'Veličine, sačuvano i praćenje ostaju samo na tvom uređaju. Nema kolačića za praćenje ni analitike.'],
+        ['Sa nalogom', 'Čuvamo mejl, nadimak, izabrani avatar, veličine, sačuvane artikle, praćenje, poene i rezultat igre, da bi bili isti na svim tvojim uređajima.'],
+        ['Rang lista je javna', 'Nadimak, avatar i rezultat igre vide i drugi. Nemoj da koristiš pravo ime ako to ne želiš.'],
+        ['Obaveštenja', 'Stižu samo ako ih sam uključiš u podešavanjima i tamo se isključuju.'],
+        ['Gde su podaci', 'Nalozi su kod servisa Supabase na serverima u Evropskoj uniji, a sajt je na GitHub Pages.'],
+        ['Brisanje', 'Nalog i sve što je uz njega brišeš sam u Profil → Nalog → Obriši nalog. Podatke na uređaju brišeš brisanjem podataka sajta u pregledaču.']]) +
+      sec('KONTAKT', [
+        ['Pitanja, primedbe, zahtevi', '<a href="https://github.com/adfiness/ulov/issues" target="_blank" rel="noopener">stranica projekta na GitHub-u</a>'],
+        ['Verzija u pripremi', 'ULOV je u probnoj fazi. Puna politika privatnosti i uslovi korišćenja stižu pre javnog puštanja.']]) +
+      '</div></div>';
   }
   function saved() {
     var arr = Object.keys(S.saved).map(byId).filter(Boolean);
@@ -463,6 +490,7 @@
     var sids = myStores(), sOn = sids.filter(function (id) { return !P.storesOff[id]; });
     h += '<div class="grp">RADNJE</div><div class="list"><a class="row" href="#stores"><div style="min-width:0">Moje radnje i kategorije<small class="clip">' + sOn.length + ' od ' + sids.length + ': ' + esc(sOn.map(storeName).join(', ') || 'nijedna') + '</small></div><span class="pill">UREDI</span></a></div>';
     h += catsHtml;
+    h += '<div class="grp">O APLIKACIJI</div><div class="list"><a class="row" href="#about"><div>O ULOV-u<small>odakle su podaci, privatnost, kontakt</small></div><span class="pill">OTVORI</span></a></div>';
     h += '<div class="grp">PRENOS PROFILA</div><div class="list"><div class="row"><div>Kopiraj profil<small>veličine, radnje, sačuvano i praćenje kao kod za drugi telefon</small></div><button class="btn sm" data-act="export">KOPIRAJ</button></div>' +
       '<div class="row"><div style="flex:1;min-width:0"><label for="imp">Učitaj profil</label><small>nalepi kod sa drugog uređaja</small><input id="imp" class="imp" placeholder="kod profila" autocomplete="off"></div><button class="btn sm" data-act="import">UČITAJ</button></div></div>';
     h += '</div></div>';
@@ -484,7 +512,7 @@
     var h = decodeURIComponent(location.hash.replace(/^#/, '')), tab = 'home', html;
     if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
     document.body.classList.toggle('nonav', !P.done);
-    if (!P.done && h !== 'account' && h.indexOf('w=') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
+    if (!P.done && h !== 'account' && h !== 'about' && h.indexOf('w=') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
     if (h.indexOf('i-') === 0) html = item(h.slice(2));
     else if (h.indexOf('c-') === 0) { var cid = h.slice(2), its = visible(true).filter(function (i) { return i.cat === cid; }); html = listing(its[0] ? catLabel(its[0]).toUpperCase() : cid.toUpperCase(), its); }
     else if (h === 'new') { var keep = S.sort; S.sort = 'new'; html = listing('NOVO', visible(true)); S.sort = keep; }
@@ -495,6 +523,7 @@
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
     else if (h === 'status') { tab = 'settings'; html = status(); }
+    else if (h === 'about') { tab = 'settings'; html = about(); }
     else if (h.indexOf('w=') === 0) html = wish(h.slice(2));
     else if (h.indexOf('r-') === 0) { var rr = (P.rules || [])[+h.slice(2)]; tab = 'watch'; html = rr ? listing(ruleLabel(rr).toUpperCase(), ruleItems(rr)) : watch(); }
     else if (h === 'game') { tab = 'game'; html = hub(); loadGameBoard(); }
@@ -782,7 +811,8 @@
     if (A.user) {
       h += '<div class="list"><div class="row"><div style="min-width:0"><span class="clip">' + esc(A.user.email || 'prijavljen') + '</span><small id="syncinfo">' + (A.synced ? 'sačuvano na nalogu ' + ago(A.synced) : 'povezujem…') + '</small></div><span class="pill">PRIJAVLJEN</span></div>' +
         '<div class="row"><div style="flex:1;min-width:0"><label for="npass">Nova lozinka</label><small>ako želiš da je promeniš</small><input id="npass" class="imp" type="password" autocomplete="new-password" placeholder="najmanje 8 znakova"></div><button class="btn sm" data-act="setpass">SAČUVAJ</button></div>' +
-        '<div class="row"><div>Odjava<small>podaci ostaju na ovom uređaju i na nalogu</small></div><button class="btn sm" data-act="signout">ODJAVI SE</button></div></div>';
+        '<div class="row"><div>Odjava<small>podaci ostaju na ovom uređaju i na nalogu</small></div><button class="btn sm" data-act="signout">ODJAVI SE</button></div>' +
+        '<div class="row"><div>Obriši nalog<small>' + (A.del ? 'briše se mejl, nadimak, poeni, rezultat i sve sačuvano na nalogu · ne može da se vrati' : 'trajno uklanja nalog i sve podatke uz njega') + '</small></div><button class="btn sm' + (A.del ? ' danger' : '') + '" data-act="delacc">' + (A.del ? 'POTVRDI BRISANJE' : 'OBRIŠI') + '</button></div></div>';
     } else if (A.step === 'link') {
       h += '<p class="mute lead">Poslali smo link za prijavu na <b style="color:var(--ink)">' + esc(A.email) + '</b>. Otvori mejl na ovom uređaju i klikni na link. Posle prijave možeš da postaviš novu lozinku.</p>' +
         '<div class="two"><button class="btn" data-act="sendlink">POŠALJI PONOVO</button><button class="btn" data-act="othermail">NAZAD</button></div>';
@@ -995,6 +1025,16 @@
     }
     if (act === 'pushon') { pushOn(); return true; }
     if (act === 'pushoff') { pushOff(); return true; }
+    if (act === 'delacc') {
+      if (!A.del) { A.del = true; rerender(); setTimeout(function () { if (A.del) { A.del = false; if (location.hash === '#account') rerender(); } }, 8000); return true; }
+      A.del = false; if (!A.sb || !A.user) return true;
+      A.sb.rpc('delete_me').then(function (r) {
+        if (r.error) { toast('Brisanje nije uspelo, probaj kasnije'); rerender(); return; }
+        ['profile', 'wallet', 'synced', 'mod', 'pushOn', 'pend'].forEach(function (k) { try { localStorage.removeItem('ulov.' + k); } catch (e) {} });
+        A.sb.auth.signOut().then(function () { A.user = null; A.prof = null; toast('Nalog je obrisan'); location.hash = '#'; rerender(); });
+      }, function () { toast('Brisanje nije uspelo, probaj kasnije'); });
+      return true;
+    }
     if (act === 'signout') { if (A.sb) A.sb.auth.signOut().then(function () { A.user = null; toast('Odjavljen si'); rerender(); }); return true; }
     if (gameAct(act, id)) return true;
     return false;
