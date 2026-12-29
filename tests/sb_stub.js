@@ -54,6 +54,11 @@
           return ok([{ points: c.pts, earned: 110, streak: 1 }]);
         }
         if (name === 'claim_rewards') { var c3 = cloud(); return ok({ points: c3.pts == null ? 110 : c3.pts, earned: 110, streak: 3, levels: 0, daily: 0, items: c3.gift || [], own: (c3.own || []).concat(c3.gift || []) }); }
+        if (name === 'quest_bonus') {   // kao server: jednom dnevno; qa.noquest = funkcija jos nije pustena u bazi
+          if (localStorage.getItem('qa.noquest')) return Promise.resolve({ data: null, error: { message: 'Could not find the function public.quest_bonus in the schema cache', code: 'PGRST202' } });
+          var c4 = cloud(); c4.pts = c4.pts == null ? 110 : c4.pts; if (!c4.qb) { c4.qb = 1; c4.pts += 15; saveCloud(c4); }
+          return ok([{ points: c4.pts, earned: 125, streak: 1 }]);
+        }
         if (name === 'set_look') { var c2 = cloud(); c2.look = args.p_wear; saveCloud(c2); return ok(null); }
         return ok([{ points: 110, earned: 110, streak: 1 }]);
       }
