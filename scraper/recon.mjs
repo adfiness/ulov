@@ -56,6 +56,10 @@ for (const url of urls) {
       });
       console.log('  PLATFORM gen="' + hint.gen + '" marks ' + hint.marks.join(',') + ' hosts ' + hint.hosts.join(','));
     }
+    {
+      const pager = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].filter((a) => /^\s*(\d{1,3}|»|›|>|sledeća|sledeca|next)\s*$/i.test(a.textContent || '') || /next/i.test(a.getAttribute('rel') || '' + a.className)).map((a) => (a.textContent || '').trim() + '=' + a.href))].slice(0, 8));
+      console.log('  PAGER ' + pager.join(' | '));
+    }
     if (process.env.NAV) {
       const nav = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href.split('#')[0]).filter((h) => h.startsWith(location.origin)))].slice(0, 400));
       console.log('  NAV ' + nav.map((h) => h.replace(/^https?:\/\/[^/]+/, '')).join(' | '));
