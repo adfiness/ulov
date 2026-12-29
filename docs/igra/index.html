@@ -89,6 +89,9 @@ a{color:inherit;text-decoration:none}
 @keyframes praise{0%{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.12) rotate(-4deg);opacity:1}70%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);opacity:1}100%{transform:translate(-50%,-90%) scale(1) rotate(-4deg);opacity:0}}
 .fly{position:fixed;z-index:30;pointer-events:none;transition:transform .5s cubic-bezier(.5,-.2,.3,1),opacity .5s;will-change:transform}
 .goal.hit{animation:ghit .3s ease-out}@keyframes ghit{40%{transform:scale(1.22)}}
+.bump{animation:bump .18s ease-out}@keyframes bump{40%{transform:scale(1.1)}}
+#moves.low{animation:lowp 1s ease-in-out infinite}@keyframes lowp{50%{box-shadow:0 0 0 4px rgba(255,184,107,.35)}}
+@media (prefers-reduced-motion:reduce){#moves.low,.bump{animation:none}}
 .conf{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .conf i{position:absolute;top:-20px;animation:conf linear both}
 @keyframes conf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(680deg)}}
@@ -217,13 +220,15 @@ body:before{height:100lvh;bottom:auto}
     ['macka', 'Mačka', '#f4f4f0', '<path d="M9 6l16 14H9zM55 6L39 20h16z" fill="' + K + '"/><rect x="9" y="16" width="46" height="42" rx="18" fill="' + K + '"/><ellipse cx="22" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><ellipse cx="42" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><rect x="20.8" y="28" width="2.4" height="12" fill="' + K + '"/><rect x="40.8" y="28" width="2.4" height="12" fill="' + K + '"/><path d="M29 44h6l-3 4z" fill="#ff7bb5"/><path d="M8 44h10M8 49h10M46 44h10M46 49h10" stroke="' + W + '" stroke-width="1.5"/>']
   ];
   var AVM = {}; AV.forEach(function (a) { AVM[a[0]] = a; });
-  function avImg(id) {
-    var a = AVM[id] || AV[0], im = new Image();
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192"><rect width="64" height="64" fill="' + a[2] + '"/>' + a[3] + '</svg>');
+  var EYE = { lisica: [33, 9, 3], vuk: [32, 10, 3], soko: [34, 10, 3], zec: [37, 8, 3], sova: [30, 10, 4.5], ris: [32, 9, 3] };
+  function avImg(id, mode) {                                  // mode 1: bez pozadine, 2: bez pozadine i sa zatvorenim ocima
+    var a = AVM[id] || AV[0], im = new Image(), art = a[3], e = EYE[id];
+    if (mode === 2 && e) art = art.replace(eyes(e[0], e[1], e[2]), '<rect x="' + (32 - e[1] - e[2]) + '" y="' + (e[0] - 0.9) + '" width="' + e[2] * 2 + '" height="1.8" fill="' + K + '"/><rect x="' + (32 + e[1] - e[2]) + '" y="' + (e[0] - 0.9) + '" width="' + e[2] * 2 + '" height="1.8" fill="' + K + '"/>');
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192">' + (mode ? '' : '<rect width="64" height="64" fill="' + a[2] + '"/>') + art + '</svg>');
     return im;
   }
   // sest figura sa jasno razlicitim bojama pozadine
-  var KINDS = ['lisica', 'vuk', 'soko', 'zec', 'sova', 'ris'].map(function (id) { return { id: id, name: AVM[id][1], bg: AVM[id][2], img: avImg(id) }; });
+  var KINDS = ['lisica', 'vuk', 'soko', 'zec', 'sova', 'ris'].map(function (id) { return { id: id, name: AVM[id][1], bg: AVM[id][2], img: avImg(id), fg: avImg(id, 1), blink: avImg(id, 2) }; });
   var IMGS = {}; AV.forEach(function (a) { IMGS[a[0]] = avImg(a[0]); });
   var $ = function (id) { return document.getElementById(id); };
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -274,8 +279,10 @@ body:before{height:100lvh;bottom:auto}
     blast: function () { tone(140, 0.32, 'sawtooth', 0.12, 0.35); tone(900, 0.22, 'square', 0.04, 0.3); },
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.26, 'triangle', 0.12, 1, i * 0.11); }); },
     lose: function () { [392, 330, 262].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.1, 0.9, i * 0.16); }); },
-    tap: function () { tone(600, 0.05, 'sine', 0.05); }
+    tap: function () { tone(600, 0.05, 'sine', 0.05); },
+    land: function () {}, ice: function () { tone(1900, 0.07, 'triangle', 0.04, 1.4); }, box: function () { tone(160, 0.09, 'square', 0.05, 0.6); }, lock: function () { tone(1300, 0.06, 'square', 0.03, 0.7); }, ulov: function () { tone(300, 0.4, 'sawtooth', 0.06, 4); }, count: function (i) { tone(520 * Math.pow(1.04, Math.min(30, i)), 0.06, 'triangle', 0.06); }
   };
+  function bump(id) { var e = document.getElementById(id); if (!e || REDUCED) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
 
   /* ---------- nivoi: izvedeni iz broja nivoa, uvek isti za sve ---------- */
@@ -328,7 +335,7 @@ body:before{height:100lvh;bottom:auto}
   }
   function start(n) {
     var def = levelDef(n);
-    G = { def: def, g: [], ice: {}, moves: def.moves, score: 0, goals: def.goals.map(function (g) { return { k: g.k, t: g.t, n: g.n, left: g.n }; }), busy: false, sel: null, over: false, parts: [], floats: [], shake: 0, hintT: 0, hint: null, cascade: 0, dying: [], beams: [] };
+    G = { def: def, g: [], ice: {}, moves: def.moves, score: 0, goals: def.goals.map(function (g) { return { k: g.k, t: g.t, n: g.n, left: g.n }; }), busy: false, sel: null, over: false, parts: [], floats: [], shake: 0, hintT: performance.now() + 1200, hint: null, cascade: 0, dying: [], beams: [], fx: [], dl: {}, idleT: 0 };
     for (var key in def.ice) G.ice[key] = def.ice[key];
     closeCard(); $('goals').innerHTML = ''; G.zc = setZone(n)[1]; fillFresh();
     for (var bk in def.boxes) { var bp = bk.split('_'), bt = G.g[+bp[0]][+bp[1]]; bt.t = -2; bt.sp = 5; bt.hp = def.boxes[bk]; }
@@ -395,10 +402,10 @@ body:before{height:100lvh;bottom:auto}
       var t = at(p[0], p[1]); if (!t) continue; out[key] = p;
       if (t.sp && !mute[key] && !t.lock) {                              // figura pod lancem se samo oslobadja, ne aktivira se
         var i;
-        if (t.sp === 1) { for (i = 0; i < COLS; i++) q.push([p[0], i]); beams.push({ k: 'h', r: p[0] }); }
-        else if (t.sp === 2) { for (i = 0; i < ROWS; i++) q.push([i, p[1]]); beams.push({ k: 'v', c: p[1] }); }
+        if (t.sp === 1) { for (i = 0; i < COLS; i++) q.push([p[0], i]); beams.push({ k: 'h', r: p[0], c: p[1] }); }
+        else if (t.sp === 2) { for (i = 0; i < ROWS; i++) q.push([i, p[1]]); beams.push({ k: 'v', c: p[1], r: p[0] }); }
         else if (t.sp === 3) { for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) q.push([p[0] + dr, p[1] + dc]); beams.push({ k: 'b', r: p[0], c: p[1] }); }
-        else if (t.sp === 4) { var cnt = {}, best = 0, bt = 0; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.sp < 4) { cnt[x.t] = (cnt[x.t] || 0) + 1; if (cnt[x.t] > best) { best = cnt[x.t]; bt = x.t; } } } allOf(bt).forEach(function (z) { q.push(z); }); beams.push({ k: 'c' }); }
+        else if (t.sp === 4) { var cnt = {}, best = 0, bt = 0; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.sp < 4) { cnt[x.t] = (cnt[x.t] || 0) + 1; if (cnt[x.t] > best) { best = cnt[x.t]; bt = x.t; } } } var tg = allOf(bt); tg.forEach(function (z) { q.push(z); }); beams.push({ k: 'c', r: p[0], c: p[1], to: tg }); }
       }
     }
     return Object.keys(out).map(function (k) { return out[k]; });
@@ -408,28 +415,28 @@ body:before{height:100lvh;bottom:auto}
   /* ---------- tok poteza ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, REDUCED ? Math.min(ms, 40) : ms); }); }
   function settle() { var g0 = G; return new Promise(function (res) { (function chk() { if (G !== g0 || !G) return res(); var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
-  function hitBox(t) {
-    t.hp--; t.s = 1.18; burst(t.c, t.r, '#c98a4b', 6);
+  function hitBox(t, dl) {
+    var st = t.hp > 1; t.hp--; t.s = 1.18; t.wob = performance.now() + (dl || 0); burst(t.c, t.r, st ? '#9a9aa4' : '#c98a4b', 7, dl, 'chip'); SFX.box(t.hp > 0);
     if (t.hp > 0) return;
     G.goals.forEach(function (g, gi) { if (g.k === 'box' && g.left > 0) fly(t.r, t.c, gi, 'box'); }); goalHit('box', null, 1);
-    t.dying = performance.now(); G.dying.push(t); G.g[t.r][t.c] = null; burst(t.c, t.r, '#8a5a2b', 10);
+    t.dying = performance.now() + (dl || 0); G.dying.push(t); G.g[t.r][t.c] = null; burst(t.c, t.r, '#8a5a2b', 12, dl, 'chip'); burst(t.c, t.r, '#e7cfa8', 4, dl, 'sq'); fx({ k: 'ring', x: t.c + 0.5, y: t.r + 0.5, col: '#e7cfa8', r0: 0.3, r1: 0.8, w: 0.1, dur: 300, delay: dl });
   }
   function clearCells(cells, makeAt) {
     // makeAt: {r,c,sp,t} - na tom polju umesto brisanja nastaje posebna figura
     var n = 0;
     cells.forEach(function (p) {
       var t = at(p[0], p[1]); if (!t) return;
-      var key = p[0] + '_' + p[1];
-      if (G.ice[key]) { G.ice[key]--; if (!G.ice[key]) { delete G.ice[key]; G.goals.forEach(function (g, gi) { if (g.k === 'ice' && g.left > 0) fly(p[0], p[1], gi, 'ice'); }); goalHit('ice', null, 1); burst(p[1], p[0], '#bfe9ff', 8); } }
-      if (t.sp === 5) { if (t.hitAt !== G.wave) { t.hitAt = G.wave; hitBox(t); } return; }
-      if (t.lock) { t.lock = 0; t.s = 1.25; burst(p[1], p[0], '#d9d9d4', 8); if (!(makeAt && makeAt.r === p[0] && makeAt.c === p[1])) return; }
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nb = at(p[0] + d[0], p[1] + d[1]); if (nb && nb.sp === 5 && nb.hitAt !== G.wave) { nb.hitAt = G.wave; hitBox(nb); } });
+      var key = p[0] + '_' + p[1], dl = (G.dl && G.dl[key]) || 0;
+      if (G.ice[key]) { G.ice[key]--; fx({ k: 'cell', x: p[1] + 0.5, y: p[0] + 0.5, col: '#dff4ff', dur: 260, delay: dl }); SFX.ice(); if (G.ice[key]) burst(p[1], p[0], '#bfe9ff', 5, dl, 'tri'); if (!G.ice[key]) { delete G.ice[key]; G.goals.forEach(function (g, gi) { if (g.k === 'ice' && g.left > 0) fly(p[0], p[1], gi, 'ice'); }); goalHit('ice', null, 1); burst(p[1], p[0], '#bfe9ff', 11, dl, 'tri'); fx({ k: 'ring', x: p[1] + 0.5, y: p[0] + 0.5, col: '#bfe9ff', r0: 0.35, r1: 0.75, w: 0.09, dur: 320, delay: dl }); } }
+      if (t.sp === 5) { if (t.hitAt !== G.wave) { t.hitAt = G.wave; hitBox(t, dl); } return; }
+      if (t.lock) { t.lock = 0; t.s = 1.25; burst(p[1], p[0], '#d9d9d4', 9, dl, 'chip'); fx({ k: 'ring', x: p[1] + 0.5, y: p[0] + 0.5, col: '#e4e4de', r0: 0.35, r1: 0.8, w: 0.1, dur: 320, delay: dl }); SFX.lock(); if (!(makeAt && makeAt.r === p[0] && makeAt.c === p[1])) return; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nb = at(p[0] + d[0], p[1] + d[1]); if (nb && nb.sp === 5 && nb.hitAt !== G.wave) { nb.hitAt = G.wave; hitBox(nb, dl); } });
       if (makeAt && makeAt.r === p[0] && makeAt.c === p[1]) return;
       if (t.sp !== 4) { G.goals.forEach(function (g, gi) { if (g.k === 't' && g.t === t.t && g.left > 0) fly(p[0], p[1], gi, t.t); }); goalHit('t', t.t, 1); }
-      t.dying = performance.now(); G.dying.push(t); G.g[p[0]][p[1]] = null; n++;
-      burst(p[1], p[0], t.sp === 4 || !KINDS[t.t] ? LIME : KINDS[t.t].bg, 7);
+      t.dying = performance.now() + dl; G.dying.push(t); G.g[p[0]][p[1]] = null; n++;
+      burst(p[1], p[0], t.sp === 4 || !KINDS[t.t] ? LIME : KINDS[t.t].bg, t.to ? 3 : 7, dl);
     });
-    if (makeAt) { var m = at(makeAt.r, makeAt.c); if (m) { m.sp = makeAt.sp; if (makeAt.sp === 4) m.t = -1; m.s = 1.45; SFX.make(); } }
+    if (makeAt) { var m = at(makeAt.r, makeAt.c); if (m) { m.sp = makeAt.sp; if (makeAt.sp === 4) m.t = -1; bornFx(m); SFX.make(makeAt.sp); } }
     return n;
   }
   function goalHit(k, t, n) { G.goals.forEach(function (g) { if (g.k === k && (k !== 't' || g.t === t) && g.left > 0) g.left = Math.max(0, g.left - n); }); }
@@ -440,7 +447,7 @@ body:before{height:100lvh;bottom:auto}
       for (var k = write, i = 1; k >= 0; k--, i++) { var nt = newTile(randT(), k, c, -i - 0.3); G.g[k][c] = nt; }
     }
   }
-  function addScore(n, r, c) { G.score += n; if (r != null) G.floats.push({ x: c, y: r, t: performance.now(), txt: '+' + n }); }
+  function addScore(n, r, c, o) { G.score += n; if (r != null) G.floats.push({ x: c, y: r, t: performance.now(), txt: '+' + n, col: o && o.col, sz: o && o.sz }); }
   async function resolve(prefer) {
     var g0 = G; G.cascade = 0;
     for (;;) {
@@ -449,37 +456,39 @@ body:before{height:100lvh;bottom:auto}
       var seed = [], makes = [], beams = [];
       groups.forEach(function (g) {
         var cells = Object.keys(g.cells).map(function (k) { return g.cells[k]; }), sp = specialFor(g), mk = null;
-        if (sp) { var spot = cells[Math.floor(cells.length / 2)]; if (prefer) cells.forEach(function (p) { if ((p[0] === prefer[0].r && p[1] === prefer[0].c) || (p[0] === prefer[1].r && p[1] === prefer[1].c)) spot = p; }); mk = { r: spot[0], c: spot[1], sp: sp, t: at(spot[0], spot[1]).t }; makes.push(mk); }
+        if (sp) { var spot = cells[Math.floor(cells.length / 2)]; if (prefer) cells.forEach(function (p) { if ((p[0] === prefer[0].r && p[1] === prefer[0].c) || (p[0] === prefer[1].r && p[1] === prefer[1].c)) spot = p; }); mk = { r: spot[0], c: spot[1], sp: sp, t: at(spot[0], spot[1]).t }; makes.push(mk); cells.forEach(function (p) { var q = at(p[0], p[1]); if (q && !q.lock && !(p[0] === mk.r && p[1] === mk.c)) q.to = mk; }); }
         cells.forEach(function (p) { seed.push(p); });
       });
       var all = expand(seed, beams);
       // posebna figura koja upravo nastaje ne sme odmah da se aktivira
       var mkAt = {}; makes.forEach(function (m) { mkAt[m.r + '_' + m.c] = m; });
       var n = 0; G.beams = G.beams.concat(beams.map(function (b) { b.t = performance.now(); return b; }));
-      all.forEach(function (p) { n += clearCells([p], mkAt[p[0] + '_' + p[1]] || null); });
+      G.dl = stagger(all, beams); var md = maxDl(G.dl); kick(beams, all);
+      all.forEach(function (p) { n += clearCells([p], mkAt[p[0] + '_' + p[1]] || null); }); G.dl = {};
       var mid = all[Math.floor(all.length / 2)];
-      addScore(n * 10 * G.cascade + makes.length * 40, mid[0], mid[1]);
+      addScore(n * 10 * G.cascade + makes.length * 40, mid[0], mid[1], G.cascade > 1 ? { col: LIME, sz: Math.min(0.8, 0.5 + G.cascade * 0.06) } : null);
       if (G.cascade === 3) praise('DOBRO!'); else if (G.cascade === 4) praise('SJAJNO!'); else if (G.cascade === 5) praise('BRUTALNO!'); else if (G.cascade >= 6 && G.cascade % 2 === 0) praise('ČOPOR!');
-      SFX.pop(G.cascade); if (beams.length) { SFX.blast(); G.shake = 9; buzz(22); } else buzz(8);
+      SFX.pop(G.cascade, n); if (beams.length) { SFX.blast(beams); G.shake = 9; buzz(22); } else buzz(8);
       hud(); prefer = null;
-      await wait(190); if (G !== g0) return;
-      G.dying = []; drop(); await settle(); if (G !== g0) return; await wait(60); if (G !== g0) return;
+      await wait(210 + Math.min(260, md)); if (G !== g0) return;
+      drop(); await settle(); if (G !== g0) return; await wait(60); if (G !== g0) return;
     }
   }
   async function fire(cells) {           // aktiviranje posebnih figura potezom
     G.wave = (G.wave || 0) + 1; var beams = [], all = expand(cells, beams), n = 0;
-    G.beams = G.beams.concat(beams.map(function (b) { b.t = performance.now(); return b; }));
-    all.forEach(function (p) { n += clearCells([p], null); });
-    addScore(n * 12, all[0][0], all[0][1]); SFX.blast(); G.shake = 11; buzz(28); hud();
-    var g0 = G; await wait(210); if (G !== g0) return; G.dying = []; drop(); await settle(); if (G !== g0) return; await wait(60);
+    var nowF = performance.now(); G.beams = G.beams.concat(beams.map(function (b) { b.t = nowF; return b; }));
+    var live = G.beams.filter(function (b) { return nowF - b.t < 40; }); G.dl = stagger(all, live); var md = maxDl(G.dl); kick(live, all);
+    all.forEach(function (p) { n += clearCells([p], null); }); G.dl = {};
+    addScore(n * 12, all[0][0], all[0][1]); if (live.length) { SFX.blast(live); G.shake = 11; buzz(28); } else { SFX.pop(1, 1); G.shake = 5; buzz(14); } hud();
+    var g0 = G; await wait(230 + Math.min(300, md)); if (G !== g0) return; drop(); await settle(); if (G !== g0) return; await wait(60);
   }
   async function trySwap(a, b) {
     if (G.busy || G.over || !a || !b) return;
-    if (!canMove(a) || !canMove(b)) { G.sel = null; SFX.bad(); buzz(30); (canMove(a) ? b : a).s = 1.15; return; }
+    if (!canMove(a) || !canMove(b)) { G.sel = null; SFX.bad(); buzz(30); (canMove(a) ? b : a).wob = performance.now(); return; }
     G.busy = true; G.sel = null; G.hint = null; G.hintT = performance.now(); var g1 = G;
-    swapData(a, b); SFX.swap(); await settle(); if (G !== g1) return;
+    swapData(a, b); a.s = 1.14; SFX.swap(); await settle(); if (G !== g1) return;
     var special = isSp(a) || isSp(b), groups = findGroups();
-    if (!special && !groups.length) { swapData(a, b); SFX.bad(); buzz(30); await settle(); if (G === g1) G.busy = false; return; }
+    if (!special && !groups.length) { swapData(a, b); a.wob = b.wob = performance.now() + 110; SFX.bad(); buzz(30); await settle(); await wait(180); if (G === g1) G.busy = false; return; }
     G.moves--; hud(); var tp = document.querySelector('.tip'); if (tp && G.moves < G.def.moves - 1) tp.remove();
     if (special) {
       var cells = [];
@@ -489,16 +498,16 @@ body:before{height:100lvh;bottom:auto}
         else {
           var same = allOf(oth.t);
           // ULOV sa strelom ili bombom: sve figure te vrste postaju takve posebne figure i odmah se aktiviraju
-          if (oth.sp) { same.forEach(function (p) { var x = at(p[0], p[1]); if (!x.sp && !x.lock) { x.sp = oth.sp === 3 ? 3 : 1 + Math.floor(Math.random() * 2); x.s = 1.3; } }); SFX.make(); await wait(260); if (G !== g1) return; }
+          if (oth.sp) { same.forEach(function (p) { var x = at(p[0], p[1]); if (!x.sp && !x.lock) { x.sp = oth.sp === 3 ? 3 : 1 + Math.floor(Math.random() * 2); x.s = 1.3; x.born = performance.now(); } }); G.beams.push({ k: 'c', r: col.r, c: col.c, to: same, t: performance.now() }); SFX.ulov(); await wait(330); if (G !== g1) return; }
           cells = same.map(function (p) { return [p[0], p[1]]; }); cells.push([col.r, col.c, 1]);
         }
-        G.beams.push({ k: 'c', t: performance.now() });
+        G.beams.push({ k: 'c', r: col.r, c: col.c, to: oth.sp ? null : same, all: oth.sp === 4, t: performance.now() }); if (!oth.sp || oth.sp === 4) SFX.ulov();
       } else if (isSp(a) && isSp(b)) {
         // dve posebne figure zajedno: jaci udar oko mesta spajanja
         var R = a.r, C = a.c, i2, j2, now2 = performance.now(), both3 = a.sp === 3 && b.sp === 3, mix = (a.sp === 3) !== (b.sp === 3);
         cells.push([a.r, a.c, 1]); cells.push([b.r, b.c, 1]);
-        if (both3) { for (i2 = -2; i2 <= 2; i2++) for (j2 = -2; j2 <= 2; j2++) cells.push([R + i2, C + j2]); G.beams.push({ k: 'b', r: R, c: C, t: now2 }); praise('BUM!'); }
-        else { var wd = mix ? 1 : 0; for (i2 = -wd; i2 <= wd; i2++) { for (j2 = 0; j2 < COLS; j2++) cells.push([R + i2, j2]); for (j2 = 0; j2 < ROWS; j2++) cells.push([j2, C + i2]); if (R + i2 >= 0 && R + i2 < ROWS) G.beams.push({ k: 'h', r: R + i2, t: now2 }); if (C + i2 >= 0 && C + i2 < COLS) G.beams.push({ k: 'v', c: C + i2, t: now2 }); } }
+        if (both3) { for (i2 = -2; i2 <= 2; i2++) for (j2 = -2; j2 <= 2; j2++) cells.push([R + i2, C + j2]); G.beams.push({ k: 'b', r: R, c: C, big: 1, t: now2 }); praise('BUM!'); }
+        else { var wd = mix ? 1 : 0; for (i2 = -wd; i2 <= wd; i2++) { for (j2 = 0; j2 < COLS; j2++) cells.push([R + i2, j2]); for (j2 = 0; j2 < ROWS; j2++) cells.push([j2, C + i2]); if (R + i2 >= 0 && R + i2 < ROWS) G.beams.push({ k: 'h', r: R + i2, c: C, t: now2 }); if (C + i2 >= 0 && C + i2 < COLS) G.beams.push({ k: 'v', c: C + i2, r: R, t: now2 }); } }
       } else { if (isSp(a)) cells.push([a.r, a.c]); if (isSp(b)) cells.push([b.r, b.c]); }
       await fire(cells); if (G !== g1) return;
     }
@@ -512,7 +521,7 @@ body:before{height:100lvh;bottom:auto}
       G.over = true;
       // preostali potezi se pretvaraju u bodove
       var g0 = G, w = winSave(G.score + G.moves * 60);          // napredak se cuva odmah: izlazak tokom odbrojavanja ne sme da ponisti pobedu
-      for (var i = G.moves; i > 0; i--) { G.moves--; addScore(60, null); hud(); SFX.tap(); await wait(55); if (G !== g0) return; }
+      for (var i = G.moves, i0 = i; i > 0; i--) { G.moves--; var br = Math.floor(Math.random() * ROWS), bc = Math.floor(Math.random() * COLS), bt = at(br, bc); addScore(60, br, bc, { col: LIME, sz: 0.4 }); if (bt) bt.s = 1.22; fx({ k: 'ring', x: bc + 0.5, y: br + 0.5, col: LIME, r0: 0.3, r1: 0.7, w: 0.1, dur: 300 }); burst(bc, br, LIME, 3, 0, 'star'); bump('moves'); hud(); SFX.count(i0 - i); await wait(i0 > 16 ? 55 : 75); if (G !== g0) return; }
       return winCard(w);
     }
     if (G.moves <= 0) { G.over = true; G.lost = true; return lose(); }
@@ -531,106 +540,282 @@ body:before{height:100lvh;bottom:auto}
   }
 
   /* ---------- crtanje ---------- */
-  function burst(c, r, col, n) { for (var i = 0; i < n; i++) { var an = Math.random() * 6.283, sp = 0.04 + Math.random() * 0.10; G.parts.push({ x: c + 0.5, y: r + 0.5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 0.03, t: performance.now(), c: col, z: 0.10 + Math.random() * 0.10 }); } }
-  function logoArrow(x, y, s, col) { cx.strokeStyle = col; cx.lineWidth = s * 0.14; cx.lineCap = 'butt'; cx.lineJoin = 'miter'; cx.beginPath(); cx.moveTo(x + s * 0.26, y + s * 0.26); cx.lineTo(x + s * 0.68, y + s * 0.68); cx.moveTo(x + s * 0.73, y + s * 0.30); cx.lineTo(x + s * 0.73, y + s * 0.73); cx.lineTo(x + s * 0.30, y + s * 0.73); cx.stroke(); }
-  // figura sa dubinom: senka, telo u boji, tamnija donja ivica, sjaj gore; crta se jednom po vrsti i velicini
-  var SPR = {};
+  var DIE = 300, MAXP = 260;
+  function ease(k) { return 1 - (1 - k) * (1 - k) * (1 - k); }
+  // krhotine: kvadrati, trouglovi, iverje i iskre koje se vrte i padaju
+  function burst(c, r, col, n, delay, kind) {
+    if (!G) return; if (REDUCED) n = Math.ceil(n / 3);
+    var t0 = performance.now() + (delay || 0), dk = col.charAt(0) === '#' ? shade(col, -0.3) : col;
+    for (var i = 0; i < n && G.parts.length < MAXP; i++) {
+      var an = Math.random() * 6.283, sp = 0.03 + Math.random() * 0.085;
+      G.parts.push({ x: c + 0.5 + Math.cos(an) * 0.2, y: r + 0.5 + Math.sin(an) * 0.2, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 0.04, t: t0, c: i % 5 === 4 ? '#ffffff' : i % 2 ? col : dk, z: 0.08 + Math.random() * 0.12, k: kind || (i % 3 === 0 ? 'sq' : 'tri'), rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 0.45, life: 480 + Math.random() * 300 });
+    }
+  }
+  function fx(o) { if (!G || REDUCED) return; o.t = performance.now() + (o.delay || 0); G.fx.push(o); }
+  // trenutak kad nastane posebna figura: bljesak, dva prstena, zraci i iskre
+  function bornFx(m) { m.s = 1.5; m.born = performance.now(); fx({ k: 'ring', x: m.c + 0.5, y: m.r + 0.5, col: LIME, r0: 0.3, r1: 1.25, w: 0.2, dur: 420 }); fx({ k: 'ring', x: m.c + 0.5, y: m.r + 0.5, col: '#ffffff', r0: 0.2, r1: 0.85, w: 0.1, dur: 320, delay: 70 }); fx({ k: 'rays', x: m.c + 0.5, y: m.r + 0.5, col: LIME, dur: 460 }); burst(m.c, m.r, LIME, 8, 60, 'star'); }
+  // posebne figure ciste polja redom, kako talas stize do njih
+  function stagger(all, beams) {
+    var dl = {}; if (REDUCED) return dl;
+    all.forEach(function (p) {
+      var best = -1;
+      beams.forEach(function (b) {
+        var d = -1, i;
+        if (b.k === 'h' && b.r === p[0]) d = Math.abs(p[1] - (b.c == null ? p[1] : b.c)) * 30;
+        else if (b.k === 'v' && b.c === p[1]) d = Math.abs(p[0] - (b.r == null ? p[0] : b.r)) * 30;
+        else if (b.k === 'b') { var m = Math.max(Math.abs(p[0] - b.r), Math.abs(p[1] - b.c)); if (m <= (b.big ? 2 : 1)) d = m * 45; }
+        else if (b.k === 'c' && b.r != null) { if (b.all) d = (Math.abs(p[0] - b.r) + Math.abs(p[1] - b.c)) * 24; else if (b.to) for (i = 0; i < b.to.length; i++) if (b.to[i][0] === p[0] && b.to[i][1] === p[1]) { d = Math.min(240, i * 14) + 110; break; } }
+        if (d >= 0 && (best < 0 || d < best)) best = d;
+      });
+      if (best > 0) dl[p[0] + '_' + p[1]] = best;
+    });
+    return dl;
+  }
+  function maxDl(dl) { var m = 0; for (var k in dl) if (dl[k] > m) m = dl[k]; return m; }
+  // udarni talas bombe odgurne okolne figure
+  function kick(beams, all) {
+    if (REDUCED) return; var dead = {}, now = performance.now(); all.forEach(function (p) { dead[p[0] + '_' + p[1]] = 1; });
+    beams.forEach(function (b) {
+      if (b.k !== 'b') return; var rad = b.big ? 2 : 1;
+      for (var r = b.r - rad - 2; r <= b.r + rad + 2; r++) for (var c = b.c - rad - 2; c <= b.c + rad + 2; c++) {
+        var t = at(r, c); if (!t || dead[r + '_' + c]) continue; var dr = r - b.r, dc = c - b.c, d = Math.max(Math.abs(dr), Math.abs(dc)); if (d <= rad) continue;
+        var len = Math.sqrt(dr * dr + dc * dc), f = 0.17 / (d - rad); t.kt = now + 50; t.kx = dc / len * f; t.ky = dr / len * f;
+      }
+    });
+  }
+  function logoArrow(x, y, s, col, q) { q = q || cx; q.strokeStyle = col; q.lineWidth = s * 0.14; q.lineCap = 'butt'; q.lineJoin = 'miter'; q.beginPath(); q.moveTo(x + s * 0.26, y + s * 0.26); q.lineTo(x + s * 0.68, y + s * 0.68); q.moveTo(x + s * 0.73, y + s * 0.30); q.lineTo(x + s * 0.73, y + s * 0.73); q.lineTo(x + s * 0.30, y + s * 0.73); q.stroke(); }
+  // figure su predmeti: debljina dole, okvir, lice sa prelivom, sjaj u uglu; crtaju se jednom po vrsti i velicini
+  var SPR = {}, EDGE = 0.085;
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
-  function sprite(kind, px) {
-    var key = kind + '_' + px, c = SPR[key]; if (c) return c;
-    var K_ = KINDS[kind], im = K_.img; if (!(im.complete && im.naturalWidth)) return null;
-    c = document.createElement('canvas'); c.width = c.height = px; var x = c.getContext('2d'), e = Math.max(2, Math.round(px * 0.075)), h = px - e;
-    x.fillStyle = shade(K_.bg, -0.45); x.fillRect(0, e, px, h);                       // donja ivica (debljina)
-    x.fillStyle = K_.bg; x.fillRect(0, 0, px, h);
-    x.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, 0, 0, px, h);
-    var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(0.38, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)');
+  function mk(px) { var c = document.createElement('canvas'); c.width = c.height = px; return c; }
+  function body(x, px, bg) {
+    var e = Math.max(2, Math.round(px * EDGE)), h = px - e, l = Math.max(1, Math.round(px * 0.03));
+    x.fillStyle = shade(bg, -0.6); x.fillRect(0, e, px, h);
+    x.fillStyle = shade(bg, -0.44); x.fillRect(0, h, px, Math.max(1, Math.round(e * 0.4)));
+    var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, shade(bg, 0.26)); g.addColorStop(0.55, bg); g.addColorStop(1, shade(bg, -0.2));
     x.fillStyle = g; x.fillRect(0, 0, px, h);
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(0, 0, px, Math.max(1, Math.round(px * 0.035))); x.fillRect(0, 0, Math.max(1, Math.round(px * 0.035)), h);
+    return { e: e, h: h, l: l };
+  }
+  function gloss(x, px, m) {
+    x.fillStyle = 'rgba(255,255,255,.15)'; x.beginPath(); x.moveTo(0, 0); x.lineTo(px * 0.66, 0); x.lineTo(0, m.h * 0.66); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.62)'; x.fillRect(0, 0, px, m.l); x.fillStyle = 'rgba(255,255,255,.34)'; x.fillRect(0, 0, m.l, m.h);
+    x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(px - m.l, 0, m.l, m.h); x.fillStyle = 'rgba(0,0,0,.26)'; x.fillRect(0, m.h - m.l, px, m.l);
+  }
+  function sprite(kind, px, blink) {
+    var key = kind + '_' + px + (blink ? 'b' : ''), c = SPR[key]; if (c) return c;
+    var K_ = KINDS[kind], im = blink ? K_.blink : K_.fg; if (!(im.complete && im.naturalWidth)) return null;
+    c = mk(px); var x = c.getContext('2d'), m = body(x, px, K_.bg), sz = m.h - Math.round(px * 0.05);
+    x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, m.h * 0.78, px, m.h * 0.22);
+    x.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, (px - sz) / 2, (m.h - sz) / 2, sz, sz);
+    gloss(x, px, m); SPR[key] = c; return c;
+  }
+  function ulovSprite(px) {
+    var key = 'u_' + px, c = SPR[key]; if (c) return c; c = mk(px); var x = c.getContext('2d'), m = body(x, px, LIME), i = Math.round(px * 0.075);
+    x.strokeStyle = K; x.lineWidth = Math.max(2, px * 0.04); x.strokeRect(i, i, px - i * 2, m.h - i * 2);
+    logoArrow((px - m.h) / 2, 0, m.h, K, x); gloss(x, px, m); SPR[key] = c; return c;
+  }
+  // kutija: daske, okvir i precka; ojacana (dva udarca) ima celicni okov
+  function boxSprite(hp, px) {
+    var key = 'x' + hp + '_' + px, c = SPR[key]; if (c) return c; c = mk(px); var x = c.getContext('2d'), e = Math.max(2, Math.round(px * EDGE)), h = px - e, bw = Math.round(px * 0.13), i, st = hp > 1;
+    var fr = st ? '#7d7d88' : '#8a5a2b', frd = st ? '#34343b' : '#50310f', frl = st ? '#b4b4bd' : '#b98350';
+    x.fillStyle = '#33200c'; x.fillRect(0, e, px, h);
+    for (i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#c68b4d' : '#b47839'; x.fillRect(0, Math.round(i * h / 4), px, Math.ceil(h / 4)); x.fillStyle = 'rgba(60,34,10,.55)'; x.fillRect(0, Math.round((i + 1) * h / 4) - 1, px, 1); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(0, Math.round(i * h / 4), px, 1); }
+    x.strokeStyle = frd; x.lineWidth = bw + 2; x.beginPath(); x.moveTo(bw, bw); x.lineTo(px - bw, h - bw); x.stroke(); x.strokeStyle = fr; x.lineWidth = bw - 2; x.stroke();
+    x.fillStyle = fr; x.fillRect(0, 0, px, bw); x.fillRect(0, h - bw, px, bw); x.fillRect(0, 0, bw, h); x.fillRect(px - bw, 0, bw, h);
+    x.strokeStyle = frd; x.lineWidth = Math.max(1, px * 0.02); x.strokeRect(bw, bw, px - bw * 2, h - bw * 2); x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, px - x.lineWidth, h - x.lineWidth);
+    x.fillStyle = frl; x.fillRect(0, 0, px, Math.max(1, Math.round(px * 0.03)));
+    var nz = Math.max(2, Math.round(px * 0.05)), no = Math.round((bw - nz) / 2); x.fillStyle = st ? '#f4f4f0' : '#e7cfa8'; [[no, no], [px - no - nz, no], [no, h - no - nz], [px - no - nz, h - no - nz]].forEach(function (p) { x.fillRect(p[0], p[1], nz, nz); });
+    if (st) { x.fillStyle = '#7d7d88'; x.fillRect(Math.round(px * 0.42), 0, Math.round(px * 0.16), h); x.fillStyle = '#34343b'; x.fillRect(Math.round(px * 0.42), 0, 1, h); x.fillRect(Math.round(px * 0.58) - 1, 0, 1, h); x.fillStyle = '#f4f4f0'; x.fillRect(Math.round(px * 0.5 - nz / 2), Math.round(h * 0.5 - nz / 2), nz, nz); }
     SPR[key] = c; return c;
   }
-  function drawTile(t, now) {
-    var pad = Math.max(2, Math.round(cs * 0.055)), s = t.s, a = t.a;
-    if (t.dying) { var k = Math.min(1, (now - t.dying) / 170); s = 1 - k * k; a = 1 - k; }
+  // lanac: dve dijagonale od karika i katanac u sredini
+  function lockSprite(px) {
+    var key = 'l_' + px, c = SPR[key]; if (c) return c; c = mk(px); var x = c.getContext('2d'), h = px * (1 - EDGE), L = px * 0.16, T = px * 0.085;
+    x.fillStyle = 'rgba(11,11,12,.12)'; x.fillRect(0, 0, px, h);
+    function chain(x0, y0, x1, y1) { var len = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), n = Math.round(len / (L * 0.72)), an = Math.atan2(y1 - y0, x1 - x0), i; for (i = 0; i < n; i++) { var k = (i + 0.5) / n; x.save(); x.translate(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); x.rotate(an); if (i % 2) { x.fillStyle = K; x.fillRect(-L * 0.42, -T * 0.34, L * 0.84, T * 0.68); x.fillStyle = '#9a9aa4'; x.fillRect(-L * 0.34, -T * 0.16, L * 0.68, T * 0.32); } else { x.strokeStyle = K; x.lineWidth = px * 0.06; x.strokeRect(-L / 2, -T / 2, L, T); x.strokeStyle = '#e4e4de'; x.lineWidth = px * 0.028; x.strokeRect(-L / 2, -T / 2, L, T); } x.restore(); } }
+    chain(0, 0, px, h); chain(px, 0, 0, h);
+    var bw = px * 0.26, bh = px * 0.2, bx = px - bw - px * 0.07, by = h - bh - px * 0.07;
+    x.strokeStyle = K; x.lineWidth = px * 0.1; x.strokeRect(bx + bw * 0.22, by - bh * 0.6, bw * 0.56, bh); x.strokeStyle = '#e4e4de'; x.lineWidth = px * 0.05; x.strokeRect(bx + bw * 0.22, by - bh * 0.6, bw * 0.56, bh);
+    x.fillStyle = K; x.fillRect(bx - 2, by - 2, bw + 4, bh + 4); x.fillStyle = '#e4e4de'; x.fillRect(bx, by, bw, bh); x.fillStyle = '#9a9aa4'; x.fillRect(bx, by + bh * 0.72, bw, bh * 0.28); x.fillStyle = K; x.fillRect(px / 2 - px * 0.03, by + bh * 0.26, px * 0.06, bh * 0.4);
+    SPR[key] = c; return c;
+  }
+  function iceCell(q, x, y, s, n) {
+    q.fillStyle = n > 1 ? '#3f7f9c' : '#2a566b'; q.fillRect(x, y, s, s);
+    q.fillStyle = n > 1 ? 'rgba(191,233,255,.42)' : 'rgba(191,233,255,.24)'; q.beginPath(); q.moveTo(x, y); q.lineTo(x + s * 0.6, y); q.lineTo(x, y + s * 0.6); q.fill();
+    q.fillStyle = 'rgba(8,30,42,.35)'; q.beginPath(); q.moveTo(x + s, y + s); q.lineTo(x + s * 0.5, y + s); q.lineTo(x + s, y + s * 0.5); q.fill();
+    q.strokeStyle = '#bfe9ff'; q.lineWidth = n > 1 ? Math.max(3, s * 0.07) : Math.max(1.5, s * 0.035); q.strokeRect(x + q.lineWidth / 2 + 1, y + q.lineWidth / 2 + 1, s - q.lineWidth - 2, s - q.lineWidth - 2);
+  }
+  // tabla se crta jednom u pomocno platno: okvir u boji zone, usek i polja sa blagom dubinom
+  var BG = null, BGK = '';
+  function boardBg() {
+    var zc = G.zc || LIME, key = [cv.width, cv.height, cs, ox, oy, stW, zc].join('|'); if (BG && BGK === key) return BG;
+    BG = BG || document.createElement('canvas'); BGK = key; BG.width = cv.width; BG.height = cv.height; var x = BG.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // kad tabla zauzima celu sirinu, okvir ide do ivica (ista linija kao traka iznad i dugmad ispod)
+    var fr = Math.max(4, Math.round(cs * 0.09)), wide = ox <= 16 && oy >= ox, fy = wide ? ox : fr, fx0 = wide ? 0 : ox - fr, fw = wide ? stW : cs * COLS + fr * 2, fy0 = oy - fy, fh = cs * ROWS + fy * 2, r, c, lip = Math.max(2, Math.round(fy * 0.28));
+    if (!wide) { x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(fx0 + 5, fy0 + 9, fw, fh); }
+    x.fillStyle = shade(zc, -0.58); x.fillRect(fx0, fy0, fw, fh);
+    x.fillStyle = shade(zc, -0.76); x.fillRect(fx0, fy0 + fh - lip, fw, lip); x.fillRect(fx0 + fw - 1, fy0, 1, fh);
+    x.fillStyle = zc; x.fillRect(fx0, fy0, fw, 3);
+    x.fillStyle = '#08080c'; x.fillRect(ox - 2, oy - 2, cs * COLS + 4, cs * ROWS + 4);
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      var X = ox + c * cs, Y = oy + r * cs; x.fillStyle = (r + c) % 2 ? '#22232d' : '#2a2b37'; x.fillRect(X, Y, cs, cs);
+      x.fillStyle = 'rgba(0,0,0,.34)'; x.fillRect(X, Y, cs, 2); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(X, Y + 2, 2, cs - 2);
+      x.fillStyle = 'rgba(255,255,255,.055)'; x.fillRect(X, Y + cs - 1, cs, 1); x.fillRect(X + cs - 1, Y, 1, cs);
+    }
+    x.globalAlpha = 0.06; x.fillStyle = zc; x.fillRect(ox, oy, cs * COLS, cs * ROWS); x.globalAlpha = 1;
+    return BG;
+  }
+  var shx = 0, shy = 0;
+  function tf() { cx.setTransform(dpr, 0, 0, dpr, dpr * shx, dpr * shy); }
+  function drawTile(t, now, lift) {
+    var pad = Math.max(2, Math.round(cs * 0.055)), bs = cs - pad * 2, s = t.s, a = 1, fl = 0, px = t.x, py = t.y, sqx = 1, sqy = 1, rot = 0, k, q;
     if (t.s > 1) t.s = Math.max(1, t.s - 0.03);
-    if (!t.dying && !REDUCED && t.s === 1) s = 1 + 0.018 * Math.sin(now / 520 + t.id * 1.7);   // figure lagano disu
-    var sqy = t.sq > 0 ? 1 - 0.14 * Math.sin(Math.min(1, t.sq) * Math.PI) : 1; if (t.sq > 0) t.sq = Math.max(0, t.sq - 0.09);
-    var x = ox + t.x * cs, y = oy + t.y * cs, w = (cs - pad * 2) * s, h = (cs - pad * 2) * s * sqy;
-    var dx = x + cs / 2 - w / 2, dy = y + cs - pad - h - (cs - pad * 2) * (1 - s) / 2;
+    if (t.dying) {
+      if (now >= t.dying) { k = Math.min(1, (now - t.dying) / DIE); if (k < 0.3) { q = k / 0.3; s = 1 + 0.18 * q; fl = q; } else { q = (k - 0.3) / 0.7; s = 1.18 * (1 - q * q); a = 1 - q * q * q; fl = 1 - q; } if (t.to) { q = k * k; px += (t.to.c - px) * q; py += (t.to.r - py) * q; } }
+    } else if (!REDUCED) {
+      if (t.y < t.r - 0.001 && t.vy > 0.06) { sqy = 1 + Math.min(0.14, t.vy * 0.26); sqx = 1 - (sqy - 1) * 0.7; }
+      else if (t.land) { k = (now - t.land) / 380; if (k >= 1) t.land = 0; else { sqy = 1 - 0.2 * t.lv * Math.exp(-4.2 * k) * Math.cos(k * 12.5); sqx = 1 + (1 - sqy) * 0.6; py -= 0.07 * t.lv * Math.sin(Math.min(1, k * 1.7) * 3.1416); } }
+      else if (s === 1 && !lift) s = 1 + 0.012 * Math.sin(now / 560 + t.id * 1.7);
+      if (t.wob) { k = (now - t.wob) / 340; if (k >= 1) t.wob = 0; else if (k > 0) px += Math.sin(k * 18.85) * (1 - k) * 0.09; }
+      if (t.kt) { k = (now - t.kt) / 380; if (k >= 1) t.kt = 0; else if (k > 0) { q = Math.sin(k * 3.1416) * (1 - k * 0.5); px += t.kx * q; py += t.ky * q; } }
+      if (t.wig) { k = (now - t.wig) / 640; if (k >= 1) t.wig = 0; else rot = Math.sin(k * 15.7) * (1 - k) * 0.11; }
+      if (G.hint && !G.busy && (G.hint[0] === t || G.hint[1] === t)) { var o = G.hint[0] === t ? G.hint[1] : G.hint[0]; q = Math.pow(Math.abs(Math.sin(now / 340)), 2) * 0.11; px += (o.c - t.c) * q; py += (o.r - t.r) * q; }
+    }
+    if (lift) s *= 1.1;
+    var w = bs * s * sqx, h = bs * s * sqy, dx = ox + px * cs + cs / 2 - w / 2, dy = oy + py * cs + cs - pad - h - bs * (1 - s) / 2, fh = h * (1 - EDGE);
+    if (rot) { cx.translate(dx + w / 2, dy + h / 2); cx.rotate(rot); dx = -w / 2; dy = -h / 2; }
+    cx.globalAlpha = a * (lift ? 0.5 : 0.36); cx.fillStyle = '#000'; cx.fillRect(dx + (lift ? 4 : 2), dy + (lift ? 9 : 4), w, h);
     cx.globalAlpha = a;
-    if (t.sp === 5) {
-      cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(dx + 2, dy + 4, w, h); var e5 = Math.max(2, Math.round(w * 0.075));
-      cx.fillStyle = '#4a2f14'; cx.fillRect(dx, dy + e5, w, h - e5); cx.fillStyle = t.hp > 1 ? '#6f6f76' : '#a9713a'; cx.fillRect(dx, dy, w, h - e5);
-      cx.fillStyle = t.hp > 1 ? '#8c8c94' : '#c98a4b'; var pw = w / 3; cx.fillRect(dx + 2, dy + 2, pw - 3, h - e5 - 4); cx.fillRect(dx + pw + 1, dy + 2, pw - 2, h - e5 - 4); cx.fillRect(dx + pw * 2 + 1, dy + 2, pw - 3, h - e5 - 4);
-      cx.strokeStyle = t.hp > 1 ? '#3c3c42' : '#5c3a17'; cx.lineWidth = Math.max(2, w * 0.07); cx.beginPath(); cx.moveTo(dx + 3, dy + 3); cx.lineTo(dx + w - 3, dy + h - e5 - 3); cx.moveTo(dx + w - 3, dy + 3); cx.lineTo(dx + 3, dy + h - e5 - 3); cx.stroke(); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - e5 - cx.lineWidth);
+    var spx = Math.round(bs * dpr), im;
+    if (t.sp === 5) im = boxSprite(t.hp > 1 ? 2 : 1, spx);
+    else if (t.sp === 4) im = ulovSprite(spx);
+    else { im = !t.dying && !REDUCED && ((now + t.id * 733) % (3400 + (t.id % 7) * 530)) < 130 ? sprite(t.t, spx, true) : null; im = im || sprite(t.t, spx, false); }
+    if (im) cx.drawImage(im, dx, dy, w, h); else if (KINDS[t.t]) { cx.fillStyle = KINDS[t.t].bg; cx.fillRect(dx, dy, w, h); }
+    if (t.sp === 4 && !t.dying) {                                                   // ULOV: sjaj koji prelazi preko figure i okvir koji pulsira
+      var sw = ((now / 1100 + t.id * 0.37) % 1.9) * w; if (sw < w * 0.84 && !REDUCED) { cx.fillStyle = 'rgba(255,255,255,.5)'; cx.fillRect(dx + sw, dy, w * 0.14, fh); cx.fillRect(dx + sw + w * 0.19, dy, w * 0.04, fh); }
+      cx.strokeStyle = 'rgba(244,244,240,' + (0.3 + 0.55 * (0.5 + 0.5 * Math.sin(now / 220))).toFixed(2) + ')'; cx.lineWidth = 3; cx.strokeRect(dx + 1.5, dy + 1.5, w - 3, fh - 3);
+    } else if (t.sp === 1 || t.sp === 2) {                                           // strela: pruge u smeru udara, limeta okvir i vrhovi strele
+      var lw = Math.max(3, w * 0.07), pu = REDUCED ? 0 : (0.5 + 0.5 * Math.sin(now / 190 + t.id)) * w * 0.05, cxm = dx + w / 2, cym = dy + fh / 2, ah = w * 0.2, ad = w * 0.25, i2, sg;
+      cx.fillStyle = 'rgba(255,255,255,.3)';
+      if (t.sp === 1) { cx.fillRect(dx, dy + fh * 0.17, w, fh * 0.085); cx.fillRect(dx, dy + fh * 0.745, w, fh * 0.085); } else { cx.fillRect(dx + w * 0.17, dy, w * 0.085, fh); cx.fillRect(dx + w * 0.745, dy, w * 0.085, fh); }
+      cx.strokeStyle = LIME; cx.lineWidth = lw; cx.strokeRect(dx + lw / 2, dy + lw / 2, w - lw, fh - lw);
+      cx.fillStyle = LIME; cx.strokeStyle = K; cx.lineWidth = Math.max(1.5, w * 0.035); cx.lineJoin = 'miter';
+      for (i2 = 0; i2 < 2; i2++) { sg = i2 ? 1 : -1; cx.beginPath(); if (t.sp === 1) { cx.moveTo(cxm + sg * (w / 2 + pu), cym); cx.lineTo(cxm + sg * (w / 2 - ad + pu), cym - ah); cx.lineTo(cxm + sg * (w / 2 - ad + pu), cym + ah); } else { cx.moveTo(cxm, cym + sg * (fh / 2 + pu)); cx.lineTo(cxm - ah, cym + sg * (fh / 2 - ad + pu)); cx.lineTo(cxm + ah, cym + sg * (fh / 2 - ad + pu)); } cx.closePath(); cx.fill(); cx.stroke(); }
+    } else if (t.sp === 3) {                                                         // bomba: crn okvir, limeta uglovi i prsten koji se siri
+      var bw3 = Math.max(3, w * 0.085), cq = w * 0.24, pp = REDUCED ? 0 : (now / 760 + t.id * 0.31) % 1;
+      cx.strokeStyle = K; cx.lineWidth = bw3; cx.strokeRect(dx + bw3 / 2, dy + bw3 / 2, w - bw3, fh - bw3);
+      cx.fillStyle = LIME; cx.fillRect(dx, dy, cq, bw3); cx.fillRect(dx, dy, bw3, cq); cx.fillRect(dx + w - cq, dy, cq, bw3); cx.fillRect(dx + w - bw3, dy, bw3, cq); cx.fillRect(dx, dy + fh - bw3, cq, bw3); cx.fillRect(dx, dy + fh - cq, bw3, cq); cx.fillRect(dx + w - cq, dy + fh - bw3, cq, bw3); cx.fillRect(dx + w - bw3, dy + fh - cq, bw3, cq);
+      var bz = w * 0.3, bx3 = dx + w - bz, by3 = dy + fh - bz; cx.fillStyle = K; cx.fillRect(bx3, by3, bz, bz); cx.fillStyle = LIME; var cz = bz * (0.3 + 0.12 * Math.sin(now / 140 + t.id)); cx.fillRect(bx3 + bz / 2 - cz / 2, by3 + bz / 2 - cz / 2, cz, cz); cx.fillRect(bx3 + bz / 2 - bz * 0.36, by3 + bz / 2 - bz * 0.05, bz * 0.72, bz * 0.1); cx.fillRect(bx3 + bz / 2 - bz * 0.05, by3 + bz / 2 - bz * 0.36, bz * 0.1, bz * 0.72);
+      if (pp) { cx.globalAlpha = a * (1 - pp) * 0.75; cx.strokeStyle = LIME; cx.lineWidth = 2; var pe = pp * w * 0.1; cx.strokeRect(dx - pe, dy - pe, w + pe * 2, fh + pe * 2); cx.globalAlpha = a; }
     }
-    else if (t.sp === 4) { cx.fillStyle = LIME; cx.fillRect(dx, dy, w, h); logoArrow(dx, dy, w, K); var pl = 0.5 + 0.5 * Math.sin(now / 220); cx.strokeStyle = 'rgba(244,244,240,' + (0.35 + 0.5 * pl) + ')'; cx.lineWidth = 3; cx.strokeRect(dx + 1.5, dy + 1.5, w - 3, h - 3); }
-    else {
-      var sp = sprite(t.t, Math.round((cs - pad * 2) * dpr)); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(dx + 2, dy + 4, w, h);
-      if (sp) cx.drawImage(sp, dx, dy, w, h); else { cx.fillStyle = KINDS[t.t].bg; cx.fillRect(dx, dy, w, h); }
-      if (t.sp) {
-        cx.strokeStyle = LIME; cx.lineWidth = Math.max(3, cs * 0.075); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - cx.lineWidth);
-        cx.fillStyle = K; var b = cs * 0.34, bx = dx + w - b, by = dy + h - b; cx.fillRect(bx, by, b, b); cx.fillStyle = LIME; cx.strokeStyle = LIME; cx.lineWidth = Math.max(2, cs * 0.045);
-        var mx = bx + b / 2, my = by + b / 2, q = b * 0.30;
-        cx.beginPath();
-        if (t.sp === 1) { cx.moveTo(mx - q, my); cx.lineTo(mx + q, my); cx.moveTo(mx - q + q * .5, my - q * .5); cx.lineTo(mx - q, my); cx.lineTo(mx - q + q * .5, my + q * .5); cx.moveTo(mx + q - q * .5, my - q * .5); cx.lineTo(mx + q, my); cx.lineTo(mx + q - q * .5, my + q * .5); cx.stroke(); }
-        else if (t.sp === 2) { cx.moveTo(mx, my - q); cx.lineTo(mx, my + q); cx.moveTo(mx - q * .5, my - q + q * .5); cx.lineTo(mx, my - q); cx.lineTo(mx + q * .5, my - q + q * .5); cx.moveTo(mx - q * .5, my + q - q * .5); cx.lineTo(mx, my + q); cx.lineTo(mx + q * .5, my + q - q * .5); cx.stroke(); }
-        else { cx.arc(mx, my, q * 0.8, 0, 6.3); cx.fill(); }
-      }
-    }
-    if (t.lock) { cx.strokeStyle = '#0b0b0c'; cx.lineWidth = Math.max(4, w * 0.13); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - cx.lineWidth); cx.strokeStyle = '#d9d9d4'; cx.lineWidth = Math.max(2, w * 0.06); cx.setLineDash([w * 0.11, w * 0.07]); cx.strokeRect(dx + w * 0.065, dy + w * 0.065, w - w * 0.13, h - w * 0.13); cx.beginPath(); cx.moveTo(dx + w * 0.1, dy + h * 0.1); cx.lineTo(dx + w * 0.9, dy + h * 0.9); cx.moveTo(dx + w * 0.9, dy + h * 0.1); cx.lineTo(dx + w * 0.1, dy + h * 0.9); cx.stroke(); cx.setLineDash([]); }
-    cx.globalAlpha = 1;
+    if (t.lock) cx.drawImage(lockSprite(spx), dx, dy, w, h);
+    if (t.born) { k = (now - t.born) / 380; if (k >= 1) t.born = 0; else fl = Math.max(fl, 1 - k); }
+    if (fl > 0) { cx.globalAlpha = a * fl * 0.85; cx.fillStyle = '#fff'; cx.fillRect(dx, dy, w, fh); }
+    cx.globalAlpha = 1; if (rot) tf();
+  }
+  function beamLine(hz, row, org, k) {                                                 // strela koja prolece red ili kolonu u oba smera
+    var n = hz ? COLS : ROWS, kk = Math.min(1, k * 1.6), reach = kk * n, th = cs * 0.5 * (1 - k * 0.75), fade = 1 - k, a0 = Math.max(0, org - reach), a1 = Math.min(n, org + reach), mid = (hz ? oy : ox) + (row + 0.5) * cs, o0 = hz ? ox : oy, i, sg, hp, R = function (p, q, l, t) { if (hz) cx.fillRect(o0 + p * cs, mid + q, l * cs, t); else cx.fillRect(mid + q, o0 + p * cs, t, l * cs); };
+    cx.globalAlpha = 0.5 * fade; cx.fillStyle = LIME; R(a0, -th / 2, a1 - a0, th);
+    cx.globalAlpha = 0.95 * fade; cx.fillStyle = '#fff'; R(a0, -th * 0.15, a1 - a0, th * 0.3);
+    if (kk >= 1) return; cx.globalAlpha = 1;
+    for (i = 0; i < 2; i++) { sg = i ? 1 : -1; hp = o0 + (org + sg * reach) * cs; cx.fillStyle = LIME; cx.beginPath(); if (hz) { cx.moveTo(hp + sg * cs * 0.5, mid); cx.lineTo(hp - sg * cs * 0.12, mid - cs * 0.4); cx.lineTo(hp - sg * cs * 0.12, mid + cs * 0.4); } else { cx.moveTo(mid, hp + sg * cs * 0.5); cx.lineTo(mid - cs * 0.4, hp - sg * cs * 0.12); cx.lineTo(mid + cs * 0.4, hp - sg * cs * 0.12); } cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); if (hz) { cx.moveTo(hp + sg * cs * 0.3, mid); cx.lineTo(hp - sg * cs * 0.12, mid - cs * 0.17); cx.lineTo(hp - sg * cs * 0.12, mid + cs * 0.17); } else { cx.moveTo(mid, hp + sg * cs * 0.3); cx.lineTo(mid - cs * 0.17, hp - sg * cs * 0.12); cx.lineTo(mid + cs * 0.17, hp - sg * cs * 0.12); } cx.fill(); }
   }
   var last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
     if (!G || !$('s-game').classList.contains('on')) { last = now; return; }
-    var dt = Math.min(34, now - last) / 16.67; last = now;
+    var dt = Math.min(34, now - last) / 16.67, r, c, t, k; last = now;
     // kretanje figura
-    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
-      var t = G.g[r][c]; if (!t) continue;
-      if (t.y < t.r - 0.001) { t.vy = Math.min(0.55, t.vy + 0.035 * dt); t.y += t.vy * dt; if (t.y >= t.r) { t.y = t.r; if (t.vy > 0.2) t.sq = 1; t.vy = 0; } }
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
+      t = G.g[r][c]; if (!t) continue;
+      if (t.y < t.r - 0.001) { t.vy = Math.min(0.55, t.vy + 0.035 * dt); t.y += t.vy * dt; if (t.y >= t.r) { t.y = t.r; if (t.vy > 0.12) { t.land = now; t.lv = Math.min(1, t.vy / 0.42); if (t.vy > 0.3 && now - landT > 70) { landT = now; SFX.land(); } } t.vy = 0; } }
       else if (t.y > t.r + 0.001) { t.y += (t.r - t.y) * Math.min(1, 0.34 * dt); if (Math.abs(t.y - t.r) < 0.02) t.y = t.r; }
       if (Math.abs(t.x - t.c) > 0.001) { t.x += (t.c - t.x) * Math.min(1, 0.34 * dt); if (Math.abs(t.x - t.c) < 0.02) t.x = t.c; }
       if (REDUCED) { t.x = t.c; t.y = t.r; }
     }
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
-    var sh = G.shake; if (sh > 0.4 && !REDUCED) { cx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); G.shake *= 0.86; } else G.shake = 0;
-    // okvir table
-    // kad tabla zauzima celu sirinu, okvir ide do ivica (ista linija kao traka iznad i dugmad ispod)
-    var fr = Math.max(4, Math.round(cs * 0.09)), wide = ox <= 16 && oy >= ox, fy = wide ? ox : fr, fx0 = wide ? 0 : ox - fr, fw = wide ? stW : cs * COLS + fr * 2;
-    if (!wide) { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(fx0 + 4, oy - fy + 8, fw, cs * ROWS + fy * 2); }
-    cx.fillStyle = shade(G.zc || '#c8ff2e', -0.62); cx.fillRect(fx0, oy - fy, fw, cs * ROWS + fy * 2);
-    cx.fillStyle = G.zc || '#c8ff2e'; cx.fillRect(fx0, oy - fy, fw, 3); cx.fillStyle = '#1b1c23'; cx.fillRect(ox - 1, oy - 1, cs * COLS + 2, cs * ROWS + 2);
-    // polja
-    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
-      cx.fillStyle = (r + c) % 2 ? '#262731' : '#2e2f3a'; cx.fillRect(ox + c * cs, oy + r * cs, cs, cs);
-      var ic = G.ice[r + '_' + c]; if (ic) { cx.fillStyle = ic > 1 ? '#3d6a80' : '#274857'; cx.fillRect(ox + c * cs, oy + r * cs, cs, cs); cx.strokeStyle = '#bfe9ff'; cx.lineWidth = ic > 1 ? 3 : 1.5; cx.strokeRect(ox + c * cs + 2, oy + r * cs + 2, cs - 4, cs - 4); }
-    }
-    cx.save(); cx.beginPath(); cx.rect(ox, oy, cs * COLS, cs * ROWS); cx.clip();
-    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { t = G.g[r][c]; if (t && t !== G.sel) drawTile(t, now); }
+    // u mirovanju se poneka figura zanjise
+    if (!REDUCED && !G.busy && !G.over && now > G.idleT) { if (G.idleT) { t = G.g[Math.floor(Math.random() * ROWS)][Math.floor(Math.random() * COLS)]; if (t && t.sp !== 5 && !t.lock && t !== G.sel) t.wig = now; } G.idleT = now + 1500 + Math.random() * 2200; }
+    var sh = G.shake; if (sh > 0.4 && !REDUCED) { shx = (Math.random() - 0.5) * sh; shy = (Math.random() - 0.5) * sh; G.shake *= 0.86; } else { G.shake = 0; shx = shy = 0; }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); tf();
+    cx.drawImage(boardBg(), 0, 0, cv.width / dpr, cv.height / dpr);
+    var bw = cs * COLS, bh = cs * ROWS, key, ic;
+    for (key in G.ice) { ic = key.split('_'); iceCell(cx, ox + ic[1] * cs, oy + ic[0] * cs, cs, G.ice[key]); }
+    cx.save(); cx.beginPath(); cx.rect(ox, oy, bw, bh); cx.clip();
+    G.dying = G.dying.filter(function (d) { return now - d.dying < DIE; });
     G.dying.forEach(function (d) { drawTile(d, now); });
-    cx.restore();
-    // izabrana figura i predlog poteza
-    if (G.sel) { var st = G.sel, pl = 1 + 0.06 * Math.sin(now / 110); st.s = pl; drawTile(st, now); st.s = 1; cx.strokeStyle = W; cx.lineWidth = 3; cx.strokeRect(ox + st.x * cs + 1.5, oy + st.y * cs + 1.5, cs - 3, cs - 3); }
-    if (!G.busy && !G.over && !G.sel && now - G.hintT > 5000) { if (!G.hint) G.hint = findMove(); if (G.hint) { var al = 0.35 + 0.35 * Math.sin(now / 160); cx.strokeStyle = 'rgba(200,255,46,' + al + ')'; cx.lineWidth = 3; G.hint.forEach(function (h) { cx.strokeRect(ox + h.c * cs + 2, oy + h.r * cs + 2, cs - 4, cs - 4); });
+    var mov = [];
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { t = G.g[r][c]; if (!t || t === G.sel) continue; if (Math.abs(t.x - t.c) > 0.001 || t.s > 1.01) mov.push(t); else drawTile(t, now); }
+    mov.forEach(function (m) { drawTile(m, now); });
+    cx.restore(); tf();
+    // inje preko figure na zaledjenom polju
+    cx.fillStyle = 'rgba(223,244,255,.82)';
+    for (key in G.ice) { ic = key.split('_'); var ix = ox + ic[1] * cs, iy = oy + ic[0] * cs, iz = cs * (G.ice[key] > 1 ? 0.3 : 0.2); cx.beginPath(); cx.moveTo(ix, iy); cx.lineTo(ix + iz, iy); cx.lineTo(ix, iy + iz); cx.moveTo(ix + cs, iy); cx.lineTo(ix + cs - iz, iy); cx.lineTo(ix + cs, iy + iz); cx.moveTo(ix, iy + cs); cx.lineTo(ix + iz, iy + cs); cx.lineTo(ix, iy + cs - iz); cx.moveTo(ix + cs, iy + cs); cx.lineTo(ix + cs - iz, iy + cs); cx.lineTo(ix + cs, iy + cs - iz); cx.fill(); }
+    // izabrana figura (uvecana pod prstom) i predlog poteza
+    if (G.sel) { var st = G.sel; cx.strokeStyle = 'rgba(244,244,240,.9)'; cx.lineWidth = 3; cx.strokeRect(ox + st.c * cs + 1.5, oy + st.r * cs + 1.5, cs - 3, cs - 3); drawTile(st, now, true); }
+    if (!G.busy && !G.over && !G.sel && now - G.hintT > 5000) { if (!G.hint) G.hint = findMove(); if (G.hint) { var al = 0.4 + 0.4 * Math.sin(now / 170); cx.strokeStyle = 'rgba(200,255,46,' + al.toFixed(2) + ')'; cx.lineWidth = 3; G.hint.forEach(function (h) { cx.strokeRect(ox + h.c * cs + 2, oy + h.r * cs + 2, cs - 4, cs - 4); });
       if (G.tut && G.moves === G.def.moves) { var ph = (now % 1500) / 1500, kq = ph < 0.6 ? ph / 0.6 : 1, ea = kq * kq * (3 - 2 * kq), A0 = G.hint[0], B0 = G.hint[1], hx = ox + (A0.c + (B0.c - A0.c) * ea + 0.5) * cs, hy = oy + (A0.r + (B0.r - A0.r) * ea + 0.5) * cs; cx.globalAlpha = ph > 0.85 ? (1 - ph) / 0.15 : 1; cx.fillStyle = 'rgba(11,11,12,.55)'; cx.beginPath(); cx.arc(hx + 2, hy + 4, cs * 0.26, 0, 6.3); cx.fill(); cx.fillStyle = W; cx.beginPath(); cx.arc(hx, hy, cs * 0.24, 0, 6.3); cx.fill(); cx.strokeStyle = K; cx.lineWidth = 3; cx.stroke(); cx.globalAlpha = 1; } } }
-    // zraci posebnih figura
-    G.beams = G.beams.filter(function (b) { return now - b.t < 320; });
-    G.beams.forEach(function (b) { var k = (now - b.t) / 320; cx.globalAlpha = 1 - k; cx.fillStyle = LIME;
-      if (b.k === 'h') cx.fillRect(ox, oy + b.r * cs + cs * (0.5 - 0.5 * (1 - k)) , cs * COLS, cs * (1 - k));
-      else if (b.k === 'v') cx.fillRect(ox + b.c * cs + cs * (0.5 - 0.5 * (1 - k)), oy, cs * (1 - k), cs * ROWS);
-      else if (b.k === 'b') { var e = cs * (0.5 + 1.4 * k); cx.lineWidth = cs * 0.3 * (1 - k); cx.strokeStyle = LIME; cx.strokeRect(ox + (b.c + 0.5) * cs - e, oy + (b.r + 0.5) * cs - e, e * 2, e * 2); }
-      else { cx.globalAlpha = 0.28 * (1 - k); cx.fillRect(ox, oy, cs * COLS, cs * ROWS); }
-      cx.globalAlpha = 1; });
-    // cestice i brojevi
-    G.parts = G.parts.filter(function (p) { return now - p.t < 620; });
-    G.parts.forEach(function (p) { var k = (now - p.t) / 620; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.006 * dt; cx.globalAlpha = 1 - k; cx.fillStyle = p.c; var z = p.z * cs * (1 - k * 0.5); cx.fillRect(ox + p.x * cs - z / 2, oy + p.y * cs - z / 2, z, z); });
-    cx.globalAlpha = 1;
-    G.floats = G.floats.filter(function (f) { return now - f.t < 900; });
-    cx.font = '400 ' + Math.round(cs * 0.52) + 'px Anton, Impact, sans-serif'; cx.textAlign = 'center';
-    G.floats.forEach(function (f) { var k = (now - f.t) / 900; cx.globalAlpha = 1 - k * k; cx.lineWidth = 4; cx.strokeStyle = K; var fx = ox + (f.x + 0.5) * cs, fy = oy + (f.y + 0.4) * cs - k * cs * 0.9; cx.strokeText(f.txt, fx, fy); cx.fillStyle = W; cx.fillText(f.txt, fx, fy); });
-    cx.globalAlpha = 1;
+    // udari posebnih figura: strela prolece, bomba baca talas, ULOV salje zrake
+    G.beams = G.beams.filter(function (b) { return now - b.t < (b.k === 'c' ? 640 : 460); });
+    if (G.beams.length) {
+      cx.save(); cx.beginPath(); cx.rect(ox, oy, bw, bh); cx.clip();
+      G.beams.forEach(function (b) {
+        var k = (now - b.t) / (b.k === 'c' ? 640 : 460); if (k < 0) return;
+        if (b.k === 'h') beamLine(true, b.r, (b.c == null ? COLS / 2 - 0.5 : b.c) + 0.5, k);
+        else if (b.k === 'v') beamLine(false, b.c, (b.r == null ? ROWS / 2 - 0.5 : b.r) + 0.5, k);
+        else if (b.k === 'b') {
+          var rad = b.big ? 2.5 : 1.5, X = ox + (b.c + 0.5) * cs, Y = oy + (b.r + 0.5) * cs, e = cs * (0.4 + (rad + 1) * ease(k));
+          if (k < 0.35) { cx.globalAlpha = 0.75 * (1 - k / 0.35); cx.fillStyle = '#fff'; cx.fillRect(X - rad * cs, Y - rad * cs, rad * 2 * cs, rad * 2 * cs); }
+          cx.globalAlpha = 1 - k; cx.strokeStyle = LIME; cx.lineWidth = cs * 0.36 * (1 - k) + 1; cx.strokeRect(X - e, Y - e, e * 2, e * 2);
+          cx.strokeStyle = '#fff'; cx.lineWidth = cs * 0.1 * (1 - k) + 1; cx.strokeRect(X - e * 0.7, Y - e * 0.7, e * 1.4, e * 1.4);
+        } else {
+          cx.globalAlpha = 0.24 * (1 - k); cx.fillStyle = LIME; cx.fillRect(ox, oy, bw, bh);
+          if (b.r == null) return; var X0 = ox + (b.c + 0.5) * cs, Y0 = oy + (b.r + 0.5) * cs;
+          if (b.all) { var ee = cs * 9 * ease(k); cx.globalAlpha = 1 - k; cx.strokeStyle = LIME; cx.lineWidth = cs * 0.5 * (1 - k) + 1; cx.strokeRect(X0 - ee, Y0 - ee, ee * 2, ee * 2); cx.strokeStyle = '#fff'; cx.lineWidth = cs * 0.14 * (1 - k) + 1; cx.strokeRect(X0 - ee * 0.8, Y0 - ee * 0.8, ee * 1.6, ee * 1.6); }
+          else if (b.to) b.to.forEach(function (p, i) {
+            var kb = (now - b.t - Math.min(240, i * 14)) / 330; if (kb < 0 || kb > 1) return;
+            var X1 = ox + (p[1] + 0.5) * cs, Y1 = oy + (p[0] + 0.5) * cs, g = Math.min(1, kb * 3), mx = (X0 + X1) / 2 + Math.sin(i * 12.9) * cs * 0.45, my = (Y0 + Y1) / 2 + Math.cos(i * 7.3) * cs * 0.45, pass;
+            for (pass = 0; pass < 2; pass++) { cx.globalAlpha = kb < 0.4 ? 1 : 1 - (kb - 0.4) / 0.6; cx.strokeStyle = pass ? '#fff' : LIME; cx.lineWidth = cs * (pass ? 0.045 : 0.13); cx.lineJoin = 'miter'; cx.beginPath(); cx.moveTo(X0, Y0); if (g <= 0.5) cx.lineTo(X0 + (mx - X0) * g * 2, Y0 + (my - Y0) * g * 2); else { cx.lineTo(mx, my); cx.lineTo(mx + (X1 - mx) * (g - 0.5) * 2, my + (Y1 - my) * (g - 0.5) * 2); } cx.stroke(); }
+            if (g >= 1) { var q2 = (kb - 0.33) / 0.67, e2 = cs * (0.3 + 0.3 * q2); cx.globalAlpha = 1 - q2; cx.strokeStyle = LIME; cx.lineWidth = 3; cx.strokeRect(X1 - e2, Y1 - e2, e2 * 2, e2 * 2); }
+          });
+        }
+        cx.globalAlpha = 1;
+      });
+      cx.restore(); tf();
+    }
+    // prstenovi, zraci i bljeskovi polja
+    if (G.fx.length) {
+      G.fx = G.fx.filter(function (f) { return now - f.t < f.dur; });
+      G.fx.forEach(function (f) {
+        var k = (now - f.t) / f.dur; if (k < 0) return; var X = ox + f.x * cs, Y = oy + f.y * cs, e, i;
+        if (f.k === 'ring') { e = cs * (f.r0 + (f.r1 - f.r0) * ease(k)); cx.globalAlpha = 1 - k; cx.strokeStyle = f.col; cx.lineWidth = cs * f.w * (1 - k) + 1; cx.strokeRect(X - e, Y - e, e * 2, e * 2); }
+        else if (f.k === 'rays') { cx.globalAlpha = 1 - k; cx.strokeStyle = f.col; cx.lineWidth = cs * 0.08 * (1 - k) + 1; cx.beginPath(); for (i = 0; i < 8; i++) { var an = i * 0.7854 + 0.39, r0 = cs * (0.45 + 0.5 * ease(k)), r1 = cs * (0.6 + 1.05 * ease(k)); cx.moveTo(X + Math.cos(an) * r0, Y + Math.sin(an) * r0); cx.lineTo(X + Math.cos(an) * r1, Y + Math.sin(an) * r1); } cx.stroke(); }
+        else if (f.k === 'cell') { cx.globalAlpha = (1 - k) * 0.8; cx.fillStyle = f.col; cx.fillRect(X - cs / 2, Y - cs / 2, cs, cs); }
+      });
+      cx.globalAlpha = 1;
+    }
+    // krhotine
+    if (G.parts.length) {
+      G.parts = G.parts.filter(function (p) { return now - p.t < p.life; });
+      G.parts.forEach(function (p) {
+        if (now < p.t) return; var k = (now - p.t) / p.life; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.0075 * dt; p.vx *= 0.985; p.rot += p.vr * dt;
+        var z = p.z * cs * (1 - k * 0.55), co = Math.cos(p.rot) * dpr, si = Math.sin(p.rot) * dpr;
+        cx.setTransform(co, si, -si, co, dpr * (ox + p.x * cs + shx), dpr * (oy + p.y * cs + shy)); cx.globalAlpha = k < 0.65 ? 1 : (1 - k) / 0.35; cx.fillStyle = p.c;
+        if (p.k === 'tri') { cx.beginPath(); cx.moveTo(-z * 0.62, z * 0.5); cx.lineTo(0, -z * 0.72); cx.lineTo(z * 0.62, z * 0.5); cx.fill(); }
+        else if (p.k === 'chip') cx.fillRect(-z, -z * 0.22, z * 2, z * 0.44);
+        else if (p.k === 'star') { cx.fillRect(-z * 0.6, -z * 0.11, z * 1.2, z * 0.22); cx.fillRect(-z * 0.11, -z * 0.6, z * 0.22, z * 1.2); }
+        else cx.fillRect(-z / 2, -z / 2, z, z);
+      });
+      cx.globalAlpha = 1; tf();
+    }
+    // brojevi bodova: iskoce, pa odlebde navise
+    if (G.floats.length) {
+      G.floats = G.floats.filter(function (f) { return now - f.t < 900; });
+      cx.textAlign = 'center';
+      G.floats.forEach(function (f) { var k = (now - f.t) / 900, pop = k < 0.14 ? 0.5 + k / 0.14 * 0.75 : k < 0.26 ? 1.25 - (k - 0.14) / 0.12 * 0.25 : 1, fz = Math.round(cs * (f.sz || 0.52) * pop); cx.font = '400 ' + fz + 'px Anton, Impact, sans-serif'; cx.globalAlpha = 1 - k * k * k; cx.lineWidth = Math.max(3, fz * 0.18); cx.lineJoin = 'miter'; cx.miterLimit = 2; cx.strokeStyle = K; var fx2 = Math.max(ox + fz, Math.min(ox + bw - fz, ox + (f.x + 0.5) * cs)), fy = oy + (f.y + 0.45) * cs - k * cs * 0.9; cx.strokeText(f.txt, fx2, fy); cx.fillStyle = f.col || W; cx.fillText(f.txt, fx2, fy); });
+      cx.globalAlpha = 1;
+    }
   }
+  var landT = 0;
   requestAnimationFrame(frame);
 
   /* ---------- unos ---------- */
@@ -650,8 +835,8 @@ body:before{height:100lvh;bottom:auto}
   /* ---------- ekrani ---------- */
   function show(id) { ['s-map', 's-game', 's-board'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); if (id === 's-game') setTimeout(function () { if (G) layout(); }, 0); }
   function icon(kind, size) { var c = document.createElement('canvas'); c.width = c.height = size * 2; var x = c.getContext('2d');
-    if (kind === 'box') { x.fillStyle = '#a9713a'; x.fillRect(0, 0, size * 2, size * 2); x.strokeStyle = '#5c3a17'; x.lineWidth = 6; x.strokeRect(3, 3, size * 2 - 6, size * 2 - 6); x.beginPath(); x.moveTo(4, 4); x.lineTo(size * 2 - 4, size * 2 - 4); x.moveTo(size * 2 - 4, 4); x.lineTo(4, size * 2 - 4); x.stroke(); }
-    else if (kind === 'ice') { x.fillStyle = '#274857'; x.fillRect(0, 0, size * 2, size * 2); x.strokeStyle = '#bfe9ff'; x.lineWidth = 4; x.strokeRect(4, 4, size * 2 - 8, size * 2 - 8); }
+    if (kind === 'box') x.drawImage(boxSprite(1, size * 2), 0, 0);
+    else if (kind === 'ice') iceCell(x, 0, 0, size * 2, 2);
     else { var im = KINDS[kind].img, d = function () { x.drawImage(im, 0, 0, size * 2, size * 2); }; if (im.complete && im.naturalWidth) d(); else im.addEventListener('load', d); }
     return c; }
   function hud() {
@@ -665,7 +850,7 @@ body:before{height:100lvh;bottom:auto}
   var flying = 0;
   function fly(r, c, goalIx, kind) {
     if (REDUCED || flying > 14) return; var gi = $('goals').childNodes[goalIx]; if (!gi) return;
-    var cb = cv.getBoundingClientRect(), gb = gi.firstChild.getBoundingClientRect(), e = icon(kind, 24), sz = Math.round(cs * 0.8);
+    var cb = cv.getBoundingClientRect(), gb = gi.firstChild.getBoundingClientRect(), e = icon(kind, 24), sz = Math.round(cs * 0.6);
     e.className = 'fly'; e.style.width = e.style.height = sz + 'px'; e.style.left = (cb.left + ox + c * cs + (cs - sz) / 2) + 'px'; e.style.top = (cb.top + oy + r * cs + (cs - sz) / 2) + 'px';
     document.body.appendChild(e); flying++;
     requestAnimationFrame(function () { requestAnimationFrame(function () { e.style.transform = 'translate(' + (gb.left + gb.width / 2 - (cb.left + ox + c * cs + cs / 2)) + 'px,' + (gb.top + gb.height / 2 - (cb.top + oy + r * cs + cs / 2)) + 'px) scale(' + (gb.width / sz).toFixed(2) + ')'; e.style.opacity = '.9'; }); });
@@ -850,7 +1035,7 @@ body:before{height:100lvh;bottom:auto}
   // za automatske provere
   window.__m3 = { state: function () { return G ? { lvl: G.def.n, moves: G.moves, score: G.score, busy: G.busy, over: G.over, bonus: G.bonusMoves == null ? null : G.bonusMoves, goals: G.goals.map(function (g) { return g.left; }) } : null; }, move: function () { if (!G || G.busy || G.over) return false; var m = findMove(); if (!m) return false; trySwap(m[0], m[1]); return true; }, smart: function () { if (!G || G.busy || G.over) return false; var best = null, bs = -1;
       for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var a = at(r, c), nb = [[r, c + 1], [r + 1, c]]; for (var i = 0; i < 2; i++) { var b = at(nb[i][0], nb[i][1]); if (!a || !b || !canMove(a) || !canMove(b)) continue; var sc = 0; if (isSp(a) || isSp(b)) sc = 6; else { swapData(a, b); findGroups().forEach(function (g) { var n = Object.keys(g.cells).length; sc += n * n; Object.keys(g.cells).forEach(function (k) { var p = g.cells[k], t = at(p[0], p[1]); G.goals.forEach(function (go) { if (go.left > 0 && ((go.k === 't' && t.t === go.t) || (go.k === 'ice' && G.ice[k]))) sc += go.k === 'ice' ? 30 : 8; if (go.left > 0 && go.k === 'box') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nbx = at(p[0] + d[0], p[1] + d[1]); if (nbx && nbx.sp === 5) sc += 25; }); }); }); }); swapData(a, b); } if (sc > bs) { bs = sc; best = [a, b]; } } }
-      if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; } };
+      if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; }, g: function () { return G; }, swap: function (r1, c1, r2, c2) { return trySwap(at(r1, c1), at(r2, c2)); } };
 })();
 </script>
 </body>
