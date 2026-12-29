@@ -507,7 +507,7 @@
       "name": "Calliope",
       "engine": "shopalg",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "base": "https://www.calliope.style/sr-rs",
       "delayMs": 1200,
       "sections": [
@@ -519,7 +519,8 @@
           "profile": "z",
           "collection": "распродаја-женске-одеће-2"
         }
-      ]
+      ],
+      "listDelayMs": 2500
     },
     "terranova": {
       "name": "Terranova",
