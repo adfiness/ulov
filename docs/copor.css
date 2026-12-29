@@ -1,0 +1,53 @@
+/* ULOV · čopor i sezone (poseban fajl; boje i razmaci iz style.css) */
+.pk-p{font-size:12px;margin:8px 0 0}
+.pk-link{margin-top:12px}
+.pk-empty{background:var(--panel);border-top:4px solid var(--lime);padding:18px 16px}
+.pk-empty b{display:block;font:400 26px/1.1 var(--disp);letter-spacing:.04em}
+.pk-empty p{margin:8px 0 14px;font-size:14px;color:var(--mute)}
+.pk-empty .cta{margin:0}
+.cols.pk .cta{width:100%;margin:8px 0 0;border:0}
+.pk-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:end;padding:14px;margin-bottom:2px;background:var(--panel);border-top:4px solid var(--lime)}
+.pk-head small{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.pk-hn{grid-column:1/-1;min-width:0}
+.pk-hn b{display:block;font:400 34px/1.05 var(--disp);letter-spacing:.04em;overflow-wrap:anywhere}
+.pk-code b{display:block;font:400 28px/1.1 var(--disp);letter-spacing:.18em;color:var(--lime)}
+.pk-head .btn{height:48px;padding:0 18px}
+.pk-ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.pk-m{min-width:0;padding:0 0 8px;background:var(--panel);border:0;border-top:3px solid var(--line2);color:var(--ink);text-align:center;font:inherit}
+.pk-m.mine{border-top-color:var(--lime)}
+.pk-f{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:120/224;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25))}
+.pk-f .fig,.pk-f .av{width:100%;height:auto;display:block}
+.pk-f i{align-self:center;font:400 34px/1 var(--disp);font-style:normal;color:var(--line2)}
+.pk-m b{display:block;margin:7px 3px 1px;font:700 11px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-m small{display:block;margin:0 3px;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-m em{display:block;margin:5px 3px 0;font:700 9px/1.2 var(--body);font-style:normal;letter-spacing:.06em;color:var(--mute);white-space:nowrap}
+.pk-m em.on{color:var(--lime)}
+.pk-m.free{border-top-style:dashed;cursor:pointer}.pk-m.free b,.pk-m.free em{color:var(--mute)}
+.pk-top{justify-content:flex-start;gap:12px}.pk-top>b{flex:none;font:400 18px var(--disp)}
+.pk-season{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pk-tier{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;min-width:0;padding:8px;background:var(--panel);border-top:3px solid var(--r3,#ff7ab8)}
+.pk-tier.got{border-top-color:var(--lime)}
+.pk-tv{display:block;line-height:0;overflow:hidden}.pk-tv .av,.pk-tv .fig{width:100%;height:auto;display:block}
+.pk-q{display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#262a2b;font:400 28px var(--disp);font-style:normal;color:var(--line2)}
+.pk-tier>div{min-width:0}
+.pk-tier small{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.pk-tier b{display:block;font:700 13px/1.3 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-tier .ometer{display:block;height:4px;margin:6px 0 4px}
+.pk-tier em{display:block;font:700 10px/1.2 var(--body);font-style:normal;letter-spacing:.06em;color:var(--mute)}
+.pk-tier.got em{color:var(--lime)}
+@media (max-width:699px){
+  /* telefon: clanovi kao redovi (glava i ramena levo, ime, stanje desno), da nista ne bude tesno ni odseceno */
+  .pk-ms{grid-template-columns:minmax(0,1fr);gap:2px}
+  .pk-m{display:grid;grid-template-columns:56px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:0 12px 0 0;border-top:0;border-left:3px solid var(--line2);text-align:left;width:100%}
+  .pk-m.mine{border-left-color:var(--lime)}.pk-m.free{border-left-style:dashed}
+  .pk-f{grid-row:1/3;aspect-ratio:1;align-items:flex-start}
+  .pk-m b{margin:0;align-self:end;font-size:14px}.pk-m small{margin:0;align-self:start;font-size:11px}
+  .pk-m em{grid-column:3;grid-row:1/3;margin:0;font-size:10px}
+  .pk-f i{align-self:center}
+}
+@media (min-width:1200px){
+  .pk-head{grid-template-columns:minmax(0,1fr) auto auto;padding:24px}.pk-hn{grid-column:auto}.pk-hn b{font-size:54px}.pk-code b{font-size:40px}.pk-head .btn{height:56px}
+  .pk-ms{gap:10px}.pk-m b{font-size:13px}.pk-m small{font-size:11px}
+  .pk-tier{grid-template-columns:84px minmax(0,1fr);padding:12px;gap:14px}
+}
+.pk-head+.sum3 em{font-style:normal;font-size:.55em;color:var(--mute)}

@@ -296,6 +296,21 @@ def test_wardrobe(t):
     pg.click('#rw [data-act=rwclose]'); pg.wait_for_timeout(300); ok('hat_sumarak' in ls(pg, 'own'), 'osvojen komad nije u garderobi: %s' % ls(pg, 'own'))
     ok(not pg.errs, pg.errs)
 
+def test_pack(t):
+    c = t.ctx({'prefs': prefs('m')}, w=390, h=844); pg = t.page(c, 'pack')
+    ok('ČOPOR JE UZ NALOG' in txt(pg), 'gost treba da vidi objasnjenje i poziv na nalog')
+    t.nav(pg, 'account'); pg.fill('#email', 'p@p.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(800); t.settle(pg)
+    t.nav(pg, 'pack'); wait_text(pg, 'NAPRAVI ČOPOR'); ok(pg.query_selector('#pkname') and pg.query_selector('#pkcode'), 'bez copora: forma za pravljenje i ulazak')
+    pg.fill('#pkcode', 'aaaaaa'); pg.click('[data-act=pkjoin]'); wait_text(pg, 'Ne postoji'); ok('Ne postoji čopor sa tim kodom' in txt(pg), 'pogresan kod treba da kaze zasto')
+    pg.fill('#pkname', 'Dva vuka'); pg.click('[data-act=pkcreate]'); wait_text(pg, 'KOD ZA POZIV'); t.settle(pg)
+    ok('Dva vuka' in txt(pg) and 'K7M2QX' in txt(pg) and len(pg.query_selector_all('.pk-m')) == 5 and len(pg.query_selector_all('.pk-m.free')) == 3, 'copor: clanovi i slobodna mesta')
+    ok('rpc:pack_touch' in pg.evaluate('window.__sbCalls'), 'dolazak u copor nije zabelezen')
+    pg.click('[data-act=pkleave]'); t.settle(pg); ok('POTVRDI' in txt(pg), 'izlazak trazi potvrdu'); pg.click('[data-act=pkleave]'); wait_text(pg, 'NAPRAVI ČOPOR'); ok(pg.query_selector('#pkname'), 'posle izlaska opet forma')
+    pg.evaluate("location.hash='#p=k7m2qx'"); wait_text(pg, 'UĐI KODOM'); t.settle(pg); ok(pg.input_value('#pkcode') == 'K7M2QX', 'link poziva treba da upise kod: %s' % pg.input_value('#pkcode'))
+    pg.click('[data-act=pkjoin]'); wait_text(pg, 'KOD ZA POZIV'); ok('Lovci na patike' in txt(pg), 'ulazak kodom')
+    t.nav(pg, 'game'); ok('ZIMSKA SEZONA' in txt(pg) and pg.query_selector('.pk-link'), 'ekran IGRA: sezona i ulaz u copor')
+    ok(not pg.errs, pg.errs)
+
 def test_account_profile_edit(t):
     c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'account')
     pg.fill('#email', 'n@n.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); t.settle(pg)
