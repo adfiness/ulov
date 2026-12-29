@@ -27,7 +27,46 @@ async function runStore(browser, id, store) {
   let res = { items: [], cats: [], blocked: false };
   try { res = await engine(ctx, id, store, CFG, log); }
   catch (e) { log(`${store.name}: greska ${e.message.split('\n')[0]}`); }
-  await ctx.close();
+  try { return await finish(ctx, id, store, res); } finally { await ctx.close(); }
+}
+
+// Opis i sastav sa strane proizvoda, samo za najbolje ulove i samo jednom po artiklu (cuva se uz istoriju).
+async function readDetails(ctx, store, list, history) {
+  const todo = list.filter((i) => i.ulov && !history[i.id].d).slice(0, store.detailsPerRun ?? 40);
+  if (!todo.length) return 0;
+  const page = await ctx.newPage(); let done = 0;
+  for (const it of todo) {
+    try {
+      const resp = await page.goto(it.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      const st = resp ? resp.status() : 0;
+      if ([403, 429, 451].includes(st)) break;
+      if (st !== 200) continue;
+      await page.waitForTimeout(1500);
+      await page.getByText(/^\s*(materijal i odr[zž]avanje|sastav)\s*$/i).first().click({ timeout: 2500 }).catch(() => {});
+      await page.waitForTimeout(700);
+      const d = await page.evaluate(() => {
+        let t = '';
+        for (const x of document.querySelectorAll('script[type="application/ld+json"]')) { try { const j = JSON.parse(x.textContent); if (j['@type'] === 'Product' && j.description) t = String(j.description); } catch {} }
+        if (t.replace(/\s+/g, ' ').trim().length < 25) t = (document.querySelector('meta[name=description]') || {}).content || t;
+        const body = (document.body.innerText || '').split(/drugi kupci su tako[dđ]e izabrali/i)[0];
+        const m = [];
+        for (const raw of body.split('\n')) {
+          const l = raw.trim().replace(/\s+/g, ' ');
+          if (l.length < 6 || l.length > 90 || !/\d{1,3}\s?%/.test(l) || /rsd|popust|jeftinij|^-|kupon|kod|newsletter|bilten/i.test(l)) continue;
+          if (!m.includes(l)) m.push(l);
+          if (m.length >= 4) break;
+        }
+        return { t: t.replace(/\s+/g, ' ').trim().slice(0, 320), m };
+      });
+      history[it.id].d = d; done++;
+    } catch { /* strana se nije otvorila: probacemo sledeci put */ }
+    await page.waitForTimeout(store.delayMs || 900);
+  }
+  await page.close();
+  return done;
+}
+
+async function finish(ctx, id, store, res) {
   // jedinstvena kategorija i grupa velicina, iste za sve radnje
   const labelOf = Object.fromEntries(res.cats.map((c) => [c.id, c.label + ' ' + c.slug]));
   for (const it of res.items) { it.storeCat = it.cat; it.cat = classify(it.name, labelOf[`${id}:${it.profile}:${it.cat}`] || it.cat); it.group = groupOf(it.cat); }
@@ -78,7 +117,8 @@ async function runStore(browser, id, store) {
     }
     list.sort((a, b) => b.score - a.score);
     counts[p] = list.length;
-    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand,
+    if (store.engine === 'lpp') { const n = await readDetails(ctx, store, list, history).catch(() => 0); if (n) log(`${store.name} ${p}: procitano opisa ${n}`); }
+    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand, d: history[i.id].d && (history[i.id].d.t || history[i.id].d.m.length) ? history[i.id].d : undefined,
       // istorija cene za prikaz u aplikaciji: [sat, cena], samo kad se cena menjala
       first: Math.round(history[i.id].first / 36e5), min: history[i.id].min, hist: history[i.id].pts.length > 1 ? history[i.id].pts.map(([t, p]) => [Math.round(t / 36e5), p]) : undefined }));
     fs.mkdirSync(DATA, { recursive: true });

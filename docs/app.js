@@ -80,7 +80,14 @@
     return out;
   }
   function liveById(id) { for (var i = 0; i < S.data.items.length; i++) if (S.data.items[i].id === id) return S.data.items[i]; return null; }
-  function history(it) {
+  function details(it) {
+    var d = it.d, h = '';
+    if (!d) return '';
+    if (d.t) h += '<p>' + esc(d.t) + '</p>';
+    if (d.m && d.m.length) h += '<ul>' + d.m.map(function (l) { return '<li>' + esc(l.charAt(0).toUpperCase() + l.slice(1).toLowerCase()) + '</li>'; }).join('') + '</ul>';
+    return h ? '<div class="grp">OPIS I SASTAV</div><div class="desc">' + h + '</div>' : '';
+  }
+  function priceHist(it) {
     var days = it.first ? Math.max(0, Math.round((Date.now() / 36e5 - it.first) / 24)) : 0, h = it.hist || [];
     var verdict = it.low ? 'Ovo je najniža cena otkad pratimo ovaj artikal.' :
       (h.length > 1 && it.min < it.price) ? 'Bilo je jeftinije: ' + rsd(it.min) + ' RSD.' :
@@ -216,7 +223,7 @@
       '<div class="row"><label for="tgt">Prati cenu<small>označi kad padne na ovu cenu ili niže</small></label><input id="tgt" inputmode="numeric" placeholder="RSD" data-id="' + esc(it.id) + '" value="' + (S.watch[it.id] || '') + '"></div>' +
       '<a class="cta" href="' + esc(it.url) + '" target="_blank" rel="noopener">KUPI NA ' + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
       '<div class="three"><button class="btn' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '">' + (S.saved[it.id] ? 'SAČUVANO' : 'SAČUVAJ') + '</button><button class="btn" data-act="share" data-id="' + esc(it.id) + '">PODELI</button><button class="btn" data-act="hide" data-id="' + esc(it.id) + '" data-back="1">SAKRIJ</button></div>' +
-      (gone ? '' : history(it)) + '</div></div>';
+      (gone ? '' : details(it) + priceHist(it)) + '</div></div>';
   }
   function saved() {
     var arr = Object.keys(S.saved).map(byId).filter(Boolean);

@@ -174,6 +174,13 @@ body.nonav #nav{display:none}body.nonav{padding-left:0!important}
 #nav a{position:relative}
 #nav .dot{position:absolute;top:10px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;background:var(--lime);color:var(--bg);font:700 11px/18px var(--body);font-style:normal;text-align:center}
 .hist{background:var(--panel);padding:14px}
+.desc{background:var(--panel);padding:14px;margin-bottom:0}
+.desc p{margin:0;font-size:14px;line-height:1.5;color:#d0d0cb;overflow-wrap:anywhere}
+.desc ul{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line2)}
+.desc p+ul{margin-top:12px}
+.desc ul:first-child{margin:0;padding:0;border:0}
+.desc li{font-size:13px;line-height:1.5;color:var(--ink);padding-left:14px;position:relative;overflow-wrap:anywhere}
+.desc li:before{content:'';position:absolute;left:0;top:8px;width:6px;height:6px;background:var(--lime)}
 .hist p{margin:0;font-size:13px;line-height:1.45;color:#d0d0cb}
 .spark{display:block;width:100%;height:64px;margin-bottom:4px}
 .spark path{fill:none;stroke:var(--lime);stroke-width:2.5;vector-effect:non-scaling-stroke}
