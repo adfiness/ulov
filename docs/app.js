@@ -50,7 +50,8 @@
     if (!it.sizes || !it.sizes.length) return [];                                // odeca bez poznate velicine: ne prikazuj
     // donji delovi sa slovnim velicinama (trenerke, sorcevi u sportskim radnjama): vazi velicina za gornje delove
     if (it.group === 'bottom' && (P.sizes.top || []).length && !it.sizes.some(function (s) { return /^\d/.test(s); })) want = P.sizes.top;
-    return it.sizes.filter(function (s) { return want.indexOf(s) >= 0; });
+    // oznake druge mere (italijanski brojevi, inci) vaze ako im odgovara korisnikov broj
+    return it.sizes.filter(function (s) { return want.indexOf(s) >= 0 || (it.eq && it.eq[s] && it.eq[s].some(function (e) { return want.indexOf(e) >= 0; })); });
   }
   function visible(noSearch) {
     var q = noSearch ? '' : norm(S.q.trim());
@@ -143,6 +144,15 @@
       if (!seen[s]) { seen[s] = 1; out.push(s); }
     });
     return out;
+  }
+  // radnje koje vode drugu meru: koja nasa velicina odgovara njihovoj oznaci (priblizno, zato uz artikal pise da se proveri tabela)
+  var EQ_IT_M_BOTTOM = { '40': ['26'], '42': ['27', '28'], '44': ['28', '29'], '46': ['30', '31'], '48': ['32', '33'], '50': ['34'], '52': ['36'], '54': ['38'], '56': ['40'] };
+  var EQ_IT_M_TOP = { '40': ['XXS'], '42': ['XXS'], '44': ['XS'], '46': ['S'], '48': ['M'], '50': ['L'], '52': ['XL'], '54': ['XXL'], '56': ['3XL'], '58': ['3XL'] };
+  var EQ_IN_Z_BOTTOM = { '24': ['32'], '25': ['32'], '26': ['34'], '27': ['34', '36'], '28': ['36'], '29': ['38'], '30': ['38', '40'], '31': ['40'], '32': ['42'], '33': ['44'], '34': ['46'] };
+  function sizeEq(it) {
+    if (it.store === 'calliope' && it.profile === 'm') return it.group === 'bottom' ? EQ_IT_M_BOTTOM : it.group === 'top' ? EQ_IT_M_TOP : null;
+    if (it.store === 'tomtailor' && it.profile === 'z' && it.group === 'bottom') return EQ_IN_Z_BOTTOM;
+    return null;
   }
   var LETTERS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
   function sizeOptions(group, gender) {
@@ -241,9 +251,10 @@
     if (it.low) labels.push('NAJNIŽA CENA DOSAD');
     if (it.ulov) labels.push('DOBAR ULOV');
     if (it.old > it.price) labels.push('ušteda ' + rsd(it.old - it.price) + ' RSD');
-    var want = P.sizes[it.group] || [];
+    var want = P.sizes[it.group] || [], mine = (want.length && mySizes(it)) || [];
     var sizes = (it.sizes || []).length ? '<div class="grp" style="margin-top:0">' + (inStore(it.store) ? 'VELIČINE MODELA · stanje proveri u radnji' : 'DOSTUPNE VELIČINE · ' + ago(S.data.updated)) + '</div><div class="pick" style="margin-bottom:14px">' +
-      it.sizes.map(function (s) { return '<span class="sz' + (want.indexOf(s) >= 0 ? ' on' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '';
+      it.sizes.map(function (s) { return '<span class="sz' + (mine.indexOf(s) >= 0 ? ' on' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' +
+      (it.eq && mine.some(function (s) { return want.indexOf(s) < 0; }) ? '<p class="mute" style="font-size:12px;margin:-6px 0 14px">Ova radnja vodi drugu meru. Označeno je ono što približno odgovara tvom broju ' + esc(want.join('/')) + '; proveri tabelu veličina u radnji.</p>' : '') : '';
     return '<div class="item"><div class="ph stripes">' + imgBig(it) + '<a class="bk" href="javascript:history.back()" aria-label="Nazad">' + BACK + '</a>' +
       (it.off > 0 ? '<span class="off">−' + it.off + '%</span>' : '') + '<span class="st">' + esc(storeName(it.store).toUpperCase()) + '</span></div>' +
       '<div class="bd"><p class="mute" style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em">' + esc(catLabel(it).toUpperCase()) + '</p><h1>' + esc(it.name) + '</h1>' +
@@ -885,7 +896,7 @@
     var jobs = Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(g) >= 0 && !S.loaded[id + '-' + g]; }).map(function (id) {
       S.loaded[id + '-' + g] = 1;
       return getJson('data/' + id + '-' + g + '.json').then(function (d) {
-        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); S.data.items.push(it); });
+        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); it.eq = sizeEq(it); S.data.items.push(it); });
       }).catch(function () { delete S.loaded[id + '-' + g]; });
     });
     if (!jobs.length) return Promise.resolve();
