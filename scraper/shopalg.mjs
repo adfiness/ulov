@@ -64,16 +64,19 @@ export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
           _opt: (h.options && (h.options.taglia || h.options.size || Object.values(h.options)[0])) || [], _seen: false });
       }
     };
-    const first = await query(alg.filters, 0, { facets: ['product_type'], maxValuesPerFacet: 300 });
+    const FACETS = ['custom.categoria_commerciale', 'product_type', 'options.taglia'];
+    const first = await query(alg.filters, 0, { facets: FACETS, maxValuesPerFacet: 300 });
     if (first) {
       total = first.nbHits || 0;
       take(first.hits);
-      // pretraga vraca najvise 1000 pogodaka po upitu: vecu kolekciju citamo po vrsti proizvoda
+      // pretraga vraca najvise 1000 pogodaka po upitu: vecu kolekciju citamo deo po deo (po vrsti proizvoda)
       if (total > first.hits.length && !only.size) {
-        const types = Object.keys((first.facets && first.facets.product_type) || {});
-        for (const t of types) {
+        const fname = FACETS.find((f) => Object.keys((first.facets && first.facets[f]) || {}).length > 1);
+        const vals = fname ? Object.keys(first.facets[fname]) : [];
+        log(`  ${sec.collection}: ${total} pogodaka, citam po "${fname}" (${vals.length} vrednosti)`);
+        for (const t of vals) {
           if (blocked) break;
-          const f = `${alg.filters} AND product_type:"${t.replace(/"/g, '\\"')}"`;
+          const f = `${alg.filters} AND ${JSON.stringify(fname)}:${JSON.stringify(t)}`;
           for (let pg = 0, np = 1; pg < np && pg < 5; pg++) { const j = await query(f, pg); if (!j) break; np = j.nbPages || 1; take(j.hits); }
         }
       }
@@ -103,7 +106,7 @@ export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
       it._stock = p.v.some((v) => v[1]);
       if (p.v[0] && Math.abs(Math.round(+p.v[0][2]) - it.price) > 1) mismatch++;
     }
-    await sleep((store.delayMs || 1200) + Math.random() * 500);
+    await sleep((store.listDelayMs || 2500) + Math.random() * 800);
   }
   const items = []; let noStock = 0, unseen = 0;
   for (const it of sale.values()) {
