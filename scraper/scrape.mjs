@@ -100,6 +100,7 @@ async function finish(ctx, id, store, res) {
     if (h.pts.length > 40) h.pts = h.pts.slice(-40);
     h.last = now;
     const p = prev.get(it.id);
+    if (!it.img && p && p.img) it.img = p.img; // slika se ponekad ne ucita: zadrzi staru
     // pri prvoj proveri nista nije "novo", inace bi sve bilo oznaceno
     it.changedAt = !p ? (hadProfile.has(it.profile) ? now : 0) : it.price < p.price ? now : p.changedAt || 0;
     history[it.id] = h;

@@ -177,6 +177,14 @@ export default async function scrapeLpp(ctx, storeId, store, cfg, log) {
         if (n > 0 && ok) {
           // lista ide po stranama od 150: citaj stranu, pa "Vise proizvoda" dok ga ima
           for (let pg = 1; pg <= 12; pg++) {
+            // slike se ucitavaju tek kad kartica udje u ekran: prodji kroz one koje jos nemaju sliku
+            await page.evaluate(async () => {
+              const miss = (a) => { const i = a.querySelector('img'); return !i || !(i.currentSrc || i.getAttribute('src') || i.getAttribute('data-front') || '').replace(/^data:.*/, ''); };
+              for (let round = 0; round < 2; round++) {
+                for (const a of document.querySelectorAll('article')) if (miss(a)) { a.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 70)); }
+                await new Promise((r) => setTimeout(r, 400));
+              }
+            }).catch(() => {});
             const rows = await page.evaluate(extractInPage);
             for (const r of rows) {
               if (!r.url || !r.name || !(r.price > 0)) continue;

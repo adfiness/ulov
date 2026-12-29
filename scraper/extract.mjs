@@ -29,7 +29,7 @@ export function extractInPage() {
     const img = art.querySelector('img');
     let src = '';
     if (img) {
-      const cands = [img.currentSrc, img.getAttribute('src'), img.getAttribute('data-src'), img.getAttribute('data-original')];
+      const cands = [img.currentSrc, img.getAttribute('src'), img.getAttribute('data-front'), img.getAttribute('data-src'), img.getAttribute('data-original')];
       const ss = img.getAttribute('srcset') || img.getAttribute('data-srcset') || '';
       cands.push(ss.split(',')[0].trim().split(' ')[0]);
       src = cands.find((c) => c && !c.startsWith('data:')) || '';
