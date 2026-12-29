@@ -48,18 +48,18 @@ export default async function scrapeUsCat(ctx, storeId, store, cfg, log) {
         res = await page.evaluate(extractCards);
       } catch (e) { log(`  greska ${url}: ${e.message.split('\n')[0]}`); break; }
       pages++;
-      if (only.length && dbg++ < 6) log(`  proba ${url} -> http ${st}, kartica ${res.rows.length}, strana ukupno ${res.maxPg}`);
+      if (only.length && dbg++ < 12) log(`  proba ${url} -> http ${st}, kartica ${res.rows.length}, strana ukupno ${res.maxPg}, prvi ${res.rows[0] && res.rows[0].pid}, poslednji ${res.rows.length && res.rows[res.rows.length - 1].pid}`);
       let fresh = 0;
       for (const r of res.rows) {
         if (!r.url || !r.name || !(r.price > 0) || !(r.old > r.price)) continue; // samo snizeno
         const id = storeId + ':' + (r.pid || r.url.split('/').pop().replace(/\.html$/, ''));
         let it = items.get(id);
         // kategorija iz adrese proizvoda (npr. /lifestyle-patike/...), za slucaj da naziv ne kaze vrstu
-        if (!it) { it = { id, store: storeId, profile: t.sec.profile, cat: r.url.split('/').slice(-2, -1)[0] || t.sec.cat || '', name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, brand: r.brand || undefined, sizes: [] }; items.set(id, it); if (!t.size) fresh++; }
+        if (!it) { it = { id, store: storeId, profile: t.sec.profile, cat: new URL(r.url).pathname.split('/')[1] || t.sec.cat || '', name: r.name, url: r.url, img: r.img, price: r.price, old: r.old, brand: r.brand || undefined, sizes: [] }; items.set(id, it); if (!t.size) fresh++; }
         if (!t.size && t.sec.free) it.free = true;
         if (t.size) { const label = LABEL(t.size); if (!it.sizes.includes(label)) { it.sizes.push(label); fresh++; } }
       }
-      if (!res.rows.length || !fresh || pg >= res.maxPg) break;
+      if (!res.rows.length || !fresh || pg >= res.maxPg + (only.length ? 1 : 0)) break;
       await sleep((store.delayMs || 1500) + Math.random() * 1000);
     }
     await sleep((store.delayMs || 1500) + Math.random() * 1000);

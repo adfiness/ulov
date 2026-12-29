@@ -58,9 +58,9 @@ export default async function scrapeMagento(ctx, storeId, store, cfg, log) {
       let res = null, st = 0;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+          const resp = await page.goto(url, { waitUntil: 'load', timeout: 90000 });
           st = resp ? resp.status() : 0;
-          if ([403, 429, 451].includes(st)) break;
+          if ([403, 429, 451].includes(st)) { log(`  odgovor ${st}: "${(await page.title().catch(() => '')).slice(0, 80)}" server=${resp.headers()['server'] || ''} cf-mitigated=${resp.headers()['cf-mitigated'] || ''}`); break; }
           if (st === 200) { const html = await resp.text(); res = await page.evaluate(parseList, html); break; }
         } catch (e) { log(`  greska ${url}: ${e.message.split('\n')[0]}`); }
         await sleep(6000 + attempt * 6000);

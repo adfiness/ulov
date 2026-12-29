@@ -454,7 +454,7 @@
       "engine": "magento",
       "kind": "sport",
       "enabled": false,
-      "delayMs": 1500,
+      "delayMs": 5000,
       "maxPages": 90,
       "sections": [
         {
