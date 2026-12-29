@@ -20,7 +20,7 @@ Uživo: https://adfiness.github.io/ulov/
 
 ## Kako se računa "ulov"
 
-Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija najboljih oko 15% ponude svake radnje. Pragovi su u `scraper/config.json` (`ulovTopShare`, `ulovMinScore`).
+Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija najboljih oko 7% ponude svake radnje. Pragovi su u `scraper/config.json` (`ulovTopShare`, `ulovMinScore`).
 
 ## Ručno pokretanje
 
