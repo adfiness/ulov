@@ -449,7 +449,8 @@
     for (k in LINES) { ok = true; for (i = 0; i < LINES[k][2].length; i++) { it = BY[c[LINES[k][2][i]]]; if (LINES[k][2][i] === 'bot' && g === 'z' && BY[c.top] && BY[c.top][6] && BY[c.top][6].g === 'haljina' && BY[c.top][6].line === k) continue; if (!it || !it[6] || it[6].line !== k || (it[6].only && it[6].only !== (g === 'z' ? 'z' : 'm'))) { ok = false; break; } } if (ok) return k; }
     return '';
   }
-  function tf(o, t) { return ' style="transform-origin:' + o[0] + 'px ' + o[1] + 'px;transform:' + t + '"'; }
+  var ATTR = false;   // kartica za deljenje: stav se upisuje kao SVG transform (slika mora da izgleda isto i bez CSS-a)
+  function tf(o, t) { if (ATTR) return ' transform="translate(' + o[0] + ' ' + o[1] + ') ' + t.replace(/deg|px/g, '').replace(/,/g, ' ') + ' translate(' + (-o[0]) + ' ' + (-o[1]) + ')"'; return ' style="transform-origin:' + o[0] + 'px ' + o[1] + 'px;transform:' + t + '"'; }
   // cela figura. g = 'm' ili 'z', wear = izbor po mestima, o = { cls, vb (isecak), w (sirina u px), still (plocica: bez stava i sjaja), pose (stav mimo izbora) }
   function fig(av, g, wear, o) {
     o = o || {}; if (av === 'gost' || !FUR[av]) av = 'lisica'; g = g === 'z' ? 'z' : 'm';
@@ -491,6 +492,25 @@
       '<g class="f-pu"' + tf([60, 134], 'translate(' + ps.up[0] + 'px,0) rotate(' + ps.up[1] + 'deg)') + '><g class="f-up" style="transform-origin:60px 134px">' + X.back + R(52, 56, 16, 16, fur) + R(60, 56, 8, 16, SHD) + sym(P(s.half(60), fur), P(s.half(60), SHD)) + R(52, 64, 16, 7, 'rgba(0,0,0,.2)') + X.torso + X.jkt + X.pre +
       aL + mir(aR) + X.over + swU + '<g class="f-ph"' + tf([60, 66], 'rotate(' + ps.hd + 'deg)') + '>' + figHead(av, c) + '</g></g></g></g></svg>';
   }
+  // kartica lika za deljenje (9:16, npr. prica na Instagramu): jedan samostalan SVG bez spoljnih fontova i bez CSS-a.
+  // d = { av, fig ('m'/'z'), wear, nick, title (zvanje), big (veliki broj, npr. '12 400 RSD'), small (natpis uz broj, npr. 'USTEDA'), url, w (sirina u px, podrazumevano 1080) }
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function card(d) {
+    d = d || {}; var c = clean(d.wear), g = d.fig === 'z' ? 'z' : 'm', w = d.w || 1080, id = 'uk' + (++UID), F = ' font-family="\'Arial Black\',\'Helvetica Neue\',Helvetica,Arial,sans-serif" font-weight="900"', F2 = ' font-family="\'Helvetica Neue\',Helvetica,Arial,sans-serif" font-weight="700"';
+    var bg = c.bg ? BY[c.bg][4](AN[d.av] || AN.lisica) : '', look = {}, k, set = setOf(c, g), ac = set ? LINES[set][1] : L; for (k in c) if (k !== 'bg') look[k] = c[k];
+    ATTR = true; var f; try { f = fig(d.av, g, look, { w: 222, cls: 'card' }); } finally { ATTR = false; }
+    f = f.replace('<svg class=', '<svg x="69" y="58" overflow="visible" class=').replace(/<rect class="f-sw"[^>]*\/>/g, '');
+    var nick = esc(String(d.nick || 'Lovac').slice(0, 20).toUpperCase()), big = esc(String(d.big == null ? '' : d.big).slice(0, 14)), ns = nick.length > 15 ? 20 : nick.length > 11 ? 25 : 30, bs = big.length > 11 ? 32 : big.length > 8 ? 38 : 42;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="' + w + '" height="' + Math.round(w * 16 / 9) + '" role="img" aria-label="ULOV kartica: ' + nick + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity="0"/><stop offset=".55" stop-color="#0b0b0c" stop-opacity=".88"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient><linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity=".8"/><stop offset="1" stop-color="#0b0b0c" stop-opacity="0"/></linearGradient></defs>' +
+      (bg ? '<svg width="360" height="640" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + bg + '</svg>' : '<rect width="360" height="640" fill="#141716"/><path d="M-40 420L400 150v120L-40 540z" fill="#1d2221"/><path d="M-40 250L400-20v40L-40 290z" fill="' + L + '" opacity=".9"/><path d="M-40 304L400 34v8L-40 312z" fill="' + L + '" opacity=".35"/><path d="M0 80h360M0 160h360M0 240h360M0 320h360M0 400h360M90 0v640M180 0v640M270 0v640" stroke="rgba(255,255,255,.035)" stroke-width="1"/>') +
+      '<rect width="360" height="120" fill="url(#' + id + 't)"/><rect y="350" width="360" height="290" fill="url(#' + id + ')"/>' +
+      '<rect x="24" y="24" width="34" height="34" fill="' + L + '"/><path d="M33 33l15 15M49.500 35.500V49.500H35.500" fill="none" stroke="' + K + '" stroke-width="5"/><path d="M70 27v18q0 10 9 10t9-10V27M100 27v28h15M126 27h15v28h-15zM150 27l9 28 9-28" fill="none" stroke="' + W + '" stroke-width="6.500"/>' +
+      '<text x="336" y="46" text-anchor="end" font-size="9.500" letter-spacing="2" fill="' + W + '" opacity=".8"' + F2 + '>LOVAC NA SNIŽENJA</text>' + f +
+      '<rect x="24" y="480" width="44" height="5" fill="' + ac + '"/>' + (set ? '<text x="76" y="485.500" font-size="9.500" letter-spacing="2" fill="' + ac + '"' + F2 + '>KOMPLET ' + LINES[set][0] + '</text>' : '') +
+      '<text x="24" y="' + (494 + ns * .8) + '" font-size="' + ns + '" fill="' + W + '"' + F + '>' + nick + '</text>' + (d.title ? '<text x="24" y="540" font-size="11" letter-spacing="2.500" fill="' + L + '"' + F2 + '>' + esc(String(d.title).slice(0, 34).toUpperCase()) + '</text>' : '') +
+      (big ? (d.small ? '<text x="24" y="562" font-size="10" letter-spacing="2.500" fill="' + W + '" opacity=".8"' + F2 + '>' + esc(String(d.small).slice(0, 30).toUpperCase()) + '</text>' : '') + '<text x="23" y="' + (d.small ? 596 : 590) + '" font-size="' + bs + '" fill="' + L + '"' + F + '>' + big + '</text>' : '') +
+      '<rect x="24" y="606" width="312" height="1" fill="rgba(255,255,255,.25)"/><text x="24" y="624" font-size="10.500" letter-spacing="1.500" fill="' + W + '" opacity=".85"' + F2 + '>' + esc(d.url || 'adfiness.github.io/ulov') + '</text><text x="336" y="624" text-anchor="end" font-size="10.500" letter-spacing="1.500" fill="' + L + '"' + F2 + '>NAĐI SVOJ ULOV ↘</text></svg>';
+  }
   // isecak figure za plocicu u garderobi: vidi se deo tela na kom je komad
   var CROP = { top: '20 54 80 80', jkt: '20 54 80 80', bot: '20 128 80 80', shoe: '30 152 60 60', bag: '14 92 62 62', glv: '6 100 46 46', pose: '-2 12 124 124' };
   function tile(av, g, id) {
@@ -509,5 +529,5 @@
     ['neck', 'eye', 'hat', 'bdg'].forEach(function (s) { if (c[s] && BY[c[s]][4]) over += BY[c[s]][4](a); });
     return { bg: c.bg ? BY[c.bg][4](a) : '', over: over };
   }
-  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, setOf: setOf, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
+  root.ULOV_WEAR = { SLOTS: SLOTS, ITEMS: ITEMS, EARN: EARN, BY: BY, AV: AV, AVP: AVP, GUEST: GUEST, RAR: RAR, LINES: LINES, POSES: POSES, clean: clean, layers: layers, rarity: rarity, source: source, zoneItem: zoneItem, svg: svg, fig: fig, tile: tile, card: card, setOf: setOf, BODY: BODY, BASE: BASE, HEADSLOTS: HEADSLOTS, free: function (id) { var i = BY[id]; return !!(i && i[6] && i[3] === 0 && !i[5]); } };
 })(typeof window !== 'undefined' ? window : globalThis);
