@@ -356,25 +356,61 @@ body:before{height:100lvh;bottom:auto}
   function starSum() { var t = 0; for (var k in SAVE.stars) t += SAVE.stars[k]; return t; }
 
   /* ---------- zvuk (sintetizovan, bez fajlova) ---------- */
-  var AC = null;
-  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
-  function tone(f, dur, type, vol, slide, delay) {
+  // sve ide kroz jedan izlaz: blagi odjek, filter koji skida ostrinu i meko ogranicenje da nista ne para usi
+  var AC = null, OUT = null, NOISE = null;
+  function audio() {
+    if (!AC) { try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      var cmp = AC.createWaveShaper(), cv2 = new Float32Array(1025), ci, lp = AC.createBiquadFilter(), dly = AC.createDelay(0.5), fb = AC.createGain(), wet = AC.createGain();
+      OUT = AC.createGain(); OUT.gain.value = 1; for (ci = 0; ci < 1025; ci++) { var cxv = (ci - 512) / 512 * 2; cv2[ci] = Math.tanh(cxv * 1.15) / 1.15; } cmp.curve = cv2; lp.type = 'lowpass'; lp.frequency.value = 7200; dly.delayTime.value = 0.13; fb.gain.value = 0.22; wet.gain.value = 0.17;
+      OUT.connect(lp); OUT.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(lp); lp.connect(cmp); cmp.connect(AC.destination);
+      var len = Math.floor(AC.sampleRate * 0.6), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; NOISE = buf;
+    } catch (e) { AC = null; } }
+    if (AC && AC.state === 'suspended') AC.resume(); return AC;
+  }
+  function tone(f, dur, type, vol, slide, delay, att) {
     if (!SAVE.sound) return; var ac = audio(); if (!ac) return;
     var t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide && slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + (att || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(OUT); o.start(t); o.stop(t + dur + 0.02);
   }
+  function noise(dur, vol, type, f0, f1, delay, q) {                   // sum kroz filter: fijuk, udar, pucketanje
+    if (!SAVE.sound) return; var ac = audio(); if (!ac || !NOISE) return;
+    var t = ac.currentTime + (delay || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = NOISE; fl.type = type || 'bandpass'; fl.Q.value = q || 1; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(OUT); s.start(t, Math.random() * 0.2); s.stop(t + dur + 0.02);
+  }
+  function bell(f, dur, vol, delay) { tone(f, dur, 'sine', vol, 1, delay); tone(f * 2.01, dur * 0.6, 'sine', vol * 0.34, 1, delay); tone(f * 3.02, dur * 0.34, 'sine', vol * 0.15, 1, delay); }
+  function mallet(f, vol, delay) { tone(f, 0.22, 'sine', vol, 1, delay); tone(f * 2, 0.1, 'triangle', vol * 0.4, 1, delay); tone(f * 4.02, 0.05, 'sine', vol * 0.18, 1, delay); }
+  var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32], thrT = {};
+  function thr(k, ms) { var n = performance.now(); if (n - (thrT[k] || 0) < ms) return true; thrT[k] = n; return false; }
   var SFX = {
-    swap: function () { tone(420, 0.09, 'triangle', 0.08, 1.5); },
-    bad: function () { tone(180, 0.16, 'sawtooth', 0.06, 0.6); },
-    pop: function (n) { var f = 440 * Math.pow(1.122, Math.min(14, n * 2)); tone(f, 0.16, 'triangle', 0.13, 1.25); tone(f * 2, 0.1, 'sine', 0.05, 1.1, 0.02); },
-    make: function () { tone(660, 0.12, 'square', 0.05, 1.6); tone(990, 0.2, 'triangle', 0.09, 1.2, 0.08); },
-    blast: function () { tone(140, 0.32, 'sawtooth', 0.12, 0.35); tone(900, 0.22, 'square', 0.04, 0.3); },
-    win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.26, 'triangle', 0.12, 1, i * 0.11); }); },
-    lose: function () { [392, 330, 262].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.1, 0.9, i * 0.16); }); },
-    tap: function () { tone(600, 0.05, 'sine', 0.05); },
-    land: function () {}, hop: function () { tone(520, 0.14, 'triangle', 0.07, 1.6); }, star: function (i) { tone([784, 988, 1175, 1568][i] || 784, 0.2, 'triangle', 0.1, 1.02); }, chest: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.1, 1, i * 0.07); }); }, ice: function () { tone(1900, 0.07, 'triangle', 0.04, 1.4); }, box: function () { tone(160, 0.09, 'square', 0.05, 0.6); }, lock: function () { tone(1300, 0.06, 'square', 0.03, 0.7); }, ulov: function () { tone(300, 0.4, 'sawtooth', 0.06, 4); }, count: function (i) { tone(520 * Math.pow(1.04, Math.min(30, i)), 0.06, 'triangle', 0.06); }
+    tap: function () { tone(880, 0.06, 'sine', 0.08, 1.15); },
+    swap: function () { noise(0.12, 0.14, 'bandpass', 700, 2200, 0, 2); tone(392, 0.1, 'sine', 0.09, 1.5); },
+    bad: function () { tone(196, 0.1, 'triangle', 0.08, 0.92); tone(155.56, 0.16, 'triangle', 0.08, 0.9, 0.1); },
+    // spoj: nota iz pentatonske lestvice, svaki sledeci talas u nizu je za stepen visi
+    pop: function (c, n) { var i = Math.min(PENTA.length - 3, Math.max(0, (c || 1) - 1)); mallet(PENTA[i], 0.13); if (n > 3) mallet(PENTA[i + 2], 0.07, 0.045); if (n > 5) mallet(PENTA[i + 4] || PENTA[i + 2] * 2, 0.05, 0.09); noise(0.05, 0.03, 'highpass', 3000); },
+    make: function (sp) { var a = sp === 4 ? [4, 5, 7, 9, 10] : sp === 3 ? [2, 4, 7] : [3, 5, 8]; a.forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.07, 0.05 + k * 0.055); }); },
+    blast: function (beams) {
+      var b = 0, l = 0, u = 0; (beams || []).forEach(function (x) { if (x.k === 'b') b++; else if (x.k === 'c') u++; else l++; }); if (!b && !l && !u) b = 1;
+      if (l) { noise(0.3, 0.11, 'bandpass', 2600, 500, 0, 1.4); tone(880, 0.24, 'sawtooth', 0.045, 0.3); tone(1320, 0.16, 'sine', 0.05, 0.5); }
+      if (b) { tone(130, 0.36, 'sine', 0.24, 0.32); noise(0.34, 0.16, 'lowpass', 1500, 180); noise(0.07, 0.07, 'highpass', 2500); }
+      if (u) { [0, 2, 4, 7].forEach(function (ix, k) { bell(PENTA[ix] * 2, 0.34, 0.045, k * 0.04); }); noise(0.4, 0.06, 'bandpass', 900, 5200, 0, 3); }
+    },
+    ulov: function () { [5, 7, 8, 9, 10].forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.05, k * 0.045); }); noise(0.36, 0.05, 'bandpass', 700, 5000, 0, 3); },
+    ice: function () { if (thr('ice', 45)) return; var f = 2100 + Math.random() * 500; tone(f, 0.12, 'sine', 0.05, 1.02); tone(f * 1.5, 0.08, 'sine', 0.03, 1.02, 0.02); noise(0.06, 0.05, 'highpass', 4500); },
+    box: function (left) { if (thr('box', 45)) return; tone(left ? 240 : 180, 0.09, 'triangle', 0.13, 0.5); noise(0.1, 0.1, 'bandpass', left ? 1200 : 700, 300, 0, 1.2); if (!left) noise(0.16, 0.05, 'highpass', 2000, 0, 0.03); },
+    lock: function () { if (thr('lock', 45)) return; tone(1480, 0.09, 'square', 0.025, 0.98); tone(2217, 0.14, 'sine', 0.05, 0.99, 0.015); noise(0.04, 0.04, 'highpass', 5000); },
+    land: function (k) { if (thr('land', 70)) return; tone(150, 0.08, 'sine', k ? 0.12 : 0.03, 0.6); },
+    hop: function () { tone(440, 0.16, 'sine', 0.08, 1.9); noise(0.12, 0.03, 'bandpass', 800, 2400, 0, 2); },
+    count: function (i) { mallet(PENTA[Math.min(PENTA.length - 1, Math.floor((i || 0) / 3))] * (1 + ((i || 0) % 3) * 0.06), 0.06); },
+    star: function (i) { if (i === 3) { bell(1046.5, 0.5, 0.07); bell(1318.51, 0.5, 0.05); bell(1567.98, 0.5, 0.05); return; } bell([659.25, 783.99, 1046.5][i] || 659.25, 0.5, 0.1); noise(0.08, 0.05, 'highpass', 3500); tone(110, 0.1, 'sine', 0.1, 0.6); },
+    praise: function () { bell(783.99, 0.25, 0.08); bell(1174.66, 0.32, 0.07, 0.09); },
+    win: function () { [[523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32]].forEach(function (p) { bell(p[0], 0.4, 0.1, p[1]); tone(p[0] / 2, 0.3, 'triangle', 0.05, 1, p[1]); }); [523.25, 659.25, 783.99].forEach(function (f) { tone(f, 0.7, 'triangle', 0.04, 1, 0.46, 0.03); }); },
+    lose: function () { [[392, 0], [311.13, 0.18], [261.63, 0.38]].forEach(function (p) { tone(p[0], 0.42, 'triangle', 0.09, 0.97, p[1], 0.02); tone(p[0] / 2, 0.42, 'sine', 0.06, 0.97, p[1], 0.02); }); },
+    chest: function () { [0, 2, 4, 5, 7, 9].forEach(function (ix, k) { bell(PENTA[ix], 0.3, 0.06, k * 0.06); }); [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(f, 0.8, 'triangle', 0.04, 1, 0.4, 0.03); }); noise(0.5, 0.04, 'bandpass', 2000, 7000, 0.36, 3); }
   };
   function bump(id) { var e = document.getElementById(id); if (!e || REDUCED) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
@@ -939,7 +975,7 @@ body:before{height:100lvh;bottom:auto}
     if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
     G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; });
   }
-  function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); if (SAVE.sound) { tone(784, 0.14, 'triangle', 0.1, 1.3); tone(1175, 0.22, 'triangle', 0.09, 1.1, 0.09); } }
+  function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); SFX.praise(); }
   // skupljena figura leti do svog cilja u gornjoj traci
   var flying = 0;
   function fly(r, c, goalIx, kind) {
@@ -1189,7 +1225,7 @@ body:before{height:100lvh;bottom:auto}
   // za automatske provere
   window.__m3 = { state: function () { return G ? { lvl: G.def.n, moves: G.moves, score: G.score, busy: G.busy, over: G.over, bonus: G.bonusMoves == null ? null : G.bonusMoves, goals: G.goals.map(function (g) { return g.left; }) } : null; }, move: function () { if (!G || G.busy || G.over) return false; var m = findMove(); if (!m) return false; trySwap(m[0], m[1]); return true; }, smart: function () { if (!G || G.busy || G.over) return false; var best = null, bs = -1;
       for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var a = at(r, c), nb = [[r, c + 1], [r + 1, c]]; for (var i = 0; i < 2; i++) { var b = at(nb[i][0], nb[i][1]); if (!a || !b || !canMove(a) || !canMove(b)) continue; var sc = 0; if (isSp(a) || isSp(b)) sc = 6; else { swapData(a, b); findGroups().forEach(function (g) { var n = Object.keys(g.cells).length; sc += n * n; Object.keys(g.cells).forEach(function (k) { var p = g.cells[k], t = at(p[0], p[1]); G.goals.forEach(function (go) { if (go.left > 0 && ((go.k === 't' && t.t === go.t) || (go.k === 'ice' && G.ice[k]))) sc += go.k === 'ice' ? 30 : 8; if (go.left > 0 && go.k === 'box') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nbx = at(p[0] + d[0], p[1] + d[1]); if (nbx && nbx.sp === 5) sc += 25; }); }); }); }); swapData(a, b); } if (sc > bs) { bs = sc; best = [a, b]; } } }
-      if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; }, g: function () { return G; }, swap: function (r1, c1, r2, c2) { return trySwap(at(r1, c1), at(r2, c2)); } };
+      if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; }, g: function () { return G; }, sfx: SFX, swap: function (r1, c1, r2, c2) { return trySwap(at(r1, c1), at(r2, c2)); } };
 })();
 </script>
 </body>
