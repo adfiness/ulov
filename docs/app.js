@@ -369,7 +369,9 @@
     var hasMine = Object.keys(mine).length > 0;
     items.forEach(function (it) {
       cs[it.store] = (cs[it.store] || 0) + 1; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1;
-      if (hasMine) { for (var z in mine) if (fitSize(it, z)) cz[z] = (cz[z] || 0) + 1; } else (it.sizes || []).forEach(function (z) { cz[z] = (cz[z] || 0) + 1; });
+      // filter velicine nudi samo tvoje velicine za tu vrstu artikla (kod obuce brojeve obuce, ne S i 29)
+      var w = P.sizes[it.group] || [];
+      if (hasMine) { if (w.length > 1) w.forEach(function (z) { if (fitSize(it, z)) cz[z] = (cz[z] || 0) + 1; }); } else (it.sizes || []).forEach(function (z) { cz[z] = (cz[z] || 0) + 1; });
     });
     return {
       stores: Object.keys(cs).sort(function (a, b) { return cs[b] - cs[a]; }),
@@ -430,6 +432,9 @@
     return false;
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FD) fsClose(); });
+  // bez zumiranja prstima i dvostrukim tapom (iPhone ne postuje samo podesavanje u zaglavlju strane)
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   // traka sa filterima zna kad je zalepljena za vrh (tada dobija pokrivac iza sata i senku)
   var stickT = 0;
   function stickChk() { stickT = 0; var b = document.querySelector('#app>.fbar'); if (!b) return; var top = parseFloat(getComputedStyle(b).top) || 0; b.classList.toggle('stuck', window.scrollY > 4 && b.getBoundingClientRect().top <= top + 0.5); }
