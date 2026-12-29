@@ -77,7 +77,8 @@
     if (big === it.img) return img(it);
     return '<img src="' + esc(big) + '" data-f="' + esc(it.img) + '" alt="" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.src=this.dataset.f;this.dataset.f=\'\'}else this.remove()">';
   }
-  function img(it) { return it.img ? '<img src="' + esc(it.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; }
+  var PACK = { sportvision: 1, buzz: 1, tike: 1, nsport: 1, extrasports: 1, intersport: 1, deichmann: 1, ccc: 1 };   // radnje cije su slike proizvod na beloj pozadini: prikazujemo ih cele, bez secenja
+  function img(it) { return it.img ? '<img' + (PACK[it.store] ? ' class="fit"' : '') + ' src="' + esc(it.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : ''; }
   function note(it) {
     if (it.low) return ['NAJNIŽA CENA DOSAD', 'lime'];
     if (it.ulov) return ['DOBAR ULOV', 'lime'];
@@ -126,9 +127,16 @@
       '<button class="ib heart' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '" aria-label="Sačuvaj artikal">' + HEART + '</button>' +
       '<button class="ib hide" data-act="hide" data-id="' + esc(it.id) + '" aria-label="Sakrij artikal">' + XICON + '</button></div>' +
       '<div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD' + (it.old > it.price ? '<s>' + rsd(it.old) + '</s>' : '') + '</div>' +
-      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + (inStore(it.store) ? ' · U RADNJI' : '') + '</span>' + (n[0] ? ' · ' + esc(n[0]) : '') + '</div></div>';
+      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + (inStore(it.store) ? ' · U RADNJI' : '') + '</span>' + (n[0] ? ' · ' + esc(n[0]) : '') + (it.more ? ' · <span class="mute">+' + it.more + (it.more === 1 ? ' boja' : it.more < 5 ? ' boje' : ' boja') + '</span>' : '') + '</div></div>';
+  }
+  // isti model u vise boja (ista radnja, naziv i cena) ide kao jedna kartica; ostale boje se vide kad se artikal otvori ili pretrazi
+  function fold(items) {
+    var seen = {}, out = [];
+    items.forEach(function (it) { var k = it.store + '|' + it.name + '|' + it.price + '|' + it.old; if (seen[k]) { seen[k].more = (seen[k].more || 0) + 1; return; } var c = Object.create(it); c.more = 0; seen[k] = c; out.push(c); });
+    return out;
   }
   function grid(items) {
+    if (!S.q.trim()) items = fold(items);
     var more = items.length > 120;
     return '<div class="grid">' + items.slice(0, 120).map(card).join('') + '</div>' + (more ? '<p class="mute" style="text-align:center;margin:24px 0 0;font-size:13px">Prikazano prvih 120 od ' + items.length + '. Suzi pretragom ili sortiranjem.</p>' : '');
   }
