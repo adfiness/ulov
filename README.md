@@ -1,30 +1,40 @@
 # ULOV – lovac na sniženja
 
-Lična aplikacija koja na svaka 3 sata proverava sniženja i pokazuje šta je dobra kupovina u tvojoj veličini.
+Aplikacija koja na svaka 3 sata proverava sniženja u radnjama i pokazuje šta je dobra kupovina u tvojoj veličini.
 
-- `scraper/` – skripta koja čita sajtove (Node + Playwright). Podešavanja radnji, kategorija i veličina su u `scraper/config.json`.
-- `docs/` – aplikacija za telefon (GitHub Pages je služi odavde). Podaci su u `docs/data/items.json`.
-- `data/history.json` – istorija cena.
+Uživo: https://adfiness.github.io/ulov/
+
+## Šta je gde
+
+- `docs/` – aplikacija (GitHub Pages je služi odavde). Radi na telefonu i na računaru, može da se doda na početni ekran.
+- `docs/data/` – podaci koje aplikacija čita: `index.json` (spisak radnji) i `<radnja>-<pol>.json` (artikli).
+- `scraper/` – čitanje sajtova (Node + Playwright).
+  - `config.json` – radnje, adrese lista sniženja, veličine, pragovi.
+  - `lpp.mjs` – čitač za Reserved, House, Cropp, Mohito i Sinsay (ista platforma).
+  - `nb.mjs` – čitač za Sport Vision, Buzz i Tike (ista platforma).
+  - `classify.mjs` – jedinstvene kategorije za sve radnje (po nazivu artikla).
+  - `score.mjs` – ocena "ulova".
+  - `recon.mjs` – izviđanje novog sajta pre pisanja čitača.
+- `data/history/` – istorija cena po radnji (i opisi artikala).
 - `.github/workflows/scrape.yml` – raspored: na svaka 3 sata, plus ručno pokretanje.
-
-## Postavljanje (jednom, oko 15 minuta)
-
-1. Na GitHub-u napravi novi **javni** repo sa imenom `ulov`, bez README fajla.
-2. Na strani praznog repoa klikni **uploading an existing file** i prevuci **sadržaj** ovog foldera (sve fajlove i foldere, uključujući `.github`). Potvrdi sa **Commit changes**.
-   Ako se folder `.github` ne pojavi u repou: **Add file → Create new file**, u polje za ime upiši `.github/workflows/scrape.yml` i nalepi sadržaj tog fajla.
-3. **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, folder = `/docs`, pa **Save**.
-4. **Settings → Actions → General → Workflow permissions**: izaberi *Read and write permissions*, pa **Save**.
-5. Kartica **Actions** → *ULOV provera cena* → **Run workflow**. Prva provera traje oko 5 minuta.
-6. Na iPhone-u u Safariju otvori `https://adfiness.github.io/ulov/`, pa **Share → Add to Home Screen**.
 
 ## Kako se računa "ulov"
 
-Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija najboljih oko 15% trenutne ponude. Pragovi su u `scraper/config.json` (`ulovTopShare`, `ulovMinScore`).
+Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija najboljih oko 15% ponude svake radnje. Pragovi su u `scraper/config.json` (`ulovTopShare`, `ulovMinScore`).
 
-## Promena veličina ili kategorija
+## Ručno pokretanje
 
-Izmeni `scraper/config.json` direktno na GitHub-u (olovka gore desno na fajlu). Veličina je deo adrese sajta, npr. `.../jeans/s/29`.
+Kartica **Actions** → *ULOV provera cena* → **Run workflow**.
 
-## Ako provera ne nađe ništa
+- polje `store` prazno: sve uključene radnje; ili id jedne radnje (npr. `reserved`).
+- polje `only`: probni rad koji ništa ne upisuje (npr. `m:43`).
 
-U kartici Actions otvori poslednje pokretanje i pogledaj ispis koraka `node scraper/scrape.mjs`: za svaku kategoriju piše adresa, HTTP status i broj artikala. Slike ekrana praznih strana završavaju u `data/debug/`.
+## Dodavanje radnje
+
+1. *ULOV izviđanje* (Actions) sa adresom liste sniženja: ispisuje status, kartice proizvoda i filtere.
+2. Ako je sajt na platformi koju već čitamo, dovoljan je novi unos u `config.json`. Inače treba novi čitač u `scraper/`.
+3. Probni rad sa `only`, pa `"enabled": true`.
+
+## Ako radnja ne vrati ništa
+
+Sajtovi ponekad odbiju adrese sa kojih GitHub čita (odgovor 403 ili 451). Tada stari podaci ostaju, a radnja je u aplikaciji označena kao zastarela do sledeće uspešne provere. U ispisu koraka `node scraper/scrape.mjs` piše adresa, status i broj artikala.
