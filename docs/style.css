@@ -732,3 +732,25 @@ html.dz #nav.ir::before{transition:transform .34s cubic-bezier(.3,.9,.3,1),opaci
   .setup .sintro p{font-size:16px;max-width:440px}
   .sform>.grp:first-child{margin-top:0}
 }
+
+/* ekran artikla: oznake kao plocice, dugmad sa znakom, linija istorije cene */
+.item .lab{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;letter-spacing:.06em}
+.lb{display:inline-flex;align-items:center;height:26px;padding:0 8px;font-size:11px;font-weight:700;background:var(--lime);color:var(--bg);white-space:nowrap}
+.lb.sv{background:transparent;color:var(--lime);box-shadow:inset 0 0 0 1px rgba(200,255,46,.55);text-transform:uppercase}
+.item .lab:empty{display:none}
+.item .big{font-variant-numeric:tabular-nums}
+.three .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 6px;min-width:0}
+.three .btn svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.three .btn.on svg{fill:currentColor}
+.spark path{filter:drop-shadow(0 0 5px rgba(200,255,46,.45))}
+.item .pick .sz{font-variant-numeric:tabular-nums}
+@media (max-width:379px){.three .btn svg{display:none}}
+@media (min-width:1200px){.item .lab{margin-bottom:26px}.lb{height:30px;padding:0 10px;font-size:12px}}
+
+/* izbor kategorija: ukljuceno je ploca sa limetom na ivici (zid limete je bio pretezak), iskljuceno je prigluseno */
+.cp{border-style:dashed;color:#8f8f93}
+.cp small{opacity:1;color:inherit}
+.cp.on{background-color:var(--panel);background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 72%);border:1px solid var(--line);border-left:3px solid var(--lime);color:var(--ink);box-shadow:var(--hi),var(--e1);padding-left:10px}
+.cp.on small{color:var(--lime)}
+.cp:not(.on) span{text-decoration:line-through;text-decoration-color:#55555a}
+@media (hover:hover){.cp:hover{border-color:var(--lime)}.cp.on:hover{background-color:var(--panel2)}}
