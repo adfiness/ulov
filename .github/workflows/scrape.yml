@@ -3,6 +3,7 @@ name: ULOV provera cena
 on:
   schedule:
     - cron: "17 */3 * * *"   # na svaka 3 sata
+    - cron: "47 1-22/3 * * *"  # rezerva sat i po kasnije: radi samo ako je redovna provera izostala
   workflow_dispatch:           # i rucno, dugmetom "Run workflow"
     inputs:
       store:
@@ -16,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: ulov-${{ github.ref }}-${{ github.event.inputs.store }}-${{ github.event.inputs.only }}
@@ -32,13 +34,17 @@ jobs:
         run: |
           node -e "
           const c=require('./scraper/config.json'); const w=process.env.WANT||'';
-          const ids=Object.keys(c.stores).filter(k=>w?w===k:c.stores[k].enabled);
+          let ids=Object.keys(c.stores).filter(k=>w?w===k:c.stores[k].enabled);
+          // rezervni termin: ako su podaci mladji od 2,5 sata, redovna provera je prosla i nema posla
+          if((process.env.SCHED||'').startsWith('47 ')){ let u=0; try{u=require('./docs/data/index.json').updated||0}catch(e){} const age=(Date.now()-u)/3600e3; console.log('rezervni termin, podaci stari '+age.toFixed(1)+' h'); if(age<2.5) ids=[]; }
           require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'stores='+JSON.stringify(ids)+'\n');"
         env:
           WANT: ${{ github.event.inputs.store }}
+          SCHED: ${{ github.event.schedule }}
 
   scrape:
     needs: list
+    if: ${{ needs.list.outputs.stores != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -67,8 +73,8 @@ jobs:
           if-no-files-found: ignore
 
   publish:
-    needs: scrape
-    if: ${{ always() && github.event.inputs.only == '' }}
+    needs: [list, scrape]
+    if: ${{ always() && github.event.inputs.only == '' && needs.list.outputs.stores != '[]' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -80,6 +86,18 @@ jobs:
           merge-multiple: true
           path: .
       - run: node scraper/index.mjs
+      - name: Javi vlasniku ako neka radnja ne radi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BAD=$(node -e "
+          const i=require('./docs/data/index.json'); const now=Date.now(); const bad=[];
+          for(const [id,s] of Object.entries(i.stores)){ const age=(now-(s.updated||0))/3600e3; if(s.blocked||age>7) bad.push(s.name+' (poslednji put procitana pre '+Math.round(age)+' h'+(s.blocked?', odbijeno':'')+')'); }
+          process.stdout.write(bad.join('; '));" || true)
+          if [ -z "$BAD" ]; then echo "sve radnje su sveze"; exit 0; fi
+          echo "zastarele radnje: $BAD"
+          OPEN=$(gh issue list --state open --search "ULOV: radnja ne radi in:title" --json number --jq 'length' 2>/dev/null || echo 0)
+          if [ "$OPEN" = "0" ]; then gh issue create --title "ULOV: radnja ne radi" --body "Posle provere cena ove radnje nemaju sveze podatke: $BAD. U aplikaciji ostaju poslednji dobri podaci. Zatvori ovu prijavu kad se sredi; nova se otvara tek kad ova bude zatvorena." || true; fi
       - name: Obavestenja na telefone
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}

@@ -531,3 +531,18 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 /* slike proizvoda na beloj pozadini: cela slika, bez secenja */
 .ph img.fit{object-fit:contain;background:#fff}
 .morec{position:absolute;right:0;bottom:0;z-index:2;background:var(--bg);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.06em;padding:5px 7px}
+
+/* filteri u listi */
+.fbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.fbar:empty{display:none}
+.fsel{position:relative;display:block;min-width:0;height:48px;border:1px solid var(--line2);background:var(--panel);padding:6px 10px 0}
+.fsel span{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--mute)}
+.fsel select{position:absolute;inset:0;width:100%;height:100%;padding:18px 26px 0 10px;background:transparent;border:0;color:var(--ink);font:700 12px var(--body);appearance:none;-webkit-appearance:none;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsel select option{background:#17171a;color:#f4f4f0}
+.fsel:after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.fsel.on{border-color:var(--lime)}.fsel.on span{color:var(--lime)}
+@media (min-width:1200px){.fbar{grid-template-columns:repeat(3,minmax(0,240px));gap:10px;margin-bottom:20px}}
+
+/* kartica: radnja u jednom redu, ocena u drugom, nista se ne sece */
+.card .nt{white-space:normal;min-height:30px}
+.card .nt .sn,.card .nt .nq{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:15px}

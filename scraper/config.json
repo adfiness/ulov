@@ -1,6 +1,6 @@
 {
-  "ulovTopShare": 0.15,
-  "ulovMinScore": 35,
+  "ulovTopShare": 0.07,
+  "ulovMinScore": 45,
   "historyDays": 120,
   "concurrency": 3,
   "stores": {
