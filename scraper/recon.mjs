@@ -64,6 +64,11 @@ for (const url of urls) {
       const gen = await page.evaluate(() => (document.querySelector('meta[name=generator]') || {}).content || '');
       console.log('  GENERATOR ' + gen);
     }
+    if (process.env.GREP) {
+      const html = await page.content(); const re = new RegExp(process.env.GREP, 'gi'); let n = 0;
+      for (const m of html.matchAll(re)) { if (n++ >= 14) break; console.log('  GREP ' + html.slice(Math.max(0, m.index - 150), m.index + 350).replace(/\s+/g, ' ')); }
+      console.log('  GREPN ' + n);
+    }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
         const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));
