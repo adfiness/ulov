@@ -594,3 +594,7 @@ body{background:radial-gradient(120% 55% at 50% -12%,rgba(200,255,46,.075) 0%,rg
 
 /* telefon: polja za unos od 16px, inace iPhone zumira celu stranicu kad se polje dodirne */
 @media (max-width:1023px){input,select,textarea,.fsel select,.row input,.fld,.imp{font-size:16px}}
+
+/* poruka sa dugmetom VRATI; dugme za sakrivanje na kartici je manje upadljivo i dalje od ivice slike */
+#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;white-space:nowrap}
+#toast.act button{height:36px;padding:0 14px;background:var(--bg);color:var(--lime);border:0;font:700 12px var(--body);letter-spacing:.08em}

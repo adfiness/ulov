@@ -94,6 +94,13 @@
     var e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); }
     e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 2200);
   }
+  // poruka sa dugmetom za vracanje poslednje radnje (npr. slucajno sakriven artikal)
+  function undoToast(t, fn) {
+    var e = document.getElementById('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); }
+    e.innerHTML = ''; var sp = document.createElement('span'); sp.textContent = t; var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'VRATI';
+    bt.onclick = function () { clearTimeout(toast.t); e.className = ''; fn(); };
+    e.appendChild(sp); e.appendChild(bt); e.className = 'on act'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 6000);
+  }
   // dogadjaji za korisnika: dostignute ciljne cene i sacuvani artikli koji su pojeftinili
   function alerts() {
     var out = [];
@@ -593,7 +600,7 @@
     if (act === 'nudgex') { NUDGE = null; store.set('nudgeDay', today()); rerender(); return; }
     if (accountAct(act, id)) { rerender(); return; }
     if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; award('save'); if (guest() && Object.keys(S.saved).length === 3) NUDGE = { t: 'Sačuvao si 3 artikla', s: 'Sada su samo na ovom uređaju. Sa nalogom ih imaš svuda i ne gube se.' }; } } store.set('saved', S.saved); }
-    else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); if (b.getAttribute('data-back')) { toast('Artikal je sakriven'); goBack(); return; } }
+    else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); var hid = id, unhide = function () { delete S.hidden[hid]; store.set('hidden', S.hidden); rerender(); }; if (b.getAttribute('data-back')) { goBack(); setTimeout(function () { undoToast('Artikal je sakriven', unhide); }, 60); return; } setTimeout(function () { undoToast('Artikal je sakriven', unhide); }, 0); }
     else if (act === 'share') {
       var sit = byId(id); if (!sit) return;
       var text = sit.name + ' · ' + rsd(sit.price) + ' RSD' + (sit.off ? ' (−' + sit.off + '%)' : '') + ' · ' + storeName(sit.store);
