@@ -12,6 +12,7 @@ export function normSize(raw, kind) {
   if (/^(X{0,4}S|M|L|X{1,5}L)$/.test(s)) return [s];
   const dual = s.match(/^(X{0,3}S|M|L|X{1,4}L)\s*[\/-]\s*(X{0,3}S|M|L|X{1,4}L)$/);
   if (dual) return [dual[1], dual[2]];
+  if (s === 'XL/XX') return ['XL', 'XXL'];
   const lw = s.match(/^(X{0,3}S|M|L|X{1,4}L)\s*\/\s*\d{2}$/);
   if (lw) return [lw[1]]; // slovna velicina / duzina nogavice
   const two = s.match(/^(\d{2})\s*[\/-]\s*(\d{2})$/);

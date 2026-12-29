@@ -4,6 +4,11 @@
 // 3) Velicine na stanju citamo iz javnog /products.json prodavnice (varijante sa oznakom available).
 import { normSize, sleep, BLOCK, onlyProfiles } from './sizes.mjs';
 
+// vrste proizvoda su u indeksu na italijanskom: dodaj srpsku rec da bi zajednicka podela po kategorijama radila i kad je naziv na engleskom
+const IT = [[/jeans/i, 'farmerke'], [/pantalon\w* (jeans )?cort|shorts|bermuda/i, 'sorc'], [/pantalon/i, 'pantalone'], [/magli|cardigan|dolcevita/i, 'dzemper'], [/capospalla|giubbott|cappott|piumin|parka|gilet/i, 'jakna'], [/giacca|blazer/i, 'sako'],
+  [/camici|blusa/i, 'kosulja'], [/t-shirt|canott|\btop\b|polo/i, 'majica'], [/felpa/i, 'dukserica'], [/gonna/i, 'suknja'], [/abito|vestit|tuta intera/i, 'haljina'], [/calzatur|scarp|stival|sandal|sneaker/i, 'cipele'], [/bors|zaino|portafogl/i, 'torba'],
+  [/calzett|calze|collant/i, 'carape'], [/intimo|reggisen|slip|boxer|pigiam|body/i, 'donji ves'], [/costume|bikini/i, 'kupaci'], [/cintur/i, 'kais'], [/sciarp|foulard/i, 'sal'], [/cappell|berrett/i, 'kapa'], [/guant/i, 'rukavice'], [/bigiott|collan|orecchin|braccial|anell/i, 'nakit'], [/occhial/i, 'naocare']];
+const hint = (t) => { const r = IT.find(([re]) => re.test(t)); return r ? r[1] + ' ' : ''; };
 const ATTRS = ['handle', 'title', 'price', 'compare_at_price', 'currency', 'available', 'image', 'product_type', 'options', 'custom.categoria_commerciale', 'custom.categorie_shopify_sito', 'vendor'];
 
 export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
@@ -55,7 +60,7 @@ export default async function scrapeShopAlg(ctx, storeId, store, cfg, log) {
         let img = h.image || '';
         if (img.startsWith('//')) img = 'https:' + img;
         if (img && !/[?&]width=/.test(img)) img += (img.includes('?') ? '&' : '?') + 'width=600';
-        sale.set(h.handle, { id: `${storeId}:${(h.handle.split('_').pop() || h.handle).toLowerCase()}`, store: storeId, profile: sec.profile, cat: cat || 'ostalo', name: String(h.title).replace(/\s+/g, ' ').trim(), url: `${base}/products/${h.handle}`, img, price, old, sizes: [],
+        sale.set(h.handle, { id: `${storeId}:${(h.handle.split('_').pop() || h.handle).toLowerCase()}`, store: storeId, profile: sec.profile, cat: (hint(cat) + cat) || 'ostalo', name: String(h.title).replace(/\s+/g, ' ').trim(), url: `${base}/products/${h.handle}`, img, price, old, sizes: [],
           _opt: (h.options && (h.options.taglia || h.options.size || Object.values(h.options)[0])) || [], _seen: false });
       }
     };
