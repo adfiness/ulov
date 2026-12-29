@@ -270,7 +270,7 @@
   var SORTS = [['score', 'Najbolji ulov'], ['off', 'Najveći popust'], ['price', 'Najniža cena'], ['priceD', 'Najviša cena'], ['new', 'Samo novo']];
   // filteri unutar liste: radnja, brend, najvisa cena
   var F = { store: '', brand: '', max: 0 };
-  function fsel(key, label, opts) { return '<label class="fsel' + (F[key] ? ' on' : '') + '"><span>' + label + '</span><select data-f="' + key + '" aria-label="' + label + '"><option value="">sve</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(F[key]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
+  function fsel(key, label, opts, cur, noAll) { if (cur == null) cur = F[key]; return '<label class="fsel' + (cur && !noAll ? ' on' : '') + (opts.length ? '' : ' off') + '"><span>' + label + '</span><select data-f="' + key + '" aria-label="' + label + '"' + (opts.length ? '' : ' disabled') + '>' + (noAll ? '' : '<option value="">sve</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
   function listing(title, items) {
     var cs = {}, cb = {}; items.forEach(function (it) { cs[it.store] = (cs[it.store] || 0) + 1; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1; });
     if (F.store && !cs[F.store]) F.store = ''; if (F.brand && !cb[F.brand]) F.brand = '';
@@ -284,8 +284,7 @@
     else { arr.sort(function (a, b) { return b.score - a.score; }); if (!F.store && !F.brand) arr = diversify(arr.slice(0, 400)).concat(arr.slice(400)); }
     var active = F.store || F.brand || F.max;
     return top(title, arr.length + ' artikala u tvojoj veličini') +
-      '<div class="chips">' + SORTS.map(function (s) { return '<button class="chip' + (S.sort === s[0] ? ' on' : '') + '" data-act="sort" data-id="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="fbar">' + (stores.length > 1 ? fsel('store', 'RADNJA', stores) : '') + (brands.length > 1 ? fsel('brand', 'BREND', brands) : '') + fsel('max', 'CENA DO', [[1000, '1 000 RSD'], [2000, '2 000 RSD'], [3000, '3 000 RSD'], [5000, '5 000 RSD'], [8000, '8 000 RSD'], [12000, '12 000 RSD']]) + '</div>' +
+      '<div class="fbar">' + fsel('sort', 'POREDAJ', SORTS, S.sort, true) + fsel('store', 'RADNJA', stores.length > 1 ? stores : []) + fsel('brand', 'BREND', brands.length > 1 ? brands : []) + fsel('max', 'CENA DO', [[1000, '1 000 RSD'], [2000, '2 000 RSD'], [3000, '3 000 RSD'], [5000, '5 000 RSD'], [8000, '8 000 RSD'], [12000, '12 000 RSD']]) + '</div>' +
       (arr.length ? grid(arr) : empty('PRAZNO', active ? 'Nijedan artikal ne prolazi izabrane filtere. Vrati neki filter na „sve".' : 'Nema artikala za ovaj prikaz.'));
   }
   function item(id) {
@@ -518,7 +517,8 @@
     qT = setTimeout(function () { route(); var q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 250);
   });
   document.addEventListener('change', function (e) {
-    var fk = e.target && e.target.getAttribute && e.target.getAttribute('data-f'); if (fk) { F[fk] = fk === 'max' ? (parseInt(e.target.value, 10) || 0) : e.target.value; window.scrollTo(0, 0); route(); return; }
+    var fk = e.target && e.target.getAttribute && e.target.getAttribute('data-f'); if (fk === 'sort') { S.sort = e.target.value; window.scrollTo(0, 0); route(); return; }
+    if (fk) { F[fk] = fk === 'max' ? (parseInt(e.target.value, 10) || 0) : e.target.value; window.scrollTo(0, 0); route(); return; }
     if (e.target.id !== 'tgt') return;
     var id = e.target.getAttribute('data-id'), v = parseInt(String(e.target.value).replace(/[^\d]/g, ''), 10);
     if (v > 0) { S.watch[id] = v; award('watch'); } else delete S.watch[id];
