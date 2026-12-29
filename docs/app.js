@@ -5,8 +5,12 @@
   var $app = document.getElementById('app'), $nav = document.getElementById('nav');
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem('ulov.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('ulov.' + k, JSON.stringify(v)); } catch (e) {} }
+    set: function (k, v) {
+      try { localStorage.setItem('ulov.' + k, JSON.stringify(v)); } catch (e) {}
+      if (SYNCED[k] && typeof applying !== 'undefined' && !applying) { try { localStorage.setItem('ulov.mod', String(Date.now())); } catch (e2) {} if (typeof push === 'function') push(); }
+    }
   };
+  var SYNCED = { prefs: 1, saved: 1, hidden: 1, watch: 1, game: 1, profile: 1 };
   var DEF = { done: false, gender: 'm', sizes: { top: [], bottom: [], shoes: [] }, storesOff: {}, catsOff: {}, minOff: 0, onlyUlov: false };
   var P = store.get('prefs', null) || DEF;
   for (var k0 in DEF) if (!(k0 in P)) P[k0] = DEF[k0];
@@ -147,7 +151,7 @@
     return '<div class="setup"><div class="brand big">' + LOGO + '<b>ULOV</b></div><h1>PODESI SVOJ ULOV</h1><p class="mute">Izaberi za koga tražimo i koje veličine nosiš. Prikazujemo samo ono što ima u tvojoj veličini. Sve možeš kasnije da promeniš u podešavanjima.</p>' +
       '<div class="grp">ZA KOGA</div>' + genderPicker() + sizePicker() +
       '<p class="mute" style="font-size:12px">Možeš izabrati više veličina. Ako u nekoj grupi ne izabereš nijednu, prikazujemo sve.</p>' +
-      '<a class="cta" href="#" data-act="finish">KRENI U LOV →</a></div>';
+      '<a class="cta" href="#" data-act="finish">KRENI U LOV →</a><p class="mute" style="font-size:13px;text-align:center">Već imaš nalog? <a class="lime" href="#account">Prijavi se</a> i sve se samo vrati.</p></div>';
   }
   function home() {
     var items = visible(), fresh = items.filter(isNew);
@@ -167,7 +171,7 @@
       perCat[it.cat] = (perCat[it.cat] || 0) + 1; perCat[key] = 1; best.push(it);
     });
     var nUlov = items.filter(function (i) { return i.ulov; }).length, hasNew = fresh.length > 0;
-    var h = '<div class="top"><div class="brand">' + LOGO + '<b>ULOV</b></div><a class="sq" href="#settings" aria-label="Podešavanja" style="display:flex;align-items:center;justify-content:center;font-size:15px">' + (P.gender === 'm' ? 'M' : 'Ž') + '</a></div>';
+    var h = '<div class="top"><div class="brand">' + LOGO + '<b>ULOV</b></div><a class="sq avsq" href="#account" aria-label="Nalog">' + avatar(myAv(), 44) + '</a></div>';
     h += '<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><input id="q" type="search" placeholder="Traži: jakna, farmerke, patike…" value="' + esc(S.q) + '" aria-label="Pretraga"></div>';
     if (S.error) h += '<div class="row"><div>Podaci nisu učitani<small>' + esc(S.error) + '</small></div></div>';
     if (S.q.trim()) return h + '<div class="sec"><h2>REZULTATI</h2><span class="mute">' + items.length + ' artikala</span></div>' + (items.length ? grid(items) : empty('NEMA', 'Ništa ne odgovara pretrazi u tvojim veličinama.'));
@@ -266,7 +270,8 @@
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><div>Samo dobri ulovi<small>prikaži samo ono što je ocenjeno kao dobra kupovina</small></div>' + tog(P.onlyUlov, 'onlyulov', '') + '</div>' +
       '<div class="row"><div>Sakriveni artikli<small>' + nHidden + ' sakriveno</small></div><button class="btn" style="height:36px;padding:0 12px" data-act="unhide">VRATI SVE</button></div></div>' + catsHtml + '</div><div>';
-    h += '<div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }).map(function (id) {
+    h += '<div class="grp" style="margin-top:0">NALOG</div><a class="me link" href="#account"><div class="mav">' + avatar(myAv(), 56) + '</div><div class="min"><b>' + esc(myNick()) + '</b><small>' + rank().name + ' · ' + (A.user ? esc(A.user.email || 'prijavljen') : 'nisi prijavljen') + '</small></div><span class="pill">' + (A.user ? 'UREDI' : 'PRIJAVA') + '</span></a>';
+    h += '<div class="grp">RADNJE</div><div class="list">' + Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }).map(function (id) {
       var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0;
       return '<div class="row"><div>' + esc(storeName(id)) + '<small>' + (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala na sniženju') + '</small></div>' + tog(!P.storesOff[id], 'storetog', id) + '</div>';
     }).join('') + (S.data.planned || []).map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>' +
@@ -291,8 +296,9 @@
   }
   function route(animate) {
     var h = decodeURIComponent(location.hash.replace(/^#/, '')), tab = 'home', html;
+    if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
     document.body.classList.toggle('nonav', !P.done);
-    if (!P.done) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
+    if (!P.done && h !== 'account') { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
     if (h.indexOf('i-') === 0) html = item(h.slice(2));
     else if (h.indexOf('c-') === 0) { var cid = h.slice(2), its = visible(true).filter(function (i) { return i.cat === cid; }); html = listing(its[0] ? catLabel(its[0]).toUpperCase() : cid.toUpperCase(), its); }
     else if (h === 'new') { var keep = S.sort; S.sort = 'new'; html = listing('NOVO', visible(true)); S.sort = keep; }
@@ -300,17 +306,20 @@
     else if (h === 'saved') { tab = 'saved'; html = saved(); }
     else if (h === 'watch') { tab = 'watch'; html = watch(); }
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
+    else if (h === 'account') { tab = 'settings'; html = account(); }
+    else if (h === 'game') { tab = 'game'; html = game(); loadBoard(); }
     else html = home();
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
       ['saved', 'saved', 'SAČUVANO', '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'],
       ['watch', 'watch', 'PRAĆENJE', '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>'],
-      ['settings', 'settings', 'PODEŠAV.', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
+      ['game', 'game', 'IGRA', '<rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M18 14h.01"/>'],
+      ['settings', 'settings', 'PROFIL', '<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/>']];
     var nAl = alerts().length;
     var mine = GROUPS.map(function (g) { return (P.sizes[g[0]] || []).join('/'); }).filter(Boolean).join(' · ');
     $nav.innerHTML = '<a class="nbrand" href="#">' + LOGO + '<b>ULOV</b><small>LOVAC NA SNIŽENJA</small></a>' +
       T.map(function (t) { return '<a href="#' + t[1] + '" class="' + (t[0] === tab ? 'on' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg><span>' + t[2] + '</span>' + (t[0] === 'watch' && nAl ? '<i class="dot">' + nAl + '</i>' : '') + '</a>'; }).join('') +
-      '<div class="nfoot"><b>' + (P.gender === 'm' ? 'MUŠKARCI' : 'ŽENE') + '</b><small>' + esc(mine || 'sve veličine') + '</small><small>Ažurirano ' + ago(S.data.updated) + '</small></div>';
+      '<a class="nfoot" href="#account"><span class="nme">' + avatar(myAv(), 40) + '<span><b>' + esc(myNick()) + '</b><small>' + rank().name + (A.user ? '' : ' · bez naloga') + '</small></span></span><small>' + (P.gender === 'm' ? 'Muškarci' : 'Žene') + ' · ' + esc(mine || 'sve veličine') + '</small><small>Ažurirano ' + ago(S.data.updated) + '</small></a>';
     if (animate) enter();
   }
   var lastHash = null;
@@ -320,6 +329,7 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id'), pop = null;
     e.preventDefault();
+    if (accountAct(act, id)) { rerender(); return; }
     if (act === 'save') { if (S.saved[id]) delete S.saved[id]; else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; } } store.set('saved', S.saved); }
     else if (act === 'hide') { S.hidden[id] = 1; store.set('hidden', S.hidden); if (b.getAttribute('data-back')) { history.back(); return; } }
     else if (act === 'share') {
@@ -372,6 +382,247 @@
     store.set('watch', S.watch);
   });
 
+  /* ---------- nalog, avatar i igra ---------- */
+  var SB_URL = 'https://anwckbqryylosodjgvuc.supabase.co', SB_KEY = 'sb_publishable_I9WVN4qfaBFZukbtJONChw_i7ZVG1s7';
+  var K = '#0b0b0c', W = '#f4f4f0';
+  function eyes(y, dx, r, c) { return '<circle cx="' + (32 - dx) + '" cy="' + y + '" r="' + r + '" fill="' + (c || K) + '"/><circle cx="' + (32 + dx) + '" cy="' + y + '" r="' + r + '" fill="' + (c || K) + '"/>'; }
+  // 12 originalnih avatara: [id, ime, pozadina, crtez u okviru 64x64]
+  var AV = [
+    ['lisica', 'Lisica', '#c8ff2e', '<path d="M9 9l17 16H10zM55 9L38 25h16z" fill="#ff6a2b"/><path d="M14 13l7 9h-7zM50 13l-7 9h7z" fill="' + K + '"/><path d="M8 24h48L32 58z" fill="#ff6a2b"/><path d="M8 24l16 14 8 20zM56 24L40 38l-8 20z" fill="' + W + '"/>' + eyes(33, 9, 3) + '<path d="M28 52h8l-4 6z" fill="' + K + '"/>'],
+    ['vuk', 'Vuk', '#8f7bff', '<path d="M10 6l14 18H9zM54 6L40 24h15z" fill="#c9c9c4"/><path d="M8 22h48l-6 20-18 16-18-16z" fill="#c9c9c4"/><path d="M32 30l12 12-12 16-12-16z" fill="' + W + '"/><path d="M8 22h14l6 8-10 2zM56 22H42l-6 8 10 2z" fill="#6f6f78"/>' + eyes(32, 10, 3) + '<path d="M27 50h10l-5 6z" fill="' + K + '"/>'],
+    ['soko', 'Soko', '#3fd9ff', '<circle cx="32" cy="33" r="23" fill="' + W + '"/><path d="M9 33a23 23 0 0 1 46 0c-8-7-15-9-23-3-8-6-15-4-23 3z" fill="#5b4636"/><circle cx="22" cy="34" r="6" fill="#ffd23f"/><circle cx="42" cy="34" r="6" fill="#ffd23f"/>' + eyes(34, 10, 3) + '<path d="M26 40h12l-6 13z" fill="#ffd23f"/><path d="M29 40h6l-3 5z" fill="' + K + '"/>'],
+    ['sova', 'Sova', '#f4f4f0', '<path d="M10 10l12 8H10zM54 10l-12 8h12z" fill="#7a5a3c"/><rect x="10" y="14" width="44" height="44" rx="20" fill="#7a5a3c"/><path d="M20 44h24v8a12 6 0 0 1-24 0z" fill="#c9a77a"/><circle cx="22" cy="30" r="10" fill="' + W + '"/><circle cx="42" cy="30" r="10" fill="' + W + '"/>' + eyes(30, 10, 4.5) + '<path d="M28 36h8l-4 8z" fill="#ffb02e"/>'],
+    ['ris', 'Ris', '#ff6a2b', '<path d="M12 4l10 20H10zM52 4L42 24h12z" fill="#e2b67a"/><path d="M12 4l4 8-5 1zM52 4l-4 8 5 1z" fill="' + K + '"/><path d="M10 22h44l4 22-12-2-14 16-14-16-12 2z" fill="#e2b67a"/><path d="M22 40l10 18 10-18-10 4z" fill="' + W + '"/>' + eyes(32, 9, 3) + '<path d="M28 46h8l-4 5z" fill="' + K + '"/><circle cx="16" cy="42" r="1.6" fill="' + K + '"/><circle cx="48" cy="42" r="1.6" fill="' + K + '"/>'],
+    ['medved', 'Medved', '#c8ff2e', '<circle cx="15" cy="17" r="9" fill="#6b4a32"/><circle cx="49" cy="17" r="9" fill="#6b4a32"/><circle cx="15" cy="17" r="4" fill="#c9a77a"/><circle cx="49" cy="17" r="4" fill="#c9a77a"/><circle cx="32" cy="35" r="23" fill="#6b4a32"/><ellipse cx="32" cy="44" rx="11" ry="9" fill="#c9a77a"/>' + eyes(31, 9, 3) + '<ellipse cx="32" cy="40" rx="4.5" ry="3" fill="' + K + '"/>'],
+    ['jelen', 'Jelen', '#8f7bff', '<path d="M18 22V6M18 14l-8-6M18 10l7-5M46 22V6M46 14l8-6M46 10l-7-5" fill="none" stroke="' + W + '" stroke-width="3.5" stroke-linecap="square"/><path d="M4 26l14-2 2 8zM60 26l-14-2-2 8z" fill="#b5804f"/><path d="M18 22h28l-4 26-10 10-10-10z" fill="#b5804f"/><path d="M24 44h16l-2 6-6 8-6-8z" fill="#e7cfa8"/>' + eyes(33, 8, 3) + '<path d="M27 50h10l-5 6z" fill="' + K + '"/>'],
+    ['zec', 'Zec', '#ff7bb5', '<rect x="16" y="2" width="11" height="30" rx="5.5" fill="' + W + '"/><rect x="37" y="2" width="11" height="30" rx="5.5" fill="' + W + '"/><rect x="19.5" y="7" width="4" height="20" rx="2" fill="#ff7bb5"/><rect x="40.5" y="7" width="4" height="20" rx="2" fill="#ff7bb5"/><circle cx="32" cy="40" r="20" fill="' + W + '"/>' + eyes(37, 8, 3) + '<path d="M29 44h6l-3 4z" fill="#ff7bb5"/><path d="M32 48v5M26 53h12" stroke="' + K + '" stroke-width="2" fill="none"/>'],
+    ['jazavac', 'Jazavac', '#3fd9ff', '<circle cx="14" cy="18" r="7" fill="' + K + '"/><circle cx="50" cy="18" r="7" fill="' + K + '"/><path d="M10 22h44l-4 20-18 16-18-16z" fill="' + W + '"/><path d="M16 22h10l4 26-8-6zM48 22H38l-4 26 8-6z" fill="' + K + '"/>' + eyes(35, 9, 2.4, W) + '<path d="M27 50h10l-5 7z" fill="' + K + '"/>'],
+    ['vepar', 'Vepar', '#ff6a2b', '<path d="M8 10l14 10H8zM56 10L42 20h14z" fill="#3b2a22"/><rect x="9" y="16" width="46" height="42" rx="18" fill="#3b2a22"/><rect x="20" y="38" width="24" height="16" rx="8" fill="#b98a74"/><circle cx="27" cy="46" r="2.5" fill="' + K + '"/><circle cx="37" cy="46" r="2.5" fill="' + K + '"/><path d="M14 52l4-12 4 10zM50 52l-4-12-4 10z" fill="' + W + '"/>' + eyes(30, 9, 3, W) + eyes(30, 9, 1.4)],
+    ['jez', 'Jež', '#c8ff2e', '<path d="M6 44L10 28 6 24l9-2 1-9 8 5 5-9 5 8 7-7 3 9 9 0-4 8 8 5-7 5 4 9z" fill="#4a3728"/><path d="M14 44c0-12 8-20 18-20s18 8 18 20c0 8-8 14-18 14s-18-6-18-14z" fill="#e7cfa8"/>' + eyes(40, 8, 3) + '<circle cx="32" cy="48" r="3.5" fill="' + K + '"/>'],
+    ['macka', 'Mačka', '#f4f4f0', '<path d="M9 6l16 14H9zM55 6L39 20h16z" fill="' + K + '"/><rect x="9" y="16" width="46" height="42" rx="18" fill="' + K + '"/><ellipse cx="22" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><ellipse cx="42" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><rect x="20.8" y="28" width="2.4" height="12" fill="' + K + '"/><rect x="40.8" y="28" width="2.4" height="12" fill="' + K + '"/><path d="M29 44h6l-3 4z" fill="#ff7bb5"/><path d="M8 44h10M8 49h10M46 44h10M46 49h10" stroke="' + W + '" stroke-width="1.5"/>']
+  ];
+  function avatar(id, size) {
+    var a = AV[0]; for (var i = 0; i < AV.length; i++) if (AV[i][0] === id) a = AV[i];
+    return '<svg class="av" viewBox="0 0 64 64" width="' + (size || 64) + '" height="' + (size || 64) + '" role="img" aria-label="' + a[1] + '"><rect width="64" height="64" fill="' + a[2] + '"/>' + a[3] + '</svg>';
+  }
+  var A = { sb: null, loading: null, user: null, prof: store.get('profile', null), step: '', email: '', code: '', busy: false, msg: '', board: null, boardAt: 0, synced: store.get('synced', 0) };
+  var G = store.get('game', null) || { best: 0, xp: 0, days: 0, last: '' };
+  var GS = null;                                       // tekuca runda igre
+  var RANKS = [[0, 'POČETNIK'], [25, 'TRAGAČ'], [100, 'LOVAC'], [300, 'MAJSTOR LOVA']];
+  function rank() { var r = RANKS[0], n = null; RANKS.forEach(function (x) { if (G.xp >= x[0]) r = x; else if (!n) n = x; }); return { name: r[1], next: n }; }
+  function myNick() { return (A.prof && A.prof.nick) || 'Lovac'; }
+  function myAv() { return (A.prof && A.prof.avatar) || 'lisica'; }
+  function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  (function streak() {
+    var now = new Date(), today = dayKey(now), y = new Date(now.getTime() - 864e5);
+    if (G.last === today) return;
+    G.days = G.last === dayKey(y) ? (G.days || 0) + 1 : 1; G.last = today; store.set('game', G);
+  })();
+
+  // biblioteka za nalog se ucitava tek kad zatreba, da pocetna strana ostane brza
+  function loadSb() {
+    if (A.sb) return Promise.resolve(A.sb);
+    if (A.loading) return A.loading;
+    A.loading = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'vendor/supabase.js';
+      s.onload = function () {
+        try {
+          A.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+          A.sb.auth.onAuthStateChange(function (ev, session) {
+            var was = A.user && A.user.id, u = session && session.user ? session.user : null;
+            A.user = u;
+            if (u && u.id !== was) { A.step = ''; A.msg = ''; setTimeout(pull, 0); }
+            if (!u && was) rerender();
+          });
+          res(A.sb);
+        } catch (e) { rej(e); }
+      };
+      s.onerror = function () { A.loading = null; rej(new Error('biblioteka nije učitana')); };
+      document.head.appendChild(s);
+    });
+    return A.loading;
+  }
+  function hasSession() {
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) return true; } } catch (e) {}
+    return /access_token=|[?&]code=/.test(location.hash + location.search);
+  }
+  function rerender() { var y = window.scrollY; route(); window.scrollTo(0, y); }
+  function slim(it) { return { id: it.id, name: it.name, price: it.price, old: it.old, off: it.off, img: it.img, url: it.url, store: it.store, cat: it.cat, profile: it.profile, sizes: it.sizes || [] }; }
+  function errText(e) {
+    var m = String((e && e.message) || e || '');
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Previše pokušaja. Probaj ponovo za koji minut.';
+    if (/expired|invalid.*(token|otp)|otp/i.test(m)) return 'Kod nije ispravan ili je istekao. Zatraži novi.';
+    if (/fetch|network|load failed/i.test(m)) return 'Nema veze sa serverom. Proveri internet.';
+    if (/relation|does not exist|schema cache|permission denied/i.test(m)) return 'Baza još nije podešena (tabele nedostaju).';
+    return m || 'Nešto nije uspelo. Probaj ponovo.';
+  }
+  // preuzmi stanje sa naloga; novije stanje pobedjuje, sacuvano se uvek spaja
+  function pull() {
+    if (!A.sb || !A.user) return;
+    A.sb.from('profiles').select('*').eq('id', A.user.id).maybeSingle().then(function (r) {
+      if (r.error) { A.msg = errText(r.error); rerender(); return; }
+      var row = r.data;
+      if (row) {
+        var cloudT = Date.parse(row.updated_at) || 0, localT = store.get('mod', 0), pr = row.prefs || {};
+        applying = true;
+        if (cloudT > localT || !P.done) {
+          if (pr.p && pr.p.sizes) { P = pr.p; for (var k1 in DEF) if (!(k1 in P)) P[k1] = DEF[k1]; P.done = true; store.set('prefs', P); }
+          S.hidden = {}; (pr.h || []).forEach(function (k) { S.hidden[k] = 1; }); store.set('hidden', S.hidden);
+          S.watch = row.watch || {}; store.set('watch', S.watch);
+          A.prof = { nick: row.nick, avatar: row.avatar }; store.set('profile', A.prof);
+        } else if (!A.prof) { A.prof = { nick: row.nick, avatar: row.avatar }; store.set('profile', A.prof); }
+        var sv = row.saved || {};
+        Object.keys(sv).forEach(function (id) { if (!S.saved[id]) { var it = sv[id]; it.group = (UC[it.cat] || { group: 'none' }).group; S.saved[id] = it; } });
+        store.set('saved', S.saved);
+        var g = pr.g || {};
+        G.best = Math.max(G.best || 0, g.best || 0); G.xp = Math.max(G.xp || 0, g.xp || 0); G.days = Math.max(G.days || 0, g.days || 0); store.set('game', G);
+        applying = false;
+        loadGender(P.gender).then(function () { push(true); rerender(); });
+      } else {
+        if (!A.prof) { A.prof = { nick: '', avatar: 'lisica' }; }
+        push(true); rerender();
+      }
+    }, function (e) { A.msg = errText(e); rerender(); });
+  }
+  var pushT = null, applying = false;
+  function push(now) {
+    if (!A.sb || !A.user) return;
+    clearTimeout(pushT);
+    pushT = setTimeout(function () {
+      var nick = String(myNick()).trim().slice(0, 20); if (nick.length < 2) nick = 'Lovac';
+      var sv = {}; Object.keys(S.saved).slice(0, 300).forEach(function (id) { sv[id] = slim(S.saved[id]); });
+      var ts = new Date().toISOString();
+      A.sb.from('profiles').upsert({ id: A.user.id, nick: nick, avatar: myAv(), prefs: { p: P, h: Object.keys(S.hidden).slice(0, 2000), g: { best: G.best, xp: G.xp, days: G.days } }, saved: sv, watch: S.watch, updated_at: ts })
+        .then(function (r) {
+          if (r.error) { A.msg = errText(r.error); return; }
+          A.synced = Date.now(); applying = true; store.set('synced', A.synced); store.set('mod', Date.parse(ts)); applying = false;
+          var el = document.getElementById('syncinfo'); if (el) el.textContent = 'sačuvano na nalogu ' + ago(A.synced);
+        });
+      A.sb.from('board').upsert({ id: A.user.id, nick: nick, avatar: myAv(), best: Math.min(G.best || 0, 100000), streak: Math.min(G.days || 0, 10000), updated_at: ts }).then(function () { A.boardAt = 0; });
+    }, now ? 0 : 1500);
+  }
+  function loadBoard() {
+    if (Date.now() - A.boardAt < 60000) return;
+    A.boardAt = Date.now();
+    loadSb().then(function (sb) { return sb.from('board').select('id,nick,avatar,best,streak').order('best', { ascending: false }).limit(20); })
+      .then(function (r) { if (!r.error) { A.board = r.data || []; if (location.hash === '#game') rerender(); } }, function () {});
+  }
+
+  /* ekran naloga */
+  function account() {
+    var p = A.prof || { nick: '', avatar: 'lisica' }, rk = rank();
+    var h = top('NALOG', 'avatar, nadimak i prijava');
+    h += '<div class="cols"><div><div class="me"><div class="mav">' + avatar(p.avatar, 96) + '</div><div class="min"><b>' + esc(p.nick || 'Lovac') + '</b><span class="pill">' + rk.name + '</span>' +
+      '<small>' + (G.days || 1) + (G.days === 1 ? ' dan' : ' dana') + ' zaredom · rekord u igri ' + (G.best || 0) + '</small></div></div>' +
+      '<div class="grp">NADIMAK</div><input id="nick" class="fld" maxlength="20" autocomplete="nickname" placeholder="kako da te zovemo" value="' + esc(p.nick || '') + '" aria-label="Nadimak">' +
+      '<div class="grp">AVATAR</div><div class="avgrid">' + AV.map(function (a) {
+        return '<button class="avb' + (p.avatar === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (p.avatar === a[0]) + '">' + avatar(a[0], 64) + '</button>';
+      }).join('') + '</div></div><div>';
+    h += '<div class="grp" style="margin-top:0">PRIJAVA</div>';
+    if (A.user) {
+      h += '<div class="list"><div class="row"><div style="min-width:0"><span class="clip">' + esc(A.user.email || 'prijavljen') + '</span><small id="syncinfo">' + (A.synced ? 'sačuvano na nalogu ' + ago(A.synced) : 'povezujem…') + '</small></div><span class="pill">PRIJAVLJEN</span></div>' +
+        '<div class="row"><div>Odjava<small>podaci ostaju na ovom uređaju i na nalogu</small></div><button class="btn sm" data-act="signout">ODJAVI SE</button></div></div>';
+    } else if (A.step === 'code') {
+      h += '<p class="mute lead">Poslali smo mejl na <b style="color:var(--ink)">' + esc(A.email) + '</b>. Upiši kod iz mejla ovde, ili klikni na link u mejlu.</p>' +
+        '<input id="code" class="fld code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="kod iz mejla" value="' + esc(A.code) + '" aria-label="Kod iz mejla">' +
+        '<a class="cta' + (A.busy ? ' busy' : '') + '" href="#" data-act="verify">' + (A.busy ? 'PROVERAVAM…' : 'POTVRDI KOD') + '</a>' +
+        '<div class="two"><button class="btn" data-act="sendcode">POŠALJI PONOVO</button><button class="btn" data-act="othermail">DRUGI MEJL</button></div>';
+    } else {
+      h += '<p class="mute lead">Sa nalogom su ti veličine, sačuvano, praćene cene i rezultat u igri isti na svakom uređaju. Bez lozinke: stigne ti kod na mejl.</p>' +
+        '<input id="email" class="fld" type="email" inputmode="email" autocomplete="email" placeholder="tvoj mejl" value="' + esc(A.email) + '" aria-label="Mejl">' +
+        '<a class="cta' + (A.busy ? ' busy' : '') + '" href="#" data-act="sendcode">' + (A.busy ? 'ŠALJEM…' : 'POŠALJI KOD') + '</a>' +
+        '<p class="mute" style="font-size:12px;margin:0">Aplikacija radi i bez naloga. Tada sve ostaje samo na ovom uređaju.</p>';
+    }
+    if (A.msg) h += '<div class="row warn" role="status"><div>' + esc(A.msg) + '</div></div>';
+    h += '<div class="grp">RANG</div><div class="list">' + RANKS.map(function (r) {
+      var on = rk.name === r[1];
+      return '<div class="row"><div>' + r[1] + '<small>' + (r[0] ? 'od ' + r[0] + ' tačnih odgovora u igri' : 'početak') + '</small></div>' + (on ? '<span class="pill">TI SI OVDE</span>' : G.xp >= r[0] ? '<span class="mute" style="font-size:12px;font-weight:700">PREĐENO</span>' : '') + '</div>';
+    }).join('') + '</div><a class="cta" href="#game">IGRAJ: SKUPLJE ILI JEFTINIJE →</a></div></div>';
+    return h;
+  }
+
+  /* igra: koji od dva artikla je sada jeftiniji */
+  function newPair() {
+    var pool = visible(true).filter(function (i) { return i.img && i.price > 0; });
+    if (pool.length < 2) return null;
+    for (var t = 0; t < 60; t++) {
+      var a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+      if (a.id === b.id || a.name === b.name) continue;
+      var hi = Math.max(a.price, b.price), lo = Math.min(a.price, b.price);
+      if (hi / lo >= 1.2 && hi / lo <= 6) return [a, b];
+    }
+    return null;
+  }
+  function gcard(it, k) {
+    var done = GS.pick !== null, cheaper = GS.pair[0].price < GS.pair[1].price ? 0 : 1, cls = 'gc';
+    if (done) cls += k === cheaper ? ' good' : ' bad'; if (done && GS.pick === k) cls += ' picked';
+    return '<' + (done ? 'a href="#i-' + encodeURIComponent(it.id) + '"' : 'button data-act="gpick" data-id="' + k + '"') + ' class="' + cls + '"><div class="ph stripes">' + img(it) +
+      (done ? '<span class="gp">' + rsd(it.price) + ' RSD</span>' : '<span class="gq">?</span>') + '</div><div class="nm">' + esc(it.name) + '</div><div class="nt"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + '</span></div></' + (done ? 'a' : 'button') + '>';
+  }
+  function game() {
+    if (!GS || !GS.pair) { var pr = newPair(); GS = { pair: pr, pick: null, score: GS ? GS.score : 0, over: false }; }
+    var rk = rank(), h = top('SKUPLJE ILI JEFTINIJE', 'tapni artikal koji je sada jeftiniji');
+    h += '<div class="gstats"><div><b>' + GS.score + '</b><small>POGODAKA</small></div><div><b>' + (G.best || 0) + '</b><small>REKORD</small></div><div><b>' + (G.days || 1) + '</b><small>DANA U NIZU</small></div><div class="grk"><b>' + rk.name + '</b><small>' + (rk.next ? 'još ' + (rk.next[0] - G.xp) + ' do: ' + rk.next[1] : 'najviši rang') + '</small></div></div>';
+    if (!GS.pair) return h + empty('NEMA ARTIKALA', S.loading ? 'Učitavam artikle…' : 'Za igru trebaju bar dva artikla sa slikom u tvojoj ponudi.');
+    h += '<div class="gpair">' + gcard(GS.pair[0], 0) + '<span class="gvs" aria-hidden="true">ILI</span>' + gcard(GS.pair[1], 1) + '</div>';
+    if (GS.pick !== null) {
+      h += '<div class="gres ' + (GS.over ? 'bad' : 'good') + '" role="status">' + (GS.over ? 'PROMAŠAJ · niz ' + GS.score + (GS.record ? ' · NOVI REKORD' : '') : 'TAČNO') + '</div>' +
+        '<a class="cta" href="#" data-act="' + (GS.over ? 'gnew' : 'gnext') + '">' + (GS.over ? 'NOVA IGRA' : 'SLEDEĆE →') + '</a><p class="mute" style="font-size:12px;text-align:center;margin:0">Tapni artikal da ga otvoriš.</p>';
+    }
+    h += '<div class="grp">NAJBOLJI LOVCI</div>';
+    if (A.board && A.board.length) h += '<div class="list">' + A.board.map(function (r, i) {
+      return '<div class="row brow' + (A.user && r.id === A.user.id ? ' mine' : '') + '"><span class="bn">' + (i + 1) + '</span>' + avatar(r.avatar, 36) + '<div class="bnick"><span class="clip">' + esc(r.nick) + '</span><small>' + r.streak + (r.streak === 1 ? ' dan' : ' dana') + ' zaredom</small></div><b>' + r.best + '</b></div>';
+    }).join('') + '</div>';
+    else h += '<div class="row"><div>' + (A.board ? 'Tabela je još prazna' : 'Učitavam tabelu…') + '<small>' + (A.board ? 'budi prvi na njoj' : 'treba internet veza') + '</small></div></div>';
+    if (!A.user) h += '<a class="row" href="#account"><div>Prijavi se da uđeš na tabelu<small>tvoj rekord se pamti i bez naloga, ali ga drugi ne vide</small></div><span class="pill">NALOG</span></a>';
+    return h;
+  }
+  function accountAct(act, id) {
+    if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
+    if (act === 'othermail') { A.step = ''; A.code = ''; A.msg = ''; return true; }
+    if (act === 'sendcode') {
+      var em = String(A.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { A.msg = 'Upiši ispravan mejl.'; return true; }
+      if (A.busy) return true;
+      A.busy = true; A.msg = ''; A.email = em;
+      loadSb().then(function (sb) { return sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + location.pathname } }); })
+        .then(function (r) { A.busy = false; if (r.error) A.msg = errText(r.error); else { A.step = 'code'; A.code = ''; } rerender(); }, function (e) { A.busy = false; A.msg = errText(e); rerender(); });
+      return true;
+    }
+    if (act === 'verify') {
+      var code = String(A.code || '').replace(/\s/g, '');
+      if (code.length < 6) { A.msg = 'Upiši ceo kod iz mejla.'; return true; }
+      if (A.busy) return true;
+      A.busy = true; A.msg = '';
+      loadSb().then(function (sb) { return sb.auth.verifyOtp({ email: A.email, token: code, type: 'email' }); })
+        .then(function (r) { A.busy = false; if (r.error) { A.msg = errText(r.error); rerender(); } else toast('Prijavljen si'); }, function (e) { A.busy = false; A.msg = errText(e); rerender(); });
+      return true;
+    }
+    if (act === 'signout') { if (A.sb) A.sb.auth.signOut().then(function () { A.user = null; toast('Odjavljen si'); rerender(); }); return true; }
+    if (act === 'gpick') {
+      if (!GS || GS.pick !== null) return true;
+      var k = parseInt(id, 10), cheaper = GS.pair[0].price < GS.pair[1].price ? 0 : 1;
+      GS.pick = k;
+      if (k === cheaper) { GS.score++; G.xp = (G.xp || 0) + 1; if (GS.score > (G.best || 0)) { G.best = GS.score; GS.record = true; } }
+      else GS.over = true;
+      store.set('game', G); return true;
+    }
+    if (act === 'gnext') { GS = { pair: null, pick: null, score: GS.score, record: GS.record }; return true; }
+    if (act === 'gnew') { GS = null; return true; }
+    return false;
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'email') A.email = t.value;
+    else if (t.id === 'code') A.code = t.value;
+    else if (t.id === 'nick') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.nick = t.value.slice(0, 20); store.set('profile', A.prof); var nm = document.querySelector('.me .min b'); if (nm) nm.textContent = A.prof.nick || 'Lovac'; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'email') { accountAct('sendcode'); rerender(); }
+    else if (e.target.id === 'code') { accountAct('verify'); rerender(); }
+  });
+
   /* ---------- start ---------- */
   var t0 = Date.now();
   function seen() { try { if (sessionStorage.getItem('ulov.intro')) return true; sessionStorage.setItem('ulov.intro', '1'); } catch (e) {} return false; }
@@ -398,5 +649,6 @@
     .then(function (d) { S.data.updated = d.updated || 0; S.data.stores = d.stores || {}; S.data.planned = d.planned || []; S.data.cats = d.cats || []; return loadGender(P.gender); })
     .catch(function (e) { S.error = 'Proveri internet vezu (' + e.message + ').'; })
     .then(done);
+  if (hasSession()) loadSb().catch(function () {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
