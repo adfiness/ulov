@@ -307,6 +307,14 @@ def test_women_tops_eu_numbers(t):
     t.nav(pg, ''); pg.click('.chip[data-id=mohito]'); t.settle(pg); shown = int(pg.inner_text('.stats div:nth-child(3) b'))
     ok(shown > 0.45 * n, 'Mohito: u velicini XS/S vidi se samo %d od %d artikala' % (shown, n))
 
+def test_same_model_only_within_category(t):
+    jk = [i for i in items('buzz', 'm') if i['name'] == 'NIKE Jakna Club'][0]
+    sh = [i for i in items('extrasports', 'z') if i['name'] == 'NIKE Patike Pacific'][0]
+    c = t.ctx({'prefs': prefs('m', sizes={'top': [], 'bottom': [], 'shoes': []})}); pg = t.page(c, 'i-' + jk['id'])
+    ok('ISTI MODEL U DRUGIM RADNJAMA' not in txt(pg), 'jakna Nike Club se poredi sa duksericom Nike Club iz druge radnje: %r' % txt(pg)[txt(pg).find('ISTI MODEL'):][:160])
+    c = t.ctx({'prefs': prefs('z', sizes={'top': [], 'bottom': [], 'shoes': []})}); pg = t.page(c, 'i-' + sh['id'])
+    ok('ISTI MODEL U DRUGIM RADNJAMA' in txt(pg) and 'Sport Vision' in txt(pg), 'iste patike u drugoj radnji treba i dalje da se vide')
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':
     want = sys.argv[1:]

@@ -206,7 +206,9 @@
   function modelKey(it) {
     if (!MK_STORES[it.store]) return '';
     var seen = {}, t = norm((it.brand || '') + ' ' + (it.name || '')).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { if (!w || MK_DROP[w] || seen[w]) return false; seen[w] = 1; return true; });
-    return t.length < 2 ? '' : it.profile + '|' + t.sort().join(' ');
+    // samo unutar iste kategorije (jakna "Club" nije isto sto i duks "Club"); kod odece trazimo i treću rec, jer "Nike Sportswear" nije model
+    if (t.length < 2 || (it.cat !== 'obuca' && t.length < 3)) return '';
+    return it.profile + '|' + it.cat + '|' + t.sort().join(' ');
   }
   function elsewhere(it) {
     var best = {}; (MK[it.mk] || []).forEach(function (o) { if (o.store !== it.store && (!best[o.store] || o.price < best[o.store].price)) best[o.store] = o; });
