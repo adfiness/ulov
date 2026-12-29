@@ -83,6 +83,16 @@ a{color:inherit;text-decoration:none}
 @media (min-width:700px){.scr{padding-top:28px;padding-bottom:28px}}
 @media (prefers-reduced-motion:reduce){.nd.cur,.card,.stars span.on{animation:none}}
 #mapwrap,#blist{scrollbar-width:none}#mapwrap::-webkit-scrollbar,#blist::-webkit-scrollbar{display:none}
+.praise{position:absolute;left:50%;top:38%;z-index:5;pointer-events:none;font:400 clamp(44px,13vw,84px)/1 Anton,Impact,sans-serif;letter-spacing:.03em;color:#c8ff2e;white-space:nowrap;text-shadow:4px 4px 0 #0b0b0c,-2px -2px 0 #0b0b0c,2px -2px 0 #0b0b0c,-2px 2px 0 #0b0b0c;animation:praise .95s cubic-bezier(.2,.9,.2,1) both}
+@keyframes praise{0%{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.12) rotate(-4deg);opacity:1}70%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);opacity:1}100%{transform:translate(-50%,-90%) scale(1) rotate(-4deg);opacity:0}}
+.fly{position:fixed;z-index:30;pointer-events:none;transition:transform .5s cubic-bezier(.5,-.2,.3,1),opacity .5s;will-change:transform}
+.goal.hit{animation:ghit .3s ease-out}@keyframes ghit{40%{transform:scale(1.22)}}
+.conf{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;animation:conf linear both}
+@keyframes conf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(680deg)}}
+.stars span{transform:scale(0);animation:starin .45s cubic-bezier(.2,1.5,.4,1) both}.stars span:nth-child(2){animation-delay:.22s}.stars span:nth-child(3){animation-delay:.44s}
+@keyframes starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+#stage{position:relative}
 </style>
 </head>
 <body>
@@ -219,7 +229,7 @@ a{color:inherit;text-decoration:none}
   function layout() {
     var b = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
-    cs = Math.floor(Math.min(b.width / COLS, b.height / ROWS)); ox = Math.floor((b.width - cs * COLS) / 2); oy = Math.floor((b.height - cs * ROWS) / 2);
+    cs = Math.floor(Math.min((b.width - 12) / COLS, (b.height - 12) / ROWS)); ox = Math.floor((b.width - cs * COLS) / 2); oy = Math.floor((b.height - cs * ROWS) / 2);
   }
   window.addEventListener('resize', function () { if (G) layout(); });
 
@@ -288,9 +298,9 @@ a{color:inherit;text-decoration:none}
     cells.forEach(function (p) {
       var t = at(p[0], p[1]); if (!t) return;
       var key = p[0] + '_' + p[1];
-      if (G.ice[key]) { G.ice[key]--; if (!G.ice[key]) { delete G.ice[key]; goalHit('ice', null, 1); burst(p[1], p[0], '#bfe9ff', 8); } }
+      if (G.ice[key]) { G.ice[key]--; if (!G.ice[key]) { delete G.ice[key]; G.goals.forEach(function (g, gi) { if (g.k === 'ice' && g.left > 0) fly(p[0], p[1], gi, 'ice'); }); goalHit('ice', null, 1); burst(p[1], p[0], '#bfe9ff', 8); } }
       if (makeAt && makeAt.r === p[0] && makeAt.c === p[1]) return;
-      if (t.sp !== 4) goalHit('t', t.t, 1);
+      if (t.sp !== 4) { G.goals.forEach(function (g, gi) { if (g.k === 't' && g.t === t.t && g.left > 0) fly(p[0], p[1], gi, t.t); }); goalHit('t', t.t, 1); }
       t.dying = performance.now(); G.dying.push(t); G.g[p[0]][p[1]] = null; n++;
       burst(p[1], p[0], t.sp === 4 ? LIME : KINDS[t.t].bg, 7);
     });
@@ -324,6 +334,7 @@ a{color:inherit;text-decoration:none}
       all.forEach(function (p) { n += clearCells([p], mkAt[p[0] + '_' + p[1]] || null); });
       var mid = all[Math.floor(all.length / 2)];
       addScore(n * 10 * G.cascade + makes.length * 40, mid[0], mid[1]);
+      if (G.cascade === 3) praise('DOBRO!'); else if (G.cascade === 4) praise('SJAJNO!'); else if (G.cascade === 5) praise('BRUTALNO!'); else if (G.cascade >= 6 && G.cascade % 2 === 0) praise('ČOPOR!');
       SFX.pop(G.cascade); if (beams.length) { SFX.blast(); G.shake = 9; buzz(22); } else buzz(8);
       hud(); prefer = null;
       await wait(190);
@@ -382,17 +393,34 @@ a{color:inherit;text-decoration:none}
   /* ---------- crtanje ---------- */
   function burst(c, r, col, n) { for (var i = 0; i < n; i++) { var an = Math.random() * 6.283, sp = 0.04 + Math.random() * 0.10; G.parts.push({ x: c + 0.5, y: r + 0.5, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 0.03, t: performance.now(), c: col, z: 0.10 + Math.random() * 0.10 }); } }
   function logoArrow(x, y, s, col) { cx.strokeStyle = col; cx.lineWidth = s * 0.14; cx.lineCap = 'butt'; cx.lineJoin = 'miter'; cx.beginPath(); cx.moveTo(x + s * 0.26, y + s * 0.26); cx.lineTo(x + s * 0.68, y + s * 0.68); cx.moveTo(x + s * 0.73, y + s * 0.30); cx.lineTo(x + s * 0.73, y + s * 0.73); cx.lineTo(x + s * 0.30, y + s * 0.73); cx.stroke(); }
+  // figura sa dubinom: senka, telo u boji, tamnija donja ivica, sjaj gore; crta se jednom po vrsti i velicini
+  var SPR = {};
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
+  function sprite(kind, px) {
+    var key = kind + '_' + px, c = SPR[key]; if (c) return c;
+    var K_ = KINDS[kind], im = K_.img; if (!(im.complete && im.naturalWidth)) return null;
+    c = document.createElement('canvas'); c.width = c.height = px; var x = c.getContext('2d'), e = Math.max(2, Math.round(px * 0.075)), h = px - e;
+    x.fillStyle = shade(K_.bg, -0.45); x.fillRect(0, e, px, h);                       // donja ivica (debljina)
+    x.fillStyle = K_.bg; x.fillRect(0, 0, px, h);
+    x.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, 0, 0, px, h);
+    var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,.30)'); g.addColorStop(0.38, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)');
+    x.fillStyle = g; x.fillRect(0, 0, px, h);
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(0, 0, px, Math.max(1, Math.round(px * 0.035))); x.fillRect(0, 0, Math.max(1, Math.round(px * 0.035)), h);
+    SPR[key] = c; return c;
+  }
   function drawTile(t, now) {
     var pad = Math.max(2, Math.round(cs * 0.055)), s = t.s, a = t.a;
     if (t.dying) { var k = Math.min(1, (now - t.dying) / 170); s = 1 - k * k; a = 1 - k; }
     if (t.s > 1) t.s = Math.max(1, t.s - 0.03);
+    if (!t.dying && !REDUCED && t.s === 1) s = 1 + 0.018 * Math.sin(now / 520 + t.id * 1.7);   // figure lagano disu
     var sqy = t.sq > 0 ? 1 - 0.14 * Math.sin(Math.min(1, t.sq) * Math.PI) : 1; if (t.sq > 0) t.sq = Math.max(0, t.sq - 0.09);
     var x = ox + t.x * cs, y = oy + t.y * cs, w = (cs - pad * 2) * s, h = (cs - pad * 2) * s * sqy;
     var dx = x + cs / 2 - w / 2, dy = y + cs - pad - h - (cs - pad * 2) * (1 - s) / 2;
     cx.globalAlpha = a;
     if (t.sp === 4) { cx.fillStyle = LIME; cx.fillRect(dx, dy, w, h); logoArrow(dx, dy, w, K); var pl = 0.5 + 0.5 * Math.sin(now / 220); cx.strokeStyle = 'rgba(244,244,240,' + (0.35 + 0.5 * pl) + ')'; cx.lineWidth = 3; cx.strokeRect(dx + 1.5, dy + 1.5, w - 3, h - 3); }
     else {
-      var im = KINDS[t.t].img; if (im.complete && im.naturalWidth) cx.drawImage(im, dx, dy, w, h); else { cx.fillStyle = KINDS[t.t].bg; cx.fillRect(dx, dy, w, h); }
+      var sp = sprite(t.t, Math.round((cs - pad * 2) * dpr)); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(dx + 2, dy + 4, w, h);
+      if (sp) cx.drawImage(sp, dx, dy, w, h); else { cx.fillStyle = KINDS[t.t].bg; cx.fillRect(dx, dy, w, h); }
       if (t.sp) {
         cx.strokeStyle = LIME; cx.lineWidth = Math.max(3, cs * 0.075); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - cx.lineWidth);
         cx.fillStyle = K; var b = cs * 0.34, bx = dx + w - b, by = dy + h - b; cx.fillRect(bx, by, b, b); cx.fillStyle = LIME; cx.strokeStyle = LIME; cx.lineWidth = Math.max(2, cs * 0.045);
@@ -420,6 +448,9 @@ a{color:inherit;text-decoration:none}
     }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
     var sh = G.shake; if (sh > 0.4 && !REDUCED) { cx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); G.shake *= 0.86; } else G.shake = 0;
+    // okvir table
+    var fr = Math.max(4, Math.round(cs * 0.09)); cx.fillStyle = '#26262b'; cx.fillRect(ox - fr, oy - fr, cs * COLS + fr * 2, cs * ROWS + fr * 2);
+    cx.fillStyle = '#3a3a41'; cx.fillRect(ox - fr, oy - fr, cs * COLS + fr * 2, 2); cx.fillStyle = '#0d0d0f'; cx.fillRect(ox - 1, oy - 1, cs * COLS + 2, cs * ROWS + 2);
     // polja
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       cx.fillStyle = (r + c) % 2 ? '#141416' : '#18181b'; cx.fillRect(ox + c * cs, oy + r * cs, cs, cs);
@@ -477,6 +508,17 @@ a{color:inherit;text-decoration:none}
     if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 'ice' ? 'ice' : g.t, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
     G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; });
   }
+  function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); if (SAVE.sound) { tone(784, 0.14, 'triangle', 0.1, 1.3); tone(1175, 0.22, 'triangle', 0.09, 1.1, 0.09); } }
+  // skupljena figura leti do svog cilja u gornjoj traci
+  var flying = 0;
+  function fly(r, c, goalIx, kind) {
+    if (REDUCED || flying > 14) return; var gi = $('goals').childNodes[goalIx]; if (!gi) return;
+    var cb = cv.getBoundingClientRect(), gb = gi.firstChild.getBoundingClientRect(), e = icon(kind, 24), sz = Math.round(cs * 0.8);
+    e.className = 'fly'; e.style.width = e.style.height = sz + 'px'; e.style.left = (cb.left + ox + c * cs + (cs - sz) / 2) + 'px'; e.style.top = (cb.top + oy + r * cs + (cs - sz) / 2) + 'px';
+    document.body.appendChild(e); flying++;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { e.style.transform = 'translate(' + (gb.left + gb.width / 2 - (cb.left + ox + c * cs + cs / 2)) + 'px,' + (gb.top + gb.height / 2 - (cb.top + oy + r * cs + cs / 2)) + 'px) scale(' + (gb.width / sz).toFixed(2) + ')'; e.style.opacity = '.9'; }); });
+    setTimeout(function () { e.remove(); flying--; gi.classList.remove('hit'); void gi.offsetWidth; gi.classList.add('hit'); }, 520);
+  }
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   function card(html) { $('card').innerHTML = html; $('ov').classList.add('on'); $('card').style.animation = 'none'; void $('card').offsetWidth; $('card').style.animation = ''; }
@@ -497,9 +539,15 @@ a{color:inherit;text-decoration:none}
     SAVE.stars[n] = Math.max(SAVE.stars[n] || 0, stars); if (isRec) SAVE.best[n] = G.score; if (n >= SAVE.lvl) SAVE.lvl = Math.min(MAXLVL, n + 1); persist();
     SFX.win(); buzz(60); sync();
     setTimeout(function () {
+      confetti();
       card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--lime);font-size:11px">NIVO ' + n + ' · ULOVLJENO</p><div class="stars"><span class="' + (stars > 0 ? 'on' : '') + '"></span><span class="' + (stars > 1 ? 'on' : '') + '"></span><span class="' + (stars > 2 ? 'on' : '') + '"></span></div><div class="big">' + G.score + '</div><p>' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' +
         '<div class="acts">' + (n < MAXLVL ? '<button class="cta" data-a="intro" data-n="' + (n + 1) + '">SLEDEĆI NIVO</button>' : '') + '<button class="btn" data-a="go" data-n="' + n + '">PONOVI</button><button class="btn" data-a="map">MAPA</button></div>');
     }, 350);
+  }
+  function confetti() {
+    if (REDUCED) return; var box = document.createElement('div'); box.className = 'conf'; var cols = [LIME, W].concat(KINDS.map(function (k) { return k.bg; }));
+    for (var i = 0; i < 46; i++) { var d = document.createElement('i'); d.style.left = (Math.random() * 100) + '%'; d.style.background = cols[i % cols.length]; d.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's'; d.style.animationDuration = (1.5 + Math.random() * 1.3).toFixed(2) + 's'; d.style.width = d.style.height = (6 + Math.random() * 8).toFixed(0) + 'px'; box.appendChild(d); }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 3200);
   }
   function lose() {
     SFX.lose(); buzz(40);
