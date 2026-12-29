@@ -769,7 +769,12 @@
     }, 0);
     if (fsAct(act, id)) return;
     if (PACK && PACK.act(act, id, packCtx())) return;
-    if (wearAct(act, id)) { if (act !== 'wbuy') rerender(); else rerender(); return; }
+    if (wearAct(act, id)) {
+      // izbor komada: menja se samo panel sa likom i oznaka na plocicama, strana se ne crta iznova
+      var wf0 = act === 'wsel' && $app.querySelector('.cols.wd .wf');
+      if (wf0) { var tmp = document.createElement('div'); tmp.innerHTML = wardrobe(); var wf1 = tmp.querySelector('.wf'); if (wf1) { wf0.parentNode.replaceChild(wf1, wf0); var tl = $app.querySelectorAll('.wdi[data-act="wsel"]'); for (var ti = 0; ti < tl.length; ti++) { var on1 = tl[ti].getAttribute('data-id') === WSEL; tl[ti].classList.toggle('sel', on1); tl[ti].setAttribute('aria-pressed', on1); } return; } }
+      rerender(); return;
+    }
     if (act === 'back') { goBack(); return; }
     if (act === 'reload') { location.reload(); return; }
     if (act === 'more') { S.limit = (S.limit || PAGE) + PAGE; rerender(); return; }

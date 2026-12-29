@@ -551,6 +551,14 @@ def test_item_similar_and_wish_meta(t):
     ok('ŽELJE: NIDŽA' in tx and 'S · 29 · 43' in tx and 'Šta je ULOV' in tx and len(p2.query_selector_all('.card')) == 1, 'lista zelja linkom: cija je, velicine, objasnjenje: %r' % tx[:200])
     old = t.page(c2, 'w=m.' + sh['id']); wait_text(old, 'LISTA ŽELJA'); ok(len(old.query_selector_all('.card')) == 1, 'stari link liste zelja mora da radi')
 
+def test_wardrobe_select_no_full_redraw(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'wardrobe')
+    pg.evaluate("document.querySelector('.wdg').__qa = 1"); first = pg.get_attribute('.wdi[data-act=wsel]', 'data-id'); nm = pg.inner_text('.wdi[data-act=wsel] b')
+    pg.click('.wdi[data-act=wsel]'); t.settle(pg)
+    ok(pg.evaluate("document.querySelector('.wdg').__qa === 1"), 'izbor komada je nacrtao celu garderobu iznova')
+    ok(pg.query_selector('.wdi.sel[data-id="%s"]' % first) and 'PROBAŠ' in pg.inner_text('.wf') and len(pg.query_selector_all('.wdi.sel')) == 1, 'panel i oznaka izabranog komada')
+    pg.click('.wdi[data-act=wsel]'); t.settle(pg); ok(not pg.query_selector('.wdi.sel') and 'TVOJ LIK' in pg.inner_text('.wf'), 'drugi tap skida izbor'); ok(not pg.errs, pg.errs)
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':
     want = sys.argv[1:]
