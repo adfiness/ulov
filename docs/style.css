@@ -575,3 +575,6 @@ body{background:radial-gradient(120% 55% at 50% -12%,rgba(200,255,46,.075) 0%,rg
 #app>*{animation:scrIn .28s ease-out both}
 @keyframes scrIn{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){#app>*{animation:none}.cta,.btn,.chip,.sz,.cp,.cat,.card .ph img{transition:none}}
+
+/* telefon: zaglavlje ispod zone koju sistem zamucuje pri vrhu ekrana */
+@media (max-width:767px){#app{padding-top:calc(var(--st) + 22px)}}

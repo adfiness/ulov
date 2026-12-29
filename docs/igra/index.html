@@ -37,6 +37,7 @@ a{color:inherit;text-decoration:none}
 .nd.lock svg{width:20px;height:20px;fill:none;stroke:var(--line2);stroke-width:2}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 .mapfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;flex:none}
+.mapfoot .btn{height:56px}
 .btn{height:52px;background:transparent;border:1px solid #55555a;font-size:12px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;padding:0 10px}
 .cta{height:56px;background:var(--lime);color:var(--bg);border:0;font-size:13px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;width:100%;padding:0 12px}
 /* igra */
@@ -46,6 +47,8 @@ a{color:inherit;text-decoration:none}
 .goal canvas{width:32px;height:32px;flex:none}
 .goal b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:1}
 .goal.ok b{color:var(--lime)}
+@media (max-width:420px){#goals.g3{gap:5px;padding:6px}#goals.g3 .goal{gap:3px;flex:none}#goals.g3 .goal canvas{width:24px;height:24px}#goals.g3 .goal b{font-size:19px}}
+@media (max-width:380px){#hud{grid-template-columns:44px minmax(0,1fr) 64px 44px}}
 #moves{background:var(--lime);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #moves b{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1}
 #moves small{font-size:9px;font-weight:700;letter-spacing:.1em}
@@ -96,6 +99,7 @@ a{color:inherit;text-decoration:none}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,10px)}}
 .zbg{position:absolute;left:0;right:0;pointer-events:none}
 .zone{position:absolute;left:12px;z-index:1;pointer-events:none;font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.06em;text-shadow:2px 2px 0 #0b0b0c}
+.zone.r{left:auto;right:12px;text-align:right}
 .zone small{display:block;font:700 10px/1 Montserrat,system-ui,sans-serif;letter-spacing:.14em;color:#a9a9a4;margin-bottom:5px;text-shadow:none}
 .zone i{display:block;font:700 10px/1 Montserrat,system-ui,sans-serif;letter-spacing:.1em;font-style:normal;margin-top:6px;color:#f4f4f0;text-shadow:none}
 .nd{z-index:2}.nd.gate{width:76px;height:76px;margin:-38px 0 0 -38px;border-width:4px}.nd.gate.lock{border-style:double}
@@ -164,6 +168,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 .zbg .flow{animation:flow 2.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-64}}
 @media (prefers-reduced-motion:reduce){.zbg .fog,.zbg .flow{animation:none}}
 @media (min-width:980px) and (min-height:560px){.zone{font-size:34px;left:18px}}
+.zone.r{left:auto;right:14px;border-left:0;border-right:5px solid currentColor;text-align:right}
+/* telefon: ekran ide do dna i kad se traka pregledaca skupi; zaglavlje je ispod zone koju sistem zamucuje */
+html{background:#0e0e13;min-height:100%}
+body:before{height:100lvh;bottom:auto}
+.scr{padding-top:calc(var(--st) + 22px)}
+@supports (height:100dvh){html,body{height:100dvh}.scr{bottom:auto;height:100dvh}}
 </style>
 </head>
 <body>
@@ -225,13 +235,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   var MAXL = 5, REGEN = 20 * 60000;
   function lives() {
     var L = SAVE.lives || (SAVE.lives = { n: MAXL, t: 0 }), now = Date.now();
-    try { var g = localStorage.getItem('ulov.gift'), today = new Date().toDateString(); if (g === today && SAVE.giftDay !== today) { SAVE.giftDay = today; if (L.n < MAXL) { L.n = MAXL; L.t = 0; L.gift = 1; } persistSoon(); } } catch (e) {}
     if (L.n >= MAXL) { L.n = MAXL; L.t = 0; return L; }
     if (!L.t) L.t = now;
     var add = Math.floor((now - L.t) / REGEN); if (add > 0) { L.n = Math.min(MAXL, L.n + add); L.t = L.n >= MAXL ? 0 : L.t + add * REGEN; persistSoon(); }
+    // dnevna dopuna: vazi samo kad zivota vise nema (ranije se trosila i dok su bili puni, pa je propadala)
+    if (L.n < 1) { try { var today = new Date().toDateString(); if (localStorage.getItem('ulov.gift') === today && SAVE.giftDay !== today) { SAVE.giftDay = today; L.n = MAXL; L.t = 0; persistSoon(); setTimeout(function () { toast('ŽIVOTI DOPUNJENI'); }, 0); } } catch (e) {} }
     return L;
   }
-  function loseLife() { var L = lives(); if (L.n > 0) { if (L.n === MAXL) L.t = Date.now(); L.n--; persist(); } paintLives(); }
+  function loseLife() { var L = lives(); if (L.n > 0) { if (L.n === MAXL) L.t = Date.now(); L.n--; if (L.n < 1) { try { localStorage.removeItem('ulov.gift'); } catch (e) {} }   // dopuna trazi posetu ULOV-u posle poslednjeg zivota, kako pise na kartici
+      persist(); } paintLives(); }
   function paintLives() { var L = lives(), e = document.getElementById('lv-n'); if (!e) return; e.textContent = L.n; var left = L.n < MAXL ? Math.max(0, REGEN - (Date.now() - L.t)) : 0, m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000); document.getElementById('lv-t').textContent = L.n < MAXL ? m + ':' + (sec < 10 ? '0' : '') + sec : 'PUNO'; document.getElementById('lives').classList.toggle('low', L.n === 0); }
   var psT; function persistSoon() { clearTimeout(psT); psT = setTimeout(persist, 50); }
   // pojacanja: cekic skida jednu figuru, mesanje promesa tablu, plus pet poteza kad nivo izmakne
@@ -300,7 +312,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 
   /* ---------- tabla ---------- */
   var cv = $('cv'), cx = cv.getContext('2d'), stage = $('stage');
-  var G = null, cs = 48, ox = 0, oy = 0, dpr = 1, uid = 1;
+  var G = null, cs = 48, ox = 0, oy = 0, dpr = 1, uid = 1, stW = 0;
   function newTile(t, r, c, fromY) { return { id: uid++, t: t, sp: 0, r: r, c: c, x: c, y: fromY == null ? r : fromY, vy: 0, s: 1, a: 1, sq: 0 }; }
   function at(r, c) { return r >= 0 && r < ROWS && c >= 0 && c < COLS ? G.g[r][c] : null; }
   function randT() { return Math.floor(Math.random() * G.def.kinds); }
@@ -330,7 +342,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   function layout() {
     var b = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
-    cs = Math.floor(Math.min((b.width - 16) / COLS, (b.height - 24) / ROWS, 104)); ox = Math.floor((b.width - cs * COLS) / 2); oy = Math.floor((b.height - cs * ROWS) / 2);
+    cs = Math.floor(Math.min((b.width - 16) / COLS, (b.height - 24) / ROWS, 104)); ox = Math.round((b.width - cs * COLS) / 2 * dpr) / dpr; oy = Math.floor((b.height - cs * ROWS) / 2); stW = b.width;
   }
   window.addEventListener('resize', function () { if (G) layout(); });
 
@@ -376,11 +388,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   }
   // skup polja koja se ciste, sa lancanim aktiviranjem posebnih figura
   function expand(seed, beams) {
-    var out = {}, q = seed.slice();
+    var out = {}, q = seed.slice(), mute = {};
+    seed.forEach(function (p) { if (p[2]) mute[p[0] + '_' + p[1]] = 1; });   // polja oznacena trecim clanom se ciste, ali se figura na njima ne aktivira
     while (q.length) {
       var p = q.pop(), key = p[0] + '_' + p[1]; if (out[key]) continue;
       var t = at(p[0], p[1]); if (!t) continue; out[key] = p;
-      if (t.sp && !p[2]) {
+      if (t.sp && !mute[key] && !t.lock) {                              // figura pod lancem se samo oslobadja, ne aktivira se
         var i;
         if (t.sp === 1) { for (i = 0; i < COLS; i++) q.push([p[0], i]); beams.push({ k: 'h', r: p[0] }); }
         else if (t.sp === 2) { for (i = 0; i < ROWS; i++) q.push([i, p[1]]); beams.push({ k: 'v', c: p[1] }); }
@@ -394,7 +407,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 
   /* ---------- tok poteza ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, REDUCED ? Math.min(ms, 40) : ms); }); }
-  function settle() { var gS = G; return new Promise(function (res) { (function chk() { if (G !== gS) { res(); return; } var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
+  function settle() { var g0 = G; return new Promise(function (res) { (function chk() { if (G !== g0 || !G) return res(); var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
   function hitBox(t) {
     t.hp--; t.s = 1.18; burst(t.c, t.r, '#c98a4b', 6);
     if (t.hp > 0) return;
@@ -429,7 +442,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   }
   function addScore(n, r, c) { G.score += n; if (r != null) G.floats.push({ x: c, y: r, t: performance.now(), txt: '+' + n }); }
   async function resolve(prefer) {
-    var gR = G; G.cascade = 0;
+    var g0 = G; G.cascade = 0;
     for (;;) {
       var groups = findGroups(); if (!groups.length) break;
       G.cascade++; G.wave = (G.wave || 0) + 1;
@@ -449,8 +462,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
       if (G.cascade === 3) praise('DOBRO!'); else if (G.cascade === 4) praise('SJAJNO!'); else if (G.cascade === 5) praise('BRUTALNO!'); else if (G.cascade >= 6 && G.cascade % 2 === 0) praise('ČOPOR!');
       SFX.pop(G.cascade); if (beams.length) { SFX.blast(); G.shake = 9; buzz(22); } else buzz(8);
       hud(); prefer = null;
-      await wait(190); if (G !== gR) return;
-      G.dying = []; drop(); await settle(); if (G !== gR) return; await wait(60); if (G !== gR) return;
+      await wait(190); if (G !== g0) return;
+      G.dying = []; drop(); await settle(); if (G !== g0) return; await wait(60); if (G !== g0) return;
     }
   }
   async function fire(cells) {           // aktiviranje posebnih figura potezom
@@ -458,15 +471,15 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     G.beams = G.beams.concat(beams.map(function (b) { b.t = performance.now(); return b; }));
     all.forEach(function (p) { n += clearCells([p], null); });
     addScore(n * 12, all[0][0], all[0][1]); SFX.blast(); G.shake = 11; buzz(28); hud();
-    var gF = G; await wait(210); if (G !== gF) return; G.dying = []; drop(); await settle(); if (G !== gF) return; await wait(60);
+    var g0 = G; await wait(210); if (G !== g0) return; G.dying = []; drop(); await settle(); if (G !== g0) return; await wait(60);
   }
   async function trySwap(a, b) {
     if (G.busy || G.over || !a || !b) return;
     if (!canMove(a) || !canMove(b)) { G.sel = null; SFX.bad(); buzz(30); (canMove(a) ? b : a).s = 1.15; return; }
-    G.busy = true; G.sel = null; G.hint = null; G.hintT = performance.now();
-    swapData(a, b); SFX.swap(); await settle();
+    G.busy = true; G.sel = null; G.hint = null; G.hintT = performance.now(); var g1 = G;
+    swapData(a, b); SFX.swap(); await settle(); if (G !== g1) return;
     var special = isSp(a) || isSp(b), groups = findGroups();
-    if (!special && !groups.length) { swapData(a, b); SFX.bad(); buzz(30); await settle(); G.busy = false; return; }
+    if (!special && !groups.length) { swapData(a, b); SFX.bad(); buzz(30); await settle(); if (G === g1) G.busy = false; return; }
     G.moves--; hud(); var tp = document.querySelector('.tip'); if (tp && G.moves < G.def.moves - 1) tp.remove();
     if (special) {
       var cells = [];
@@ -476,7 +489,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
         else {
           var same = allOf(oth.t);
           // ULOV sa strelom ili bombom: sve figure te vrste postaju takve posebne figure i odmah se aktiviraju
-          if (oth.sp) { same.forEach(function (p) { var x = at(p[0], p[1]); if (!x.sp) { x.sp = oth.sp === 3 ? 3 : 1 + Math.floor(Math.random() * 2); x.s = 1.3; } }); SFX.make(); await wait(260); }
+          if (oth.sp) { same.forEach(function (p) { var x = at(p[0], p[1]); if (!x.sp && !x.lock) { x.sp = oth.sp === 3 ? 3 : 1 + Math.floor(Math.random() * 2); x.s = 1.3; } }); SFX.make(); await wait(260); if (G !== g1) return; }
           cells = same.map(function (p) { return [p[0], p[1]]; }); cells.push([col.r, col.c, 1]);
         }
         G.beams.push({ k: 'c', t: performance.now() });
@@ -487,9 +500,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
         if (both3) { for (i2 = -2; i2 <= 2; i2++) for (j2 = -2; j2 <= 2; j2++) cells.push([R + i2, C + j2]); G.beams.push({ k: 'b', r: R, c: C, t: now2 }); praise('BUM!'); }
         else { var wd = mix ? 1 : 0; for (i2 = -wd; i2 <= wd; i2++) { for (j2 = 0; j2 < COLS; j2++) cells.push([R + i2, j2]); for (j2 = 0; j2 < ROWS; j2++) cells.push([j2, C + i2]); if (R + i2 >= 0 && R + i2 < ROWS) G.beams.push({ k: 'h', r: R + i2, t: now2 }); if (C + i2 >= 0 && C + i2 < COLS) G.beams.push({ k: 'v', c: C + i2, t: now2 }); } }
       } else { if (isSp(a)) cells.push([a.r, a.c]); if (isSp(b)) cells.push([b.r, b.c]); }
-      await fire(cells);
+      await fire(cells); if (G !== g1) return;
     }
-    var g1 = G; await resolve([a, b]); if (G !== g1) return;
+    await resolve([a, b]); if (G !== g1) return;
     await finishTurn(); if (G !== g1) return;
     G.busy = false;
   }
@@ -498,10 +511,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     if (done) {
       G.over = true;
       // preostali potezi se pretvaraju u bodove
-      var g0 = G; for (var i = G.moves; i > 0; i--) { G.moves--; addScore(60, null); hud(); SFX.tap(); await wait(55); if (G !== g0) return; }
-      return win();
+      var g0 = G, w = winSave(G.score + G.moves * 60);          // napredak se cuva odmah: izlazak tokom odbrojavanja ne sme da ponisti pobedu
+      for (var i = G.moves; i > 0; i--) { G.moves--; addScore(60, null); hud(); SFX.tap(); await wait(55); if (G !== g0) return; }
+      return winCard(w);
     }
-    if (G.moves <= 0) { G.over = true; return lose(); }
+    if (G.moves <= 0) { G.over = true; G.lost = true; return lose(); }
     if (!findMove()) { await shuffle(); }
   }
   async function shuffle() {
@@ -511,6 +525,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
       list.forEach(function (t, k) { G.g[pos[k][0]][pos[k][1]] = t; t.r = pos[k][0]; t.c = pos[k][1]; });
       if (!findGroups().length && findMove()) break;
     }
+    // ako nijedan raspored ne daje potez, obicne figure dobijaju nove vrste (da tabla ne ostane zakljucana)
+    for (var fb = 0; fb < 60 && (findGroups().length || !findMove()); fb++) list.forEach(function (t) { if (!t.sp) t.t = randT(); });
     toast('NEMA POTEZA · MEŠAM'); await settle();
   }
 
@@ -580,8 +596,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
     var sh = G.shake; if (sh > 0.4 && !REDUCED) { cx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); G.shake *= 0.86; } else G.shake = 0;
     // okvir table
-    var fr = Math.max(4, Math.round(cs * 0.09)); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(ox - fr + 4, oy - fr + 8, cs * COLS + fr * 2, cs * ROWS + fr * 2); cx.fillStyle = shade(G.zc || '#c8ff2e', -0.62); cx.fillRect(ox - fr, oy - fr, cs * COLS + fr * 2, cs * ROWS + fr * 2);
-    cx.fillStyle = G.zc || '#c8ff2e'; cx.fillRect(ox - fr, oy - fr, cs * COLS + fr * 2, 3); cx.fillStyle = '#1b1c23'; cx.fillRect(ox - 1, oy - 1, cs * COLS + 2, cs * ROWS + 2);
+    // kad tabla zauzima celu sirinu, okvir ide do ivica (ista linija kao traka iznad i dugmad ispod)
+    var fr = Math.max(4, Math.round(cs * 0.09)), wide = ox <= 16 && oy >= ox, fy = wide ? ox : fr, fx0 = wide ? 0 : ox - fr, fw = wide ? stW : cs * COLS + fr * 2;
+    if (!wide) { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(fx0 + 4, oy - fy + 8, fw, cs * ROWS + fy * 2); }
+    cx.fillStyle = shade(G.zc || '#c8ff2e', -0.62); cx.fillRect(fx0, oy - fy, fw, cs * ROWS + fy * 2);
+    cx.fillStyle = G.zc || '#c8ff2e'; cx.fillRect(fx0, oy - fy, fw, 3); cx.fillStyle = '#1b1c23'; cx.fillRect(ox - 1, oy - 1, cs * COLS + 2, cs * ROWS + 2);
     // polja
     for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) {
       cx.fillStyle = (r + c) % 2 ? '#262731' : '#2e2f3a'; cx.fillRect(ox + c * cs, oy + r * cs, cs, cs);
@@ -637,7 +656,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     return c; }
   function hud() {
     $('mv').textContent = G.moves; $('moves').classList.toggle('low', G.moves <= 4); $('g-score').textContent = G.score; $('g-lvl').textContent = G.def.n;
-    var box = $('goals');
+    var box = $('goals'); box.classList.toggle('g3', G.goals.length > 2);
     if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
     G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; });
   }
@@ -667,16 +686,20 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
       '<p><b style="color:var(--ink)">' + def.moves + '</b> poteza</p><div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
     fillGoals(def);
   }
-  function win() {
-    var n = G.def.n, left = G.def.moves ? Math.round(100 * (G.score > 0 ? 1 : 0)) : 0;
-    var used = G.def.moves - (G.movesAtWin != null ? G.movesAtWin : 0);
-    var ratio = G.bonusMoves / G.def.moves, stars = ratio >= 0.3 ? 3 : ratio >= 0.12 ? 2 : 1;
-    var prevBest = SAVE.best[n] || 0, isRec = G.score > prevBest;
+  function winSave(score) {
+    var n = G.def.n, ratio = G.bonusMoves / G.def.moves, stars = ratio >= 0.3 ? 3 : ratio >= 0.12 ? 2 : 1;
+    var prevBest = SAVE.best[n] || 0, isRec = score > prevBest;
     var gotChest = false, first = !SAVE.stars[n], gift = ''; if (n % 10 === 0) { SAVE.chest = SAVE.chest || {}; if (!SAVE.chest[n]) { SAVE.chest[n] = CHEST; gotChest = true; var Bc = bst(); Bc.h++; Bc.s++; Bc.m++; } }
     if (first && n % 5 === 0 && n % 10 !== 0) { bst().h++; gift = 'Nagrada: jedan čekić.'; }
-    SAVE.stars[n] = Math.max(SAVE.stars[n] || 0, stars); if (isRec) SAVE.best[n] = G.score; if (n >= SAVE.lvl) SAVE.lvl = Math.min(MAXLVL, n + 1); persist();
-    SFX.win(); buzz(60); sync();
+    SAVE.stars[n] = Math.max(SAVE.stars[n] || 0, stars); if (isRec) SAVE.best[n] = score; if (n >= SAVE.lvl) SAVE.lvl = Math.min(MAXLVL, n + 1); persist();
+    sync();
+    return { n: n, stars: stars, prevBest: prevBest, isRec: isRec, gotChest: gotChest, gift: gift };
+  }
+  function winCard(w) {
+    var n = w.n, stars = w.stars, prevBest = w.prevBest, isRec = w.isRec, gift = w.gift, gotChest = w.gotChest, g0 = G;
+    SFX.win(); buzz(60);
     setTimeout(function () {
+      if (G !== g0) return;
       confetti();
       card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--lime);font-size:11px">NIVO ' + n + ' · ULOVLJENO</p><div class="stars"><span class="' + (stars > 0 ? 'on' : '') + '"></span><span class="' + (stars > 1 ? 'on' : '') + '"></span><span class="' + (stars > 2 ? 'on' : '') + '"></span></div><div class="big">' + G.score + '</div><p>' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' + (gift ? '<p style="color:var(--lime);font-weight:700">' + gift + '</p>' : '') + (gotChest ? '<p class="chest"><b>ZONA ' + ZONES[zoneOf(n)][0] + ' OSVOJENA</b>nagrada +' + CHEST + ' bodova, čekić, mešanje i +5 poteza' + (n < MAXLVL ? ' · otvara se ' + ZONES[zoneOf(n + 1)][0] : '') + '</p>' : '') +
         '<div class="acts">' + (n < MAXLVL ? '<button class="cta" data-a="intro" data-n="' + (n + 1) + '">SLEDEĆI NIVO</button>' : '') + '<button class="btn" data-a="go" data-n="' + n + '">PONOVI</button><button class="btn" data-a="map">MAPA</button></div>');
@@ -698,19 +721,21 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
 
   /* ---------- mapa ---------- */
   function mapXY(i, w) { return { x: w / 2 + Math.sin(i * 0.82) * w * 0.30, y: 0 }; }
+  var mapW = 0;
   function drawMap() {
-    var wrap = $('mapwrap'), inn = $('mapin'), w = wrap.clientWidth, step = 104, n = MAXLVL, h = n * step + 80;
-    inn.style.height = h + 'px';
+    var wrap = $('mapwrap'), inn = $('mapin'), w = wrap.clientWidth, step = 104, n = MAXLVL, h = n * step + 120;
+    inn.style.height = h + 'px'; mapW = w;
+    var doneN = SAVE.lvl - 1 + (SAVE.lvl === MAXLVL && SAVE.stars[MAXLVL] ? 1 : 0);   // broj predjenih nivoa (poslednji nivo ne pomera SAVE.lvl)
     [].slice.call(inn.querySelectorAll('.nd,.zone,.zbg,.me,.dec')).forEach(function (e) { e.remove(); });
     ZONES.forEach(function (z, zi) {
-      var top = h - 60 - (zi * 10 + 9) * step - step / 2, bg = document.createElement('div'); bg.className = 'zbg'; bg.style.top = (zi === ZONES.length - 1 ? 0 : top) + 'px'; bg.style.height = (10 * step + (zi === ZONES.length - 1 ? top : 0)) + 'px'; bg.style.background = 'linear-gradient(180deg,' + z[1] + '3d,' + z[1] + '12)'; bg.style.borderTop = '3px solid ' + z[1] + 'aa';
-      bg.innerHTML = zoneArt(zi, w, 10 * step + (zi === ZONES.length - 1 ? top : 0), z[1], rng(zi * 97 + 11)); inn.appendChild(bg);
-      // naziv zone stoji ceo unutar svoje zone, tik iznad njene donje granice
-      var lb = document.createElement('div'); lb.className = 'zone'; lb.style.top = (top + 10 * step - 92) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (SAVE.lvl > zi * 10 + 10 ? '<i>OSVOJENA</i>' : SAVE.lvl > zi * 10 ? '<i>' + (SAVE.lvl - 1 - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
+      var last = zi === ZONES.length - 1, top = h - 100 - (zi * 10 + 9) * step - step / 2, zh = 10 * step + (zi === 0 ? 48 : 0) + (last ? top : 0), bg = document.createElement('div'); bg.className = 'zbg'; bg.style.top = (last ? 0 : top) + 'px'; bg.style.height = zh + 'px'; bg.style.background = 'linear-gradient(180deg,' + z[1] + '3d,' + z[1] + '12)'; bg.style.borderTop = '3px solid ' + z[1] + 'aa';
+      bg.innerHTML = zoneArt(zi, w, zh, z[1], rng(zi * 97 + 11)); inn.appendChild(bg);
+      // naziv zone stoji ceo unutar svoje zone, tik iznad njene donje granice, na strani suprotnoj od prvog cvora
+      var lb = document.createElement('div'); lb.className = 'zone' + (mapXY(zi * 10 + 1, w).x < w / 2 ? ' r' : ''); lb.style.top = (top + 10 * step - 92) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (doneN >= zi * 10 + 10 ? '<i>OSVOJENA</i>' : doneN >= zi * 10 ? '<i>' + (doneN - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
     });
     var pts = [];
     for (var i = 1; i <= n; i++) {
-      var p = mapXY(i, w), y = h - 60 - (i - 1) * step; pts.push([p.x, y]);
+      var p = mapXY(i, w), y = h - 100 - (i - 1) * step; pts.push([p.x, y]);
       var b = document.createElement('button'), st = SAVE.stars[i] || 0, cls = i < SAVE.lvl || st ? 'done' : i === SAVE.lvl ? 'cur' : 'lock';
       b.className = 'nd ' + cls + (i % 10 === 0 ? ' gate' : ''); b.style.left = p.x + 'px'; b.style.top = y + 'px'; if (cls === 'done') { b.style.background = b.style.borderColor = ZONES[zoneOf(i)][1]; }
       if (cls === 'cur') { var me = document.createElement('canvas'); me.className = 'me'; me.width = me.height = 72; me.style.left = p.x + 'px'; me.style.top = y + 'px'; var mi = IMGS[prof().avatar] || IMGS.lisica, md = (function (cnv, im) { return function () { cnv.getContext('2d').drawImage(im, 0, 0, 72, 72); }; })(me, mi); if (mi.complete && mi.naturalWidth) md(); else mi.addEventListener('load', md); inn.appendChild(me); }
@@ -724,7 +749,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     svg.innerHTML = '<path d="' + d + '" fill="none" stroke="rgba(244,244,240,.28)" stroke-width="7" stroke-dasharray="3 13" stroke-linecap="square"/><path d="' + dDone + '" fill="none" stroke="#0b0b0c" stroke-width="13"/><path d="' + dDone + '" fill="none" stroke="#f4f4f0" stroke-width="7"/>';
     var zc = setZone(SAVE.lvl), zi0 = zoneOf(SAVE.lvl), zdone = Math.min(10, SAVE.lvl - 1 - zi0 * 10); $('zi-k').textContent = 'ZONA ' + (zi0 + 1) + ' OD ' + ZONES.length; $('zi-n').textContent = zc[0]; $('zi-p').style.width = (zdone * 10) + '%'; $('zi-t').textContent = zdone + ' / 10 nivoa · na kraju zone čeka nagrada: +' + CHEST + ' bodova, čekić, mešanje i +5 poteza';
     $('st-total').textContent = total(); $('st-stars').textContent = starSum(); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + SAVE.lvl;
-    var cy = h - 60 - (SAVE.lvl - 1) * step; wrap.scrollTop = Math.max(0, cy - wrap.clientHeight * 0.6);
+    var cy = h - 100 - (SAVE.lvl - 1) * step; wrap.scrollTop = Math.max(0, cy - wrap.clientHeight * 0.6);
   }
   // crtez predela za svaku zonu: sumarak ima drvece, potok vodu, klisura litice, brdo brda i tako redom
   function zoneArt(zi, w, zh, col, r) {
@@ -764,10 +789,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     var L = lives(), left = Math.max(0, REGEN - (Date.now() - L.t)), m = Math.ceil(left / 60000), today = new Date().toDateString();
     card('<h2>NEMA ŽIVOTA</h2><p>Sledeći stiže za oko <b style="color:var(--ink)">' + m + ' min</b>.' + (SAVE.giftDay === today ? '' : ' Pogledaj današnja sniženja u ULOV-u i svi životi se vraćaju odmah, jednom dnevno.') + '</p><div class="acts">' + (SAVE.giftDay === today ? '' : '<a class="cta" href="../#best">POGLEDAJ ULOVE · DOPUNI</a>') + '<button class="btn" data-a="map">MAPA</button></div>');
   }
-  function moreMoves() { var B = bst(); if (!G || B.m < 1) return; B.m--; persist(); closeCard(); G.over = false; G.busy = false; G.moves = 5; G.hintT = performance.now(); hud(); toast('+5 POTEZA'); }
+  function moreMoves() { var B = bst(); if (!G || B.m < 1) return; B.m--; persist(); closeCard(); G.over = false; G.lost = false; G.busy = false; G.moves = 5; G.hintT = performance.now(); hud(); toast('+5 POTEZA'); }
   function paintBst() { var B = bst(); $('n-ham').textContent = B.h; $('n-shf').textContent = B.s; $('b-ham').disabled = B.h < 1; $('b-shf').disabled = B.s < 1; $('b-ham').classList.toggle('on', !!(G && G.hammer)); }
   $('b-ham').addEventListener('click', function () { if (!G || G.busy || G.over || bst().h < 1) return; audio(); SFX.tap(); G.hammer = !G.hammer; G.sel = null; paintBst(); if (G.hammer) toast('TAPNI FIGURU'); });
-  $('b-shf').addEventListener('click', async function () { var B = bst(); if (!G || G.busy || G.over || B.s < 1) return; audio(); B.s--; persist(); G.hammer = false; paintBst(); G.busy = true; var g0 = G; await shuffle(); if (G === g0) G.busy = false; });
+  $('b-shf').addEventListener('click', async function () { var B = bst(); if (!G || G.busy || G.over || B.s < 1) return; audio(); B.s--; persist(); G.hammer = false; paintBst(); G.busy = true; var g0 = G; await shuffle(); if (G !== g0) return; await resolve(null); if (G !== g0) return; await finishTurn(); if (G === g0) G.busy = false; });
   async function hammerAt(r, c) {
     var t = at(r, c); if (!t) return; var B = bst(); B.h--; persist(); G.hammer = false; paintBst(); G.busy = true; G.hint = null; G.hintT = performance.now(); var g0 = G;
     await fire([[r, c]]); if (G !== g0) return; await resolve(null); if (G !== g0) return; await finishTurn(); if (G !== g0) return; G.busy = false;
@@ -789,17 +814,20 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
       sb.from('board').upsert({ id: user.id, nick: nick, avatar: p.avatar || 'lisica', best: Math.min(100000, total()), streak: Math.min(10000, SAVE.lvl - 1), updated_at: new Date().toISOString() }).then(function () {});
       sb.rpc('award', { p_kind: 'game' }).then(function () {}, function () {}); }, function () {});
   }
+  var boardTok = 0;
   function board() {
     show('s-board'); var list = $('blist'), note = $('bnote'); list.innerHTML = '<div class="brow"><div class="nm">Učitavam tabelu…</div></div>';
-    note.textContent = hasSession() ? 'Tvoj zbir se šalje na tabelu posle svakog pređenog nivoa.' : 'Igraš kao gost: tvoj napredak je samo na ovom uređaju. Prijavi se u ULOV aplikaciji da uđeš na tabelu.';
+    note.innerHTML = hasSession() ? 'Tvoj zbir se šalje na tabelu posle svakog pređenog nivoa.' : 'Igraš kao gost: tvoj napredak je samo na ovom uređaju. <a href="../#account" style="color:var(--lime);font-weight:700">Prijavi se u ULOV-u</a> da uđeš na tabelu.';
+    var tok = ++boardTok, failed = false, fail = function () { if (tok !== boardTok || failed) return; failed = true; clearTimeout(tm); list.innerHTML = '<div class="brow"><div class="nm">Tabela nije dostupna<small>proveri internet vezu i probaj ponovo</small></div></div>'; }, tm = setTimeout(fail, 7000);
     loadSb().then(function () { return sb.from('board').select('id,nick,avatar,best,streak').order('best', { ascending: false }).limit(50); }).then(function (r) {
-      var rows = (r && r.data) || []; list.innerHTML = '';
+      if (tok !== boardTok || failed) return; if (!r || r.error) throw new Error('nema tabele'); clearTimeout(tm);
+      var rows = r.data || []; list.innerHTML = '';
       if (!rows.length) { list.innerHTML = '<div class="brow"><div class="nm">Tabela je još prazna<small>pređi nivo i budi prvi</small></div></div>'; return; }
       rows.forEach(function (row, i) { var d = document.createElement('div'); d.className = 'brow' + (user && row.id === user.id ? ' mine' : ''); var bn = document.createElement('span'); bn.className = 'bn'; bn.textContent = i + 1; d.appendChild(bn);
         var c = document.createElement('canvas'); c.width = c.height = 72; var im = IMGS[row.avatar] || IMGS.lisica, dr = function () { c.getContext('2d').drawImage(im, 0, 0, 72, 72); }; if (im.complete && im.naturalWidth) dr(); else im.addEventListener('load', dr); d.appendChild(c);
         var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = row.nick; var sm = document.createElement('small'); sm.textContent = 'nivo ' + (row.streak + 1); nm.appendChild(sm); d.appendChild(nm);
         var b = document.createElement('b'); b.textContent = row.best; d.appendChild(b); list.appendChild(d); });
-    }).catch(function () { list.innerHTML = '<div class="brow"><div class="nm">Tabela nije dostupna<small>proveri internet vezu</small></div></div>'; });
+    }).catch(fail);
   }
 
   /* ---------- dugmad ---------- */
@@ -811,16 +839,16 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   });
   $('b-play').addEventListener('click', function () { audio(); intro(SAVE.lvl); });
   $('b-board').addEventListener('click', function () { audio(); board(); });
-  $('b-back').addEventListener('click', function () { show('s-map'); drawMap(); });
-  $('b-quit').addEventListener('click', function () { if (G && !G.over && G.moves < G.def.moves) card('<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });
+  $('b-back').addEventListener('click', function () { boardTok++; show('s-map'); drawMap(); });
+  $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card('<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });
   document.addEventListener('click', function (e) { if (e.target.id === 'stay') closeCard(); });
   $('snd').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
   $('snd2').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
   setSound(SAVE.sound !== false);
-  window.addEventListener('resize', function () { if ($('s-map').classList.contains('on')) drawMap(); });
+  window.addEventListener('resize', function () { if ($('s-map').classList.contains('on') && $('mapwrap').clientWidth !== mapW) drawMap(); });
   drawMap(); paintLives();
   // za automatske provere
-  window.__m3 = { state: function () { return G ? { lvl: G.def.n, moves: G.moves, score: G.score, busy: G.busy, over: G.over, goals: G.goals.map(function (g) { return g.left; }) } : null; }, move: function () { if (!G || G.busy || G.over) return false; var m = findMove(); if (!m) return false; trySwap(m[0], m[1]); return true; }, smart: function () { if (!G || G.busy || G.over) return false; var best = null, bs = -1;
+  window.__m3 = { state: function () { return G ? { lvl: G.def.n, moves: G.moves, score: G.score, busy: G.busy, over: G.over, bonus: G.bonusMoves == null ? null : G.bonusMoves, goals: G.goals.map(function (g) { return g.left; }) } : null; }, move: function () { if (!G || G.busy || G.over) return false; var m = findMove(); if (!m) return false; trySwap(m[0], m[1]); return true; }, smart: function () { if (!G || G.busy || G.over) return false; var best = null, bs = -1;
       for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var a = at(r, c), nb = [[r, c + 1], [r + 1, c]]; for (var i = 0; i < 2; i++) { var b = at(nb[i][0], nb[i][1]); if (!a || !b || !canMove(a) || !canMove(b)) continue; var sc = 0; if (isSp(a) || isSp(b)) sc = 6; else { swapData(a, b); findGroups().forEach(function (g) { var n = Object.keys(g.cells).length; sc += n * n; Object.keys(g.cells).forEach(function (k) { var p = g.cells[k], t = at(p[0], p[1]); G.goals.forEach(function (go) { if (go.left > 0 && ((go.k === 't' && t.t === go.t) || (go.k === 'ice' && G.ice[k]))) sc += go.k === 'ice' ? 30 : 8; if (go.left > 0 && go.k === 'box') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nbx = at(p[0] + d[0], p[1] + d[1]); if (nbx && nbx.sp === 5) sc += 25; }); }); }); }); swapData(a, b); } if (sc > bs) { bs = sc; best = [a, b]; } } }
       if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; } };
 })();
