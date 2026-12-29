@@ -43,6 +43,8 @@
     if (it.group === 'none') return null;                                        // torbe, kape...: velicina nije bitna
     if (!want.length) return it.sizes && it.sizes.length ? it.sizes : null;      // korisnik nije birao: sve
     if (!it.sizes || !it.sizes.length) return [];                                // odeca bez poznate velicine: ne prikazuj
+    // donji delovi sa slovnim velicinama (trenerke, sorcevi u sportskim radnjama): vazi velicina za gornje delove
+    if (it.group === 'bottom' && (P.sizes.top || []).length && !it.sizes.some(function (s) { return /^\d/.test(s); })) want = P.sizes.top;
     return it.sizes.filter(function (s) { return want.indexOf(s) >= 0; });
   }
   function visible(noSearch) {
