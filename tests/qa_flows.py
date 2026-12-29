@@ -52,17 +52,20 @@ def ok(cond, msg):
 def test_setup_first_run(t):
     c = t.ctx(); pg = t.page(c)
     ok('PODESI SVOJ ULOV' in txt(pg), 'nov korisnik treba da vidi podesavanje')
-    # prvi minut: 1) zivotinja, 2) ponuda i velicine, 3) radnje, 4) prvi ulov
-    ok('1 / 4' in txt(pg) and pg.query_selector('.obst .fig'), 'prvi korak treba da pokaze celu figuru lika')
+    # prvi minut: 1) zivotinja, 2) ponuda i velicine (pravi ulovi i zivi broj na dugmetu), 3) prvi ulov. Radnje se biraju kasnije u podesavanjima
+    ok('1 / 3' in txt(pg) and pg.query_selector('.obst .fig'), 'prvi korak treba da pokaze celu figuru lika')
     pg.click('.obav [data-act=avatar][data-id=sova]'); t.settle(pg); ok(ls(pg, 'profile')['avatar'] == 'sova', 'izbor zivotinje se ne pamti')
     ok(not pg.query_selector('[data-act=finish]'), 'KRENI U LOV sme da postoji tek na poslednjem koraku')
-    pg.click('[data-act=obnext]'); t.settle(pg); ok('2 / 4' in txt(pg), 'drugi korak')
+    pg.click('[data-act=obnext]'); t.settle(pg); ok('2 / 3' in txt(pg), 'drugi korak'); ok(len(pg.query_selector_all('.ob3 .obc')) == 3, 'drugi korak: tri prava ulova iznad izbora')
+    b0 = pg.inner_text('.obf .cta'); ok(re.search(r'VIDI [\d ]+ ARTIK', b0), 'dugme treba da nosi zivi broj: %r' % b0)
     pg.click('[data-act=gender][data-id=z]'); t.settle(pg)
     for s in ('top|XS', 'top|S', 'bottom|34', 'shoes|38'): pg.click('button.sz[data-id="%s"]' % s); pg.wait_for_timeout(60)
-    pg.click('[data-act=obnext]'); t.settle(pg); ok('3 / 4' in txt(pg) and pg.query_selector('[data-act=pickst]'), 'treci korak: radnje')
-    pg.click('[data-act=obback]'); t.settle(pg); ok('2 / 4' in txt(pg) and pg.query_selector('button.sz.on[data-id="top|XS"]'), 'NAZAD cuva izabrano')
-    pg.click('[data-act=obnext]'); t.settle(pg); pg.click('[data-act=obnext]'); t.settle(pg)
-    ok('4 / 4' in txt(pg) and 'PRVI ULOV' in txt(pg), 'cetvrti korak')
+    b1 = pg.inner_text('.obf .cta'); ok(b1 != b0, 'broj na dugmetu se ne menja sa izborom velicina: %r' % b1)
+    f = pg.evaluate("(()=>{const r=document.querySelector('.obf .cta').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()"); ok(f[1] <= f[2] and f[0] > f[2] - 140, 'dugme za dalje mora da bude zalepljeno za dno ekrana: %s' % f)
+    ok(not pg.query_selector('[data-act=pickst]'), 'izbor radnji ne sme da bude u prvom prolazu')
+    pg.click('[data-act=obnext]'); t.settle(pg); ok('3 / 3' in txt(pg) and 'PRVI ULOV' in txt(pg), 'treci korak')
+    pg.click('[data-act=obback]'); t.settle(pg); ok('2 / 3' in txt(pg) and pg.query_selector('button.sz.on[data-id="top|XS"]'), 'NAZAD cuva izabrano')
+    pg.click('[data-act=obnext]'); t.settle(pg)
     n = int(pg.inner_text('.obn').replace(' ', '').replace('\xa0', '')); ok(n > 100, 'prvi ulov treba da pokaze broj artikala u velicini: %s' % n)
     ok('PRVA NAGRADA' in txt(pg) and pg.query_selector('.obst .fig.jump'), 'prvi ulov: nagrada i lik koji skace')
     pg.click('[data-act=finish]'); t.settle(pg)
@@ -421,26 +424,26 @@ def test_daily_quests(t):
     c = t.ctx({'prefs': prefs('m')}); pg = t.page(c)
     ok([e.get_attribute('href') for e in pg.query_selector_all('#bud .dqf')] and len(pg.query_selector_all('#bud .dqf')) == 3, 'tri zadatka na pocetnoj')
     q = ls(pg, 'prefs')['dq']; ok(q['ids'] == ['vidi', 'sacuvaj', 'nivo'] and q['done'] == {}, 'prvi dan: %s' % q)
-    ok(pg.inner_text('#bud .bsay b') == '0/3', 'napredak 0/3')
+    ok(pg.inner_text('#bud .bcnt') == '0/3', 'napredak 0/3')
     t.nav(pg, 'best'); ok(ls(pg, 'prefs')['dq']['done'] == {'vidi': 1}, 'pogledan ulov dana')
     # zadatak ne sme da nacrta listu iznova: ista kartica ostaje u strani
     pg.evaluate("document.querySelector('.card').__qa = 1"); pg.click('.card .heart'); t.settle(pg)
     ok(pg.evaluate("document.querySelector('.card').__qa === 1"), 'srce + zadatak su nacrtali celu listu iznova')
-    ok(ls(pg, 'prefs')['dq']['done'] == {'vidi': 1, 'sacuvaj': 1} and 'Zadatak 2 od 3' in pg.inner_text('#toast'), 'sacuvan artikal: %s' % pg.inner_text('#toast'))
-    t.nav(pg, ''); ok(pg.inner_text('#bud .bsay b') == '2/3' and len(pg.query_selector_all('#bud .dqf.done')) == 2, 'traka na pocetnoj posle dva zadatka')
-    ok('Novo zvanje' in pg.inner_text('#bud .bsay') and 'PRVI TRAG' in pg.inner_text('#bud .bsay'), 'lik javlja novo zvanje: %r' % pg.inner_text('#bud .bsay'))
-    t.nav(pg, 'journal'); t.nav(pg, ''); ok('Još jedan zadatak do nagrade' in pg.inner_text('#bud .bsay'), 'posle vidjenog zvanja lik govori o zadacima: %r' % pg.inner_text('#bud .bsay'))
+    ok(ls(pg, 'prefs')['dq']['done'] == {'vidi': 1, 'sacuvaj': 1} and 'Sačuvano' in pg.inner_text('#toast'), 'prvo srce treba da kaze sta sacuvano radi: %s' % pg.inner_text('#toast'))
+    t.nav(pg, ''); ok(pg.inner_text('#bud .bcnt') == '2/3' and len(pg.query_selector_all('#bud .dqf.done')) == 2, 'traka na pocetnoj posle dva zadatka')
+    ok('Novo zvanje' in pg.inner_text('#bud .bza') and 'PRVI TRAG' in pg.inner_text('#bud .bza'), 'lik javlja novo zvanje: %r' % pg.inner_text('#bud .bza'))
+    t.nav(pg, 'journal'); t.nav(pg, ''); ok('Još jedan zadatak do nagrade' in pg.inner_text('#bud .bza'), 'posle vidjenog zvanja lik govori o zadacima: %r' % pg.inner_text('#bud .bza'))
     t.nav(pg, 'game'); ok('DNEVNI ZADACI · 2 / 3' in txt(pg) and len(pg.query_selector_all('#dqb .dqrow.done')) == 2, 'zadaci na ekranu IGRA')
     # igra upise nov nivo u ulov.m3
     pg.evaluate("localStorage.setItem('ulov.m3', JSON.stringify({lvl:2,stars:{1:3},best:{1:900}}))"); t.nav(pg, ''); t.settle(pg)
     q = ls(pg, 'prefs')['dq']; ok(len(q['done']) == 3 and q['n'] == 1 and q.get('b') == 1, 'sva tri: %s' % q)
     ok(pg.query_selector('#qpop.on') and 'SVA TRI ZADATKA' in pg.inner_text('#qpop') and pg.query_selector('#qpop .fig.jump'), 'dogadjaj za sva tri zadatka')
     pend = ls(pg, 'pend'); ok(pend['total'] == 10 + 5 + 20 + 15, 'gost: poeni koji cekaju %s' % pend)
-    pg.reload(); t.settle(pg); ok(pg.inner_text('#bud .bsay b') == '3/3' and ls(pg, 'pend')['total'] == 50, 'posle reload-a ostaje 3/3 i bonus se ne duplira')
+    pg.reload(); t.settle(pg); ok(pg.inner_text('#bud .bcnt') == '3/3' and ls(pg, 'pend')['total'] == 50, 'posle reload-a ostaje 3/3 i bonus se ne duplira')
     # sutra: novi zadaci, brojac dana ostaje
     pg.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('ulov.prefs'));p.dq.d='2020-01-01';localStorage.setItem('ulov.prefs',JSON.stringify(p))})()"); pg.reload(); t.settle(pg)
     q2 = ls(pg, 'prefs')['dq']; ok(q2['d'] != '2020-01-01' and q2['done'] == {} and q2['n'] == 1 and len(set(q2['ids'])) == 3, 'novi dan: %s' % q2)
-    ok(not ({'vidi', 'sacuvaj'} & set(q2['ids'])), 'zadaci se ne ponavljaju iz dana u dan: %s' % q2['ids']); ok(pg.inner_text('#bud .bsay b') == '0/3', 'novi dan krece od 0/3'); ok(not pg.errs, pg.errs)
+    ok(not ({'vidi', 'sacuvaj'} & set(q2['ids'])), 'zadaci se ne ponavljaju iz dana u dan: %s' % q2['ids']); ok(pg.inner_text('#bud .bcnt') == '0/3', 'novi dan krece od 0/3'); ok(not pg.errs, pg.errs)
 
 def test_quest_bonus_account(t):
     for noq in (False, True):
@@ -458,11 +461,11 @@ def test_buddy_home(t):
     sh = shoes(1)[0]
     c = t.ctx({'prefs': prefs('m'), 'saved': {sh['id']: sv('sportvision', 'm', sh, price=sh['price'] + 400)}}, w=390, h=844); pg = t.page(c)
     ok(pg.query_selector('#bud .bfig .fig'), 'cela figura lika na pocetnoj')
-    ok('cena je pala za 400 RSD' in pg.inner_text('#bud .bsay'), 'lik treba da kaze sta se desilo: %r' % pg.inner_text('#bud .bsay'))
+    ok('Pala cena' in pg.inner_text('#bud .bch.hot') and '−400 RSD' in pg.inner_text('#bud .bza'), 'lik treba da kaze sta se desilo: %r' % pg.inner_text('#bud .bza'))
     pg.wait_for_timeout(900); ok(pg.query_selector('#bud .fig.jump'), 'prvi ulazak u danu: lik mahne')
     m = pg.evaluate("(()=>{const r=document.querySelector('.rail a .ph').getBoundingClientRect(),h=document.querySelector('.hero').getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();return [h.bottom,r.top,r.bottom,n.top]})()")
     ok(m[0] < m[3] and m[2] <= m[3] + 1, 'glavni broj i prva snizenja moraju da stanu na prvi ekran 390x844: %s' % m)
-    ok(pg.evaluate("(()=>{const b=document.getElementById('bud');return [...b.querySelectorAll('*')].every(e=>e.scrollWidth<=e.clientWidth+1||e.closest('svg'))})()"), 'tekst u traci lika je odsecen')
+    ok(pg.evaluate("(()=>{const b=document.getElementById('bud');return [...b.querySelectorAll('*')].every(e=>e.scrollWidth<=e.clientWidth+1||e.closest('svg')||e.matches('.bza'))})()"), 'tekst u traci lika je odsecen')
     pg.reload(); t.settle(pg); pg.wait_for_timeout(900); ok(not pg.query_selector('#bud .fig.jump'), 'lik mahne samo pri prvom ulasku u danu')
     pg.click('#bud .bfig'); t.settle(pg); ok('GARDEROBA' in txt(pg), 'tap na lika vodi u garderobu'); ok(not pg.errs, pg.errs)
 
@@ -508,6 +511,36 @@ def test_empty_states_offer_next_step(t):
     ok('NEMA REZULTATA' in txt(pg) and pg.query_selector('.emact [data-act=qclear]') and pg.query_selector('.emact a[href="#best"]'), 'pretraga bez rezultata treba da ponudi sledeci korak')
     pg.click('[data-act=qclear]'); t.settle(pg); ok(pg.query_selector('.hero') and pg.input_value('#q') == '', 'OBRISI PRETRAGU vraca pocetnu')
     t.nav(pg, 'watch'); ok(pg.query_selector('[data-act=tq]') and (pg.query_selector('a.row[href="#best"]') or pg.query_selector('a.row[href="#new"]')), 'prazno pracenje nudi predloge')
+
+def test_guest_first_session_no_account_push(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c)
+    ok('nalog' not in pg.inner_text('#bud').lower() and not pg.query_selector('.nudge'), 'gost u prvoj sesiji ne treba da vidi poziv na nalog iznad glavnog broja: %r' % pg.inner_text('#bud'))
+    t.nav(pg, 'saved'); ok(not pg.query_selector('.nudge'), 'ni na SACUVANO pre prve vredne radnje')
+    t.nav(pg, 'best'); pg.click('.card .heart'); t.settle(pg); t.nav(pg, '')
+    ok('poena te čeka' in pg.inner_text('#bud .bza'), 'posle prvog srca poziv na nalog sme da se pojavi: %r' % pg.inner_text('#bud .bza'))
+
+def test_hero_counts_new_good(t):
+    c = t.ctx({'prefs': prefs('m'), 'lastVisit': 1798549102272 - 3600e3 * 5}); pg = t.page(c)
+    tx = pg.inner_text('.hero .t'); n = int(pg.inner_text('.hero .n'))
+    ok('OD PROŠLE POSETE' in tx and 'DOBRIH ULOVA' in tx and 'DANAŠNJI' not in tx, 'natpis heroja: %r' % tx)
+    pg.click('.hero'); t.settle(pg); ok(pg.evaluate('location.hash') == '#new', 'heroj vodi na NOVO')
+    shown = int(re.sub(r'\D', '', pg.inner_text('.back p').split(' art')[0])); ok(0 < shown <= n, 'broj na heroju (%d) i lista koju otvara (%d kartica posle spajanja boja) se ne slazu' % (n, shown))
+    ok('dobar ulov' in pg.inner_text('.fact').lower(), 'lista iza heroja treba da bude suzena na dobre ulove')
+
+def test_no_setup_wall_for_game(t):
+    c = t.ctx(); pg = t.page(c, 'game'); ok('ČOPOR' in txt(pg) and 'PODESI SVOJ ULOV' not in txt(pg), 'igra mora da radi bez podesavanja')
+    t.nav(pg, 'wardrobe'); ok('GARDEROBA' in txt(pg), 'garderoba bez podesavanja')
+    t.nav(pg, 'best'); ok('PODESI SVOJ ULOV' in txt(pg), 'lista snizenja trazi podesavanje'); ok(not pg.errs, pg.errs)
+
+def test_item_similar_and_wish_meta(t):
+    sh = shoes(1)[0]
+    c = t.ctx({'prefs': prefs('m'), 'profile': {'nick': 'Nidža', 'avatar': 'vuk'}, 'saved': {sh['id']: sv('sportvision', 'm', sh)}}); pg = t.page(c, 'i-' + sh['id'])
+    ok('SLIČNO U TVOJOJ VELIČINI' in txt(pg) and len(pg.query_selector_all('.grid.sim .card')) == 4, 'artikal treba da ponudi cetiri slicna')
+    t.nav(pg, 'saved'); pg.evaluate("navigator.share = undefined"); pg.click('[data-act=sharelist]'); pg.wait_for_timeout(300)
+    url = pg.evaluate('navigator.clipboard.readText()'); ok(';n=' in url and ';s=' in url, 'link liste zelja treba da nosi nadimak i velicine: %s' % url)
+    c2 = t.ctx(); p2 = t.page(c2, url.split('#')[1]); wait_text(p2, 'NIDŽA'); tx = txt(p2)
+    ok('ŽELJE: NIDŽA' in tx and 'S · 29 · 43' in tx and 'Šta je ULOV' in tx and len(p2.query_selector_all('.card')) == 1, 'lista zelja linkom: cija je, velicine, objasnjenje: %r' % tx[:200])
+    old = t.page(c2, 'w=m.' + sh['id']); wait_text(old, 'LISTA ŽELJA'); ok(len(old.query_selector_all('.card')) == 1, 'stari link liste zelja mora da radi')
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':

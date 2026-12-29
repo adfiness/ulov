@@ -1024,15 +1024,20 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .fig.sad .f-asL,.fig.sad .f-asR{animation:fqsa 2.6s ease-in-out 1}@keyframes fqsa{18%,82%{transform:rotate(1deg)}}
 
 /* noc-portal: lik na pocetnoj + dnevni zadaci (uska traka: figura levo, recenica i tri polja desno) */
-.bud{display:flex;align-items:stretch;gap:10px;background:var(--panel);background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 72%);border-left:4px solid var(--lime);padding:8px 10px 8px 6px;margin:0 0 12px;box-shadow:var(--hi),var(--e1)}
+.bud{display:flex;align-items:stretch;gap:10px;background:var(--panel);background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 72%);border-left:4px solid var(--lime);padding:6px 10px 6px 6px;margin:0 0 12px;box-shadow:var(--hi),var(--e1)}
 .bfig{flex:none;width:46px;display:flex;align-items:flex-end;justify-content:center;line-height:0;overflow:hidden}
 .bfig .fig{width:46px;height:auto}
-.bin{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.bsay{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:34px;color:var(--ink)}
-.bsay span{min-width:0;font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.bsay b{flex:none;font:400 18px/1 var(--disp);letter-spacing:.04em;color:var(--lime);padding-top:1px}
+.bin{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.btop{display:flex;align-items:center;gap:8px;min-width:0}
+.bza{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.bza::-webkit-scrollbar{display:none}
+.bch{flex:0 0 100%;min-width:0;display:flex;align-items:center;min-height:34px;padding:3px 10px;background:rgba(0,0,0,.28);color:var(--ink);font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;scroll-snap-align:start;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.bch.hot{box-shadow:inset 3px 0 0 var(--lime);background:rgba(200,255,46,.1)}
+.bside{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.bcnt{font:400 18px/1 var(--disp);letter-spacing:.04em;color:var(--lime)}
+.bdots{display:flex;gap:3px}.bdots i{width:5px;height:5px;background:var(--line2)}.bdots i.on{background:var(--lime)}
 .dq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.dqf{display:flex;align-items:center;gap:5px;min-width:0;height:40px;padding:0 6px;border:1px solid var(--line2);color:var(--ink);font:700 10px/1.15 var(--body);letter-spacing:.04em;transition:border-color .15s,background-color .15s,transform .08s}
+.dqf{display:flex;align-items:center;gap:5px;min-width:0;height:38px;padding:0 6px;border:1px solid var(--line2);color:var(--ink);font:700 10px/1.15 var(--body);letter-spacing:.04em;transition:border-color .15s,background-color .15s,transform .08s}
 .dqf span{min-width:0;overflow-wrap:anywhere}
 .dqf:active{transform:translateY(2px)}
 .dqc{flex:none;width:14px;height:14px;border:1.5px solid var(--mute);position:relative}
@@ -1040,14 +1045,14 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .done>.dqc::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border-right:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(42deg)}
 .dqf.done{border-color:rgba(200,255,46,.55);background:rgba(200,255,46,.08);color:var(--lime)}
 @media (max-width:374px){.dqf{font-size:9px;gap:4px;padding:0 4px}.dqc{width:12px;height:12px}.done>.dqc::after{left:2.5px;top:0;height:7px}}
-@media (hover:hover){.dqf:hover{border-color:var(--lime)}.bsay:hover span{color:var(--lime)}}
-@media (min-width:700px){.bud{padding:10px 14px 10px 8px;gap:14px}.dqf{font-size:11px;padding:0 10px;gap:8px}.bsay span{font-size:14px}}
+@media (hover:hover){.dqf:hover{border-color:var(--lime)}.bch:hover{color:var(--lime)}}
+@media (min-width:700px){.bud{padding:10px 14px 10px 8px;gap:14px}.dqf{font-size:11px;padding:0 10px;gap:8px}.bch{font-size:13px}}
 @media (min-width:1200px){
   .bud{margin-bottom:24px;padding:12px 20px 12px 12px;gap:18px;align-items:center}
   .bfig,.bfig .fig{width:54px}
   .bin{flex-direction:row;align-items:center;gap:24px}
-  .bsay{flex:1;min-height:0;align-items:center}.bsay span{font-size:16px}.bsay b{font-size:26px;padding:0}
-  .dq3{flex:none;width:52%;gap:8px}.dqf{height:48px;font-size:12px}
+  .btop{flex:1;gap:14px}.bza{gap:6px;flex-wrap:wrap;overflow:visible}.bch{flex:0 1 auto;min-height:48px;padding:4px 14px;font-size:14px}.bcnt{font-size:26px}.bdots{display:none}
+  .dq3{flex:none;width:42%;gap:8px}.dqf{height:48px;font-size:12px}
 }
 /* noc-portal: poruka kad su sva tri zadatka gotova (lik poskoci) */
 #qpop{position:fixed;z-index:70;left:50%;top:calc(var(--st) + 12px);width:min(360px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px;background:var(--panel2);border-left:4px solid var(--lime);box-shadow:var(--hi),0 22px 40px -16px #000;transform:translate(-50%,-140%);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.2,.3,1),opacity .2s}
@@ -1166,3 +1171,16 @@ body.nonav #app{padding-bottom:calc(var(--sb) + 8px)}
 .emact .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:0 8px;color:var(--ink)}
 .grid.sug{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#qpop{transition:none}}
+/* noc-portal (krug 2): pravi ulovi iznad izbora velicina, slicni artikli, lista zelja, nazivi koji se lome umesto da se seku */
+.ob3.sm{margin-bottom:4px}.ob3.sm .nm{display:none}.ob3.sm .pr{margin-top:6px}
+.ob3.sm .obc .ph{aspect-ratio:1/1}
+.wrapn{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.grid.sim{margin-top:4px}
+.simall{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;padding:0 10px;color:var(--ink);text-align:center}
+.item .grid.sim{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wsz b{flex:none;font:400 20px/1.1 var(--disp);letter-spacing:.04em;color:var(--lime);white-space:nowrap}
+@media (min-width:1200px){.ob3.sm{max-width:none}.ob3.sm .obc .ph{aspect-ratio:4/3}}
+/* noc-portal (krug 2): glavni broj od jedne ili dve cifre ne sme da podigne heroj i gurne prva snizenja ispod navigacije na telefonu */
+@media (max-width:699px){.hero .n.d1,.hero .n.d2{font-size:96px}}
+.item .grid.sim .off{font-size:22px;padding:6px 8px 5px}
+@media (min-width:1200px){.item .grid.sim .off{font-size:26px;padding:6px 8px 5px}}
