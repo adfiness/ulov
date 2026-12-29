@@ -58,6 +58,11 @@ for (const url of urls) {
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
+    if (process.env.EVAL) {
+      // proizvoljan izraz u strani (npr. fetch JSON-a sa istog sajta) za izvidjanje
+      const r = await page.evaluate('(async()=>{' + process.env.EVAL + '})()').catch((e) => 'EVAL GRESKA ' + e.message.split('\n')[0]);
+      console.log('  EVAL ' + (typeof r === 'string' ? r : JSON.stringify(r)).slice(0, +(process.env.EVALLEN || 6000)));
+    }
     if (process.env.DEEP) {
       for (const n of net.slice(0, 60)) console.log('  NET ' + n);
       const scr = await page.evaluate(() => [...document.querySelectorAll('script:not([src])')].map((x) => ({ id: x.id || '', type: x.type || '', len: x.textContent.length, head: x.textContent.replace(/\s+/g, ' ').slice(0, 260) })).filter((x) => x.len > 1500 || /json/i.test(x.type)).slice(0, 30));
@@ -69,11 +74,6 @@ for (const url of urls) {
       const W = +(process.env.GREPLEN || 300);
       for (const m of html.matchAll(re)) { if (k++ >= +(process.env.GREPMAX || 12)) break; console.log('  GREP@' + m.index + ' ' + html.slice(Math.max(0, m.index - W / 3), m.index + W).replace(/\s+/g, ' ')); }
       console.log('  GREP ukupno ' + [...html.matchAll(re)].length);
-    }
-    if (process.env.EVAL) {
-      // proizvoljan izraz u strani (npr. fetch JSON-a sa istog sajta) za izvidjanje
-      const r = await page.evaluate('(async()=>{' + process.env.EVAL + '})()').catch((e) => 'EVAL GRESKA ' + e.message.split('\n')[0]);
-      console.log('  EVAL ' + (typeof r === 'string' ? r : JSON.stringify(r)).slice(0, +(process.env.EVALLEN || 6000)));
     }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
