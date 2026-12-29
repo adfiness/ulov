@@ -521,17 +521,18 @@
     h += '<div class="grp" style="margin-top:0">PRIJAVA</div>';
     if (A.user) {
       h += '<div class="list"><div class="row"><div style="min-width:0"><span class="clip">' + esc(A.user.email || 'prijavljen') + '</span><small id="syncinfo">' + (A.synced ? 'sačuvano na nalogu ' + ago(A.synced) : 'povezujem…') + '</small></div><span class="pill">PRIJAVLJEN</span></div>' +
+        '<div class="row"><div style="flex:1;min-width:0"><label for="npass">Nova lozinka</label><small>ako želiš da je promeniš</small><input id="npass" class="imp" type="password" autocomplete="new-password" placeholder="najmanje 8 znakova"></div><button class="btn sm" data-act="setpass">SAČUVAJ</button></div>' +
         '<div class="row"><div>Odjava<small>podaci ostaju na ovom uređaju i na nalogu</small></div><button class="btn sm" data-act="signout">ODJAVI SE</button></div></div>';
-    } else if (A.step === 'code') {
-      h += '<p class="mute lead">Poslali smo mejl na <b style="color:var(--ink)">' + esc(A.email) + '</b>. Upiši kod iz mejla ovde, ili klikni na link u mejlu.</p>' +
-        '<input id="code" class="fld code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="kod iz mejla" value="' + esc(A.code) + '" aria-label="Kod iz mejla">' +
-        '<a class="cta' + (A.busy ? ' busy' : '') + '" href="#" data-act="verify">' + (A.busy ? 'PROVERAVAM…' : 'POTVRDI KOD') + '</a>' +
-        '<div class="two"><button class="btn" data-act="sendcode">POŠALJI PONOVO</button><button class="btn" data-act="othermail">DRUGI MEJL</button></div>';
+    } else if (A.step === 'link') {
+      h += '<p class="mute lead">Poslali smo link za prijavu na <b style="color:var(--ink)">' + esc(A.email) + '</b>. Otvori mejl na ovom uređaju i klikni na link. Posle prijave možeš da postaviš novu lozinku.</p>' +
+        '<div class="two"><button class="btn" data-act="sendlink">POŠALJI PONOVO</button><button class="btn" data-act="othermail">NAZAD</button></div>';
     } else {
-      h += '<p class="mute lead">Sa nalogom su ti veličine, sačuvano, praćene cene i rezultat u igri isti na svakom uređaju. Bez lozinke: stigne ti kod na mejl.</p>' +
+      h += '<p class="mute lead">Sa nalogom su ti veličine, sačuvano, praćene cene i rezultat isti na svakom uređaju.</p>' +
         '<input id="email" class="fld" type="email" inputmode="email" autocomplete="email" placeholder="tvoj mejl" value="' + esc(A.email) + '" aria-label="Mejl">' +
-        '<a class="cta' + (A.busy ? ' busy' : '') + '" href="#" data-act="sendcode">' + (A.busy ? 'ŠALJEM…' : 'POŠALJI KOD') + '</a>' +
-        '<p class="mute" style="font-size:12px;margin:0">Aplikacija radi i bez naloga. Tada sve ostaje samo na ovom uređaju.</p>';
+        '<input id="pass" class="fld" style="margin-top:8px" type="password" autocomplete="current-password" placeholder="lozinka (najmanje 8 znakova)" value="' + esc(A.pass || '') + '" aria-label="Lozinka">' +
+        '<a class="cta' + (A.busy ? ' busy' : '') + '" href="#" data-act="login">' + (A.busy ? 'SAMO TREN…' : 'PRIJAVI SE') + '</a>' +
+        '<div class="two"><button class="btn" data-act="signup">NAPRAVI NALOG</button><button class="btn" data-act="sendlink">ZABORAVLJENA LOZINKA</button></div>' +
+        '<p class="mute" style="font-size:12px;margin:10px 0 0">Aplikacija radi i bez naloga. Tada sve ostaje samo na ovom uređaju.</p>';
     }
     if (A.msg) h += '<div class="row warn" role="status"><div>' + esc(A.msg) + '</div></div>';
     h += '<div class="grp">RANG</div><div class="list">' + RANKS.map(function (r) {
@@ -580,22 +581,30 @@
   function accountAct(act, id) {
     if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
     if (act === 'othermail') { A.step = ''; A.code = ''; A.msg = ''; return true; }
-    if (act === 'sendcode') {
-      var em = String(A.email || '').trim().toLowerCase();
+    if (act === 'login' || act === 'signup' || act === 'sendlink') {
+      var em = String(A.email || '').trim().toLowerCase(), pe = document.getElementById('pass'), pw = pe ? pe.value : (A.pass || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { A.msg = 'Upiši ispravan mejl.'; return true; }
+      if (act !== 'sendlink' && pw.length < 8) { A.msg = 'Lozinka mora imati najmanje 8 znakova.'; return true; }
       if (A.busy) return true;
       A.busy = true; A.msg = ''; A.email = em;
-      loadSb().then(function (sb) { return sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + location.pathname } }); })
-        .then(function (r) { A.busy = false; if (r.error) A.msg = errText(r.error); else { A.step = 'code'; A.code = ''; } rerender(); }, function (e) { A.busy = false; A.msg = errText(e); rerender(); });
+      loadSb().then(function (sb) {
+        if (act === 'login') return sb.auth.signInWithPassword({ email: em, password: pw });
+        if (act === 'signup') return sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+        return sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
+      }).then(function (r) {
+        A.busy = false;
+        if (r.error) A.msg = /invalid login/i.test(r.error.message || '') ? 'Mejl ili lozinka nisu tačni. Ako nemaš nalog, tapni NAPRAVI NALOG.' : /already registered|already been registered/i.test(r.error.message || '') ? 'Nalog sa ovim mejlom već postoji. Tapni PRIJAVI SE.' : errText(r.error);
+        else if (act === 'sendlink') A.step = 'link';
+        else if (act === 'signup' && !(r.data && r.data.session)) A.msg = 'Nalog je napravljen. Potvrdi ga klikom na link koji smo poslali na mejl, pa se prijavi.';
+        else { A.pass = ''; toast(act === 'signup' ? 'Nalog je napravljen' : 'Prijavljen si'); }
+        rerender();
+      }, function (e) { A.busy = false; A.msg = errText(e); rerender(); });
       return true;
     }
-    if (act === 'verify') {
-      var code = String(A.code || '').replace(/\s/g, '');
-      if (code.length < 6) { A.msg = 'Upiši ceo kod iz mejla.'; return true; }
-      if (A.busy) return true;
-      A.busy = true; A.msg = '';
-      loadSb().then(function (sb) { return sb.auth.verifyOtp({ email: A.email, token: code, type: 'email' }); })
-        .then(function (r) { A.busy = false; if (r.error) { A.msg = errText(r.error); rerender(); } else toast('Prijavljen si'); }, function (e) { A.busy = false; A.msg = errText(e); rerender(); });
+    if (act === 'setpass') {
+      var np = document.getElementById('npass'), nv = np ? np.value : '';
+      if (nv.length < 8) { A.msg = 'Lozinka mora imati najmanje 8 znakova.'; return true; }
+      A.sb.auth.updateUser({ password: nv }).then(function (r) { A.msg = r.error ? errText(r.error) : ''; if (!r.error) toast('Lozinka je sačuvana'); rerender(); });
       return true;
     }
     if (act === 'signout') { if (A.sb) A.sb.auth.signOut().then(function () { A.user = null; toast('Odjavljen si'); rerender(); }); return true; }
@@ -614,13 +623,12 @@
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'email') A.email = t.value;
-    else if (t.id === 'code') A.code = t.value;
+    else if (t.id === 'pass') A.pass = t.value;
     else if (t.id === 'nick') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.nick = t.value.slice(0, 20); store.set('profile', A.prof); var nm = document.querySelector('.me .min b'); if (nm) nm.textContent = A.prof.nick || 'Lovac'; }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
-    if (e.target.id === 'email') { accountAct('sendcode'); rerender(); }
-    else if (e.target.id === 'code') { accountAct('verify'); rerender(); }
+    if (e.target.id === 'pass') { accountAct('login'); rerender(); }
   });
 
   /* ---------- start ---------- */
