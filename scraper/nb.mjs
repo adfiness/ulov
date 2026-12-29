@@ -2,6 +2,8 @@
 // filter velicine u adresi (?sizeEU=43), strane se listaju preko linka na sledecu.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const SHOE = /patik|cipel|[cč]izm|papu[cč]|sandal|kopa[cč]k|japank/i, WEAR = /majic|duks|jakn|trenerk|[sš]orc|pantalon|helank|prsluk|haljin|suknj/i;
+
 function extractCards() {
   const price = (s) => {
     const out = [];
@@ -11,6 +13,7 @@ function extractCards() {
     }
     return out;
   };
+  const abs = (u) => { if (!u || /^data:/.test(u)) return ''; try { return new URL(u, location.href).href; } catch { return ''; } };
   const rows = [];
   for (const c of document.querySelectorAll('.nb-product-card, .product-item, .item-data')) {
     const a = c.querySelector('a[href][title], a.nb-link[href], a[href]');
@@ -19,7 +22,7 @@ function extractCards() {
     if (!ps.length) continue;
     const img = c.querySelector('img');
     rows.push({ url: a.href.split('?')[0], name: (a.getAttribute('title') || a.getAttribute('aria-label') || a.textContent || '').trim().replace(/\s+/g, ' '),
-      price: Math.min(...ps), old: Math.max(...ps), img: img ? (img.getAttribute('src') || img.getAttribute('data-src') || '') : '' });
+      price: Math.min(...ps), old: Math.max(...ps), img: img ? abs(img.getAttribute('data-original-img') || img.getAttribute('data-original') || img.getAttribute('data-src') || img.getAttribute('src') || '') : '' });
   }
   const next = [...document.querySelectorAll('a[href]')].map((x) => x.href).filter((h) => /[\/?&]page[-=]\d+/i.test(h));
   return { rows, next: [...new Set(next)].slice(0, 40), total: ((document.body.innerText || '').match(/(\d[\d.]*)\s*(proizvoda|artikala)/i) || [])[0] || '' };
@@ -62,6 +65,9 @@ export default async function scrapeNb(ctx, storeId, store, cfg, log) {
           let fresh = 0;
           for (const r of res.rows) {
             if (!r.url || !r.name || !(r.price > 0) || !(r.old > r.price)) continue; // samo snizeno
+            // preporuke na dnu strane umeju da ubace obucu u listu odece i obrnuto
+            if (cat === 'odeca' && SHOE.test(r.name)) continue;
+            if (cat === 'obuca' && WEAR.test(r.name)) continue;
             const m = r.url.match(/\/(\d{5,})-/);
             const id = storeId + ':' + (m ? m[1] : r.url.split('/').pop());
             let it = items.get(id);

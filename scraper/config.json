@@ -329,7 +329,7 @@
       "name": "Buzz",
       "engine": "nb",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "sizeParam": "sizeEU",
       "concurrency": 1,
       "delayMs": 2000,
@@ -391,7 +391,7 @@
       "name": "Tike",
       "engine": "nb",
       "kind": "sport",
-      "enabled": false,
+      "enabled": true,
       "sizeParam": "sizeEU",
       "concurrency": 1,
       "delayMs": 2000,
@@ -451,10 +451,6 @@
     }
   },
   "planned": [
-    {
-      "id": "buzz",
-      "name": "Buzz"
-    },
     {
       "id": "nsport",
       "name": "N Sport"
