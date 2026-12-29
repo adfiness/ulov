@@ -87,6 +87,7 @@ a{color:inherit;text-decoration:none}
 @media (max-height:700px){.card:has(.chest) .rv:not(.ptsl),.card:has(.chest) .loot{display:none}.card:has(.chest) .stars{transform:scale(.8);margin-top:-8px;margin-bottom:-8px}}
 #card{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
 /* ---------- "sok": zraci iza table, sjaj ivica, prsten udara, bljesak, iskre, brojac niza ---------- */
+@media (max-width:699px){#s-game{padding-left:8px;padding-right:8px}}
 #jx-rays{position:absolute;left:50%;top:50%;width:min(150vmax,1300px);height:min(150vmax,1300px);margin:calc(min(150vmax,1300px) / -2);z-index:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--zc,#c8ff2e) 26%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 78%);mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 78%);opacity:0;animation:jxrot 22s linear infinite;will-change:transform,opacity}
 #stage>canvas{position:relative;z-index:1}
 @keyframes jxrot{to{transform:rotate(360deg)}}

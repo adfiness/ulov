@@ -231,7 +231,7 @@
   function layout() {
     var b = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
-    cs = Math.floor(Math.min((b.width - 16) / COLS, (b.height - 24) / ROWS, 104)); ox = Math.round((b.width - cs * COLS) / 2 * dpr) / dpr; oy = Math.floor((b.height - cs * ROWS) / 2); stW = b.width;
+    cs = Math.floor(Math.min((b.width - (b.width < 480 ? 8 : 16)) / COLS, (b.height - 24) / ROWS, 104));   // na telefonu tanji okvir: vece figure, lakse za prst ox = Math.round((b.width - cs * COLS) / 2 * dpr) / dpr; oy = Math.floor((b.height - cs * ROWS) / 2); stW = b.width;
   }
   window.addEventListener('resize', function () { if (G) layout(); });
 

@@ -24,14 +24,17 @@ export function normSizes(a) {
   }
   return out;
 }
+// sta korisnik gleda: jednu ponudu (P.gender) ili obe (P.view === 'b'); svaka ponuda ima svoj set velicina
+export function inView(P, g) { return P.view === 'b' || g === P.gender; }
+export function sizesFor(P, g) { const e = { top: [], bottom: [], shoes: [] }; return (g === P.gender || !g ? P.sizes : (P.szBy || {})[g]) || e; }
 // isto pravilo kao u aplikaciji: da li artikal postoji u korisnikovoj velicini
 export function fits(it, P) {
   const group = GROUP[it.cat] || 'none';
   if (group === 'none') return true;
-  let want = (P.sizes && P.sizes[group]) || [];
+  const SZ = sizesFor(P, it.profile); let want = SZ[group] || [];
   if (!want.length) return true;
   if (!it.sizes || !it.sizes.length) return false;
-  if (group === 'bottom' && ((P.sizes.top || []).length) && !it.sizes.some((s) => /^\d/.test(s))) want = P.sizes.top;
+  if (group === 'bottom' && ((SZ.top || []).length) && !it.sizes.some((s) => /^\d/.test(s))) want = SZ.top;
   const eq = sizeEq(it, group);
   return it.sizes.some((s) => want.includes(s) || (eq && eq[s] && eq[s].some((e) => want.includes(e))));
 }
@@ -71,7 +74,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   }
   // ceka se velicina: javi jednom, kad se artikal pojavi u korisnikovom broju
   for (const id of Object.keys(P.sw || {})) {
-    const it = items.get(id); if (!it || sent['z:' + id] || !P.sizes || !((P.sizes[GROUP[it.cat]] || []).length) || !fits(it, P)) continue;
+    const it = items.get(id); if (!it || sent['z:' + id] || !((sizesFor(P, it.profile)[GROUP[it.cat]] || []).length) || !fits(it, P)) continue;
     out.push({ kind: 'vel', it }); mark['z:' + id] = 1;
   }
   // pravila (brend, kategorija, najvisa cena): javi kad stigne nesto novo otkad je pravilo poslednji put javljeno
@@ -81,7 +84,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
     if (since == null) { mark[key] = now; continue; }                                  // novo pravilo: od sada pa nadalje
     let n = 0;
     for (const it of items.values()) {
-      if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (it.changedAt || 0) <= since) continue;
+      if (!inView(P, it.profile) || hidden.has(it.id) || (P.storesOff || {})[it.store] || (it.changedAt || 0) <= since) continue;
       if ((r.b && brandOf(it) !== (BRAND_ALIAS[r.b] || r.b)) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
       n++;
     }
@@ -91,7 +94,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   if (P.gender && now - digestAt > 20 * 3600e3) {
     const since = Math.max(digestAt, now - 26 * 3600e3);
     for (const it of items.values()) {
-      if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (P.catsOff || {})[it.cat]) continue;
+      if (!inView(P, it.profile) || hidden.has(it.id) || (P.storesOff || {})[it.store] || (P.catsOff || {})[it.cat]) continue;
       if (P.scOff && P.scOff[it.store] && P.scOff[it.store][it.cat]) continue;
       if ((it.off || 0) < (P.minOff || 0) || (P.onlyUlov && !it.ulov)) continue;
       if ((it.changedAt || 0) > since && fits(it, P)) fresh++;
@@ -100,7 +103,7 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   // nedeljni pregled: jednom u sedam dana, predvece
   let weekly = 0;
   if (P.gender && P.weekly !== false && now - (sent.wk || 0) > 6.5 * 86400e3 && hour >= 17 && hour < 21) {
-    for (const it of items.values()) if (it.profile === P.gender && it.ulov && !hidden.has(it.id) && !(P.storesOff || {})[it.store] && fits(it, P)) weekly++;
+    for (const it of items.values()) if (inView(P, it.profile) && it.ulov && !hidden.has(it.id) && !(P.storesOff || {})[it.store] && fits(it, P)) weekly++;
   }
   return { list: out, mark, fresh, rules, weekly };
 }

@@ -975,3 +975,9 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
 .fbtn b{position:relative;top:1px;margin:auto 0;max-width:100%;line-height:1.2}
 .fs-b{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+/* ponuda: tri izbora u istoj liniji; naslov seta velicina; filter ZA KOGA */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three .btn{min-width:0;width:100%;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:379px){.three .btn.big{font-size:17px}}
+.grp.szh{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--lime)}
+.fs-b .pick.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fs-b .pick.f2 .sz{min-width:0;width:100%}

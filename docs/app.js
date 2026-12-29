@@ -55,19 +55,19 @@
   function catLabel(it) { return (UC[it.cat] || { label: it.cat }).label; }
   function isNew(it) { return (it.changedAt || 0) > (S.prevVisit || (Date.now() - 864e5)); }
   function mySizes(it) {
-    var want = P.sizes[it.group] || [];
+    var SZ = szOf(it.profile), want = SZ[it.group] || [];
     if (it.group === 'none') return null;                                        // torbe, kape...: velicina nije bitna
     if (!want.length) return it.sizes && it.sizes.length ? it.sizes : null;      // korisnik nije birao: sve
     if (!it.sizes || !it.sizes.length) return [];                                // odeca bez poznate velicine: ne prikazuj
     // donji delovi sa slovnim velicinama (trenerke, sorcevi u sportskim radnjama): vazi velicina za gornje delove
-    if (it.group === 'bottom' && (P.sizes.top || []).length && !it.sizes.some(function (s) { return /^\d/.test(s); })) want = P.sizes.top;
+    if (it.group === 'bottom' && (SZ.top || []).length && !it.sizes.some(function (s) { return /^\d/.test(s); })) want = SZ.top;
     // oznake druge mere (italijanski brojevi, inci) vaze ako im odgovara korisnikov broj
     return it.sizes.filter(function (s) { return want.indexOf(s) >= 0 || (it.eq && it.eq[s] && it.eq[s].some(function (e) { return want.indexOf(e) >= 0; })); });
   }
   function visible(noSearch) {
     var q = noSearch ? [] : norm(S.q.trim()).split(/\s+/).filter(Boolean);
     return S.data.items.filter(function (it) {
-      if (it.profile !== P.gender || S.hidden[it.id] || P.storesOff[it.store] || P.catsOff[it.cat]) return false;
+      if (!inView(it.profile) || S.hidden[it.id] || P.storesOff[it.store] || P.catsOff[it.cat]) return false;
       if (P.scOff[it.store] && P.scOff[it.store][it.cat]) return false;
       if (S.storeFilter !== 'all' && it.store !== S.storeFilter && !q.length) return false;
       if (P.onlyUlov && !it.ulov) return false;
@@ -152,7 +152,7 @@
       '<button class="ib heart' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '" aria-label="' + (S.saved[it.id] ? 'Ukloni iz sačuvanog' : 'Sačuvaj artikal') + '" aria-pressed="' + !!S.saved[it.id] + '">' + HEART + '</button>' +
       (noHide === true ? '' : '<button class="ib hide" data-act="hide" data-id="' + esc(it.id) + '" aria-label="Sakrij artikal">' + XICON + '</button>') + '</div>' +
       '<div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD' + (it.old > it.price ? '<s>' + rsd(it.old) + '</s>' : '') + '</div>' +
-      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + (inStore(it.store) ? ' · U RADNJI' : '') + '</span><span class="nq">' + (n[0] ? esc(n[0]) : '') + (it.more ? (n[0] ? ' · ' : '') + '<span class="mute">+' + it.more + (it.more === 1 ? ' boja' : it.more < 5 ? ' boje' : ' boja') + '</span>' : '') + '</span></div></div>';
+      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + (inStore(it.store) ? ' · U RADNJI' : '') + (P.view === 'b' ? (it.profile === 'z' ? ' · Ž' : ' · M') : '') + '</span><span class="nq">' + (n[0] ? esc(n[0]) : '') + (it.more ? (n[0] ? ' · ' : '') + '<span class="mute">+' + it.more + (it.more === 1 ? ' boja' : it.more < 5 ? ' boje' : ' boja') + '</span>' : '') + '</span></div></div>';
   }
   // isti model u vise boja (ista radnja, naziv i cena) ide kao jedna kartica; ostale boje se vide kad se artikal otvori ili pretrazi
   function fold(items) {
@@ -254,9 +254,13 @@
     return null;
   }
   var LETTERS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+  // sta gledam: musku ponudu, zensku ili obe (P.view === 'b'); svaka ponuda ima svoj set velicina
+  function views() { return P.view === 'b' ? ['m', 'z'] : [P.gender]; }
+  function inView(g) { return P.view === 'b' || g === P.gender; }
+  function szOf(g) { if (g === P.gender) return P.sizes; P.szBy = P.szBy || {}; return P.szBy[g] || (P.szBy[g] = { top: [], bottom: [], shoes: [] }); }
   function sizeOptions(group, gender) {
     // uredjen spisak: samo uobicajene velicine koje stvarno postoje u ponudi za ovaj pol i grupu, plus ono sto je korisnik vec izabrao
-    var cnt = {}, mine = P.sizes[group] || [];
+    var cnt = {}, mine = szOf(gender)[group] || [];
     S.data.items.forEach(function (it) { if (it.profile === gender && it.group === group) it.sizes.forEach(function (s) { cnt[s] = (cnt[s] || 0) + 1; }); });
     var has = function (s) { return cnt[s] >= 5 || mine.indexOf(s) >= 0; }, nums = [], n;
     if (group === 'shoes') { for (n = gender === 'm' ? 39 : 35; n <= (gender === 'm' ? 48 : 42); n += 0.5) nums.push(String(n)); return nums.filter(has); }
@@ -264,11 +268,14 @@
     return LETTERS.concat(nums).filter(has);
   }
   function sizePicker() {
-    return GROUPS.map(function (g) {
-      var opts = sizeOptions(g[0], P.gender), mine = P.sizes[g[0]] || [];
-      if (!opts.length) return '';
-      return '<div class="grp">' + g[1].toUpperCase() + ' <span style="font-weight:500;letter-spacing:0;text-transform:none">· ' + g[2] + '</span></div><div class="pick szg">' +
-        opts.map(function (s) { return '<button class="sz' + (mine.indexOf(s) >= 0 ? ' on' : '') + '" data-act="size" data-id="' + g[0] + '|' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>';
+    var both = P.view === 'b';
+    return views().map(function (gn) {
+      return (both ? '<div class="grp szh">' + (gn === 'm' ? 'MUŠKE VELIČINE' : 'ŽENSKE VELIČINE') + '</div>' : '') + GROUPS.map(function (g) {
+        var opts = sizeOptions(g[0], gn), mine = szOf(gn)[g[0]] || [];
+        if (!opts.length) return '';
+        return '<div class="grp">' + g[1].toUpperCase() + ' <span style="font-weight:500;letter-spacing:0;text-transform:none">· ' + g[2] + '</span></div><div class="pick szg">' +
+          opts.map(function (z) { return '<button class="sz' + (mine.indexOf(z) >= 0 ? ' on' : '') + '" data-act="size" data-id="' + g[0] + '|' + esc(z) + (gn === P.gender ? '' : '|' + gn) + '">' + esc(z) + '</button>'; }).join('') + '</div>';
+      }).join('');
     }).join('');
   }
   // prvo podesavanje: radnje se biraju, nista nije unapred ukljuceno; prazno = sve
@@ -281,7 +288,8 @@
       '<p class="mute" style="font-size:12px">Ako ne izabereš nijednu, pratimo sve radnje. Kategorije po radnji podešavaš kasnije u MOJE RADNJE.</p>';
   }
   function genderPicker() {
-    return '<div class="two" style="margin-bottom:6px"><button class="btn big' + (P.gender === 'm' ? ' on' : '') + '" data-act="gender" data-id="m">MUŠKARCI</button><button class="btn big' + (P.gender === 'z' ? ' on' : '') + '" data-act="gender" data-id="z">ŽENE</button></div>';
+    var v = P.view === 'b' ? 'b' : P.gender, bt = function (id, t) { return '<button class="btn big' + (v === id ? ' on' : '') + '" data-act="gender" data-id="' + id + '" aria-pressed="' + (v === id) + '">' + t + '</button>'; };
+    return '<div class="three" style="margin-bottom:6px">' + bt('m', 'MUŠKARCI') + bt('z', 'ŽENE') + bt('b', 'OBOJE') + '</div>';
   }
 
   /* ---------- ekrani ---------- */
@@ -332,7 +340,7 @@
     h += '<div class="tick" aria-hidden="true"><div class="run"><span>' + tk + '</span><span>' + tk + '</span></div></div>';
     var chips = '<button class="chip' + (S.storeFilter === 'all' ? ' on' : '') + '" data-act="store" data-id="all">SVE RADNJE</button>';
     Object.keys(S.data.stores).forEach(function (id) {
-      if (S.data.stores[id].profiles.indexOf(P.gender) < 0 || P.storesOff[id]) return;
+      if (!views().some(function (v) { return S.data.stores[id].profiles.indexOf(v) >= 0; }) || P.storesOff[id]) return;
       chips += '<button class="chip' + (S.storeFilter === id ? ' on' : '') + '" data-act="store" data-id="' + esc(id) + '">' + esc(storeName(id).toUpperCase()) + '</button>';
     });
     chips += '<a class="chip edit" href="#stores">+ MOJE RADNJE</a>';
@@ -352,25 +360,25 @@
   // filteri unutar liste: jedno dugme FILTERI otvara plocu (telefon: odozdo, racunar: zdesna); izabrano stoji kao plocice iznad liste
   // zakljucavanje skrola strane dok je otvorena ploca: prostor klizaca se cuva, da se strana ne trzne u stranu
   function pageLock(on) { var d = document.documentElement, w = window.innerWidth - d.clientWidth; if (on) { if (!d.classList.contains('fs-lock')) d.style.paddingRight = w > 0 ? w + 'px' : ''; d.classList.add('fs-lock'); } else { d.classList.remove('fs-lock'); d.style.paddingRight = ''; } }
-  var F0 = function () { return { store: '', brand: '', max: 0, off: 0, size: '', ulov: false, fresh: false }; };
+  var F0 = function () { return { store: '', brand: '', max: 0, off: 0, size: '', ulov: false, fresh: false, gen: '' }; };
   var F = F0(), FD = null, LCTX = [];
   var FMAX = [1000, 2000, 3000, 5000, 8000, 12000], FOFF = [30, 50, 70];
   function fsel(key, label, opts, cur, noAll) { if (cur == null) cur = F[key]; return '<label class="fsel' + (cur && !noAll ? ' on' : '') + (opts.length ? '' : ' dis') + '"><span>' + label + '</span><select data-f="' + key + '" aria-label="' + label + '"' + (opts.length ? '' : ' disabled') + '>' + (noAll ? '' : '<option value="">sve</option>') + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(cur) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
   function szRank(x) { var LO = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], i = LO.indexOf(x); if (i >= 0) return i; var n = parseFloat(x); return isNaN(n) ? 500 : 100 + n; }
   function fitSize(it, z) { var a = it.sizes || []; return a.indexOf(z) >= 0 || !!(it.eq && a.some(function (x) { return it.eq[x] && it.eq[x].indexOf(z) >= 0; })); }
   function applyF(items, f) {
-    return items.filter(function (it) { return (!f.store || it.store === f.store) && (!f.brand || it.brand === f.brand) && (!f.max || it.price <= f.max) && (!f.off || (it.off || 0) >= f.off) && (!f.size || fitSize(it, f.size)) && (!f.ulov || it.ulov) && (!f.fresh || isNew(it)); });
+    return items.filter(function (it) { return (!f.store || it.store === f.store) && (!f.brand || it.brand === f.brand) && (!f.max || it.price <= f.max) && (!f.off || (it.off || 0) >= f.off) && (!f.size || fitSize(it, f.size)) && (!f.ulov || it.ulov) && (!f.fresh || isNew(it)) && (!f.gen || it.profile === f.gen); });
   }
-  function fCount(f) { return (f.store ? 1 : 0) + (f.brand ? 1 : 0) + (f.max ? 1 : 0) + (f.off ? 1 : 0) + (f.size ? 1 : 0) + (f.ulov ? 1 : 0) + (f.fresh ? 1 : 0); }
+  function fCount(f) { return (f.store ? 1 : 0) + (f.brand ? 1 : 0) + (f.max ? 1 : 0) + (f.off ? 1 : 0) + (f.size ? 1 : 0) + (f.ulov ? 1 : 0) + (f.fresh ? 1 : 0) + (f.gen ? 1 : 0); }
   // sta moze da se bira u ovoj listi
   function fOpts(items) {
     var cs = {}, cb = {}, cz = {}, mine = {};
-    ['top', 'bottom', 'shoes'].forEach(function (g) { (P.sizes[g] || []).forEach(function (z) { mine[z] = 1; }); });
+    views().forEach(function (v) { ['top', 'bottom', 'shoes'].forEach(function (g) { (szOf(v)[g] || []).forEach(function (z) { mine[z] = 1; }); }); });
     var hasMine = Object.keys(mine).length > 0;
     items.forEach(function (it) {
       cs[it.store] = (cs[it.store] || 0) + 1; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1;
       // filter velicine nudi samo tvoje velicine za tu vrstu artikla (kod obuce brojeve obuce, ne S i 29)
-      var w = P.sizes[it.group] || [];
+      var w = szOf(it.profile)[it.group] || [];
       if (hasMine) { if (w.length > 1) w.forEach(function (z) { if (fitSize(it, z)) cz[z] = (cz[z] || 0) + 1; }); } else (it.sizes || []).forEach(function (z) { cz[z] = (cz[z] || 0) + 1; });
     });
     return {
@@ -379,18 +387,18 @@
       sizes: Object.keys(cz).sort(function (a, b) { return cz[b] - cz[a]; }).slice(0, 18).sort(function (a, b) { return szRank(a) - szRank(b); }), cs: cs, cb: cb
     };
   }
-  function fLabel(k) { return k === 'store' ? storeName(F.store) : k === 'brand' ? F.brand : k === 'max' ? 'do ' + rsd(F.max) + ' RSD' : k === 'off' ? 'od −' + F.off + '%' : k === 'size' ? 'vel. ' + F.size : k === 'ulov' ? 'dobar ulov' : 'novo'; }
+  function fLabel(k) { return k === 'store' ? storeName(F.store) : k === 'brand' ? F.brand : k === 'max' ? 'do ' + rsd(F.max) + ' RSD' : k === 'off' ? 'od −' + F.off + '%' : k === 'size' ? 'vel. ' + F.size : k === 'ulov' ? 'dobar ulov' : k === 'gen' ? (F.gen === 'z' ? 'žensko' : 'muško') : 'novo'; }
   function listing(title, items, back) {
     if (S.sort === 'new') S.sort = 'score';
     LCTX = items;
     var o = fOpts(items);
-    if (F.store && !o.cs[F.store]) F.store = ''; if (F.brand && !o.cb[F.brand]) F.brand = '';
+    if (F.store && !o.cs[F.store]) F.store = ''; if (F.brand && !o.cb[F.brand]) F.brand = ''; if (P.view !== 'b') F.gen = '';
     var arr = applyF(items, F);
     if (S.sort === 'off') arr.sort(function (a, b) { return b.off - a.off; });
     else if (S.sort === 'price') arr.sort(function (a, b) { return a.price - b.price; });
     else if (S.sort === 'priceD') arr.sort(function (a, b) { return b.price - a.price; });
     else { arr.sort(function (a, b) { return b.score - a.score; }); if (!F.store && !F.brand) arr = diversify(arr.slice(0, 400)).concat(arr.slice(400)); }
-    var n = fCount(F), keys = ['store', 'brand', 'size', 'max', 'off', 'ulov', 'fresh'].filter(function (k) { return F[k]; });
+    var n = fCount(F), keys = ['gen', 'store', 'brand', 'size', 'max', 'off', 'ulov', 'fresh'].filter(function (k) { return F[k]; });
     var shown = S.q.trim() ? arr.length : fold(arr).length;                 // isti broj kao na dugmetu PRIKAŽI: jedan model u vise boja je jedna kartica
     return top(title, shown + (shown % 10 === 1 && shown % 100 !== 11 ? ' artikal' : ' artikala') + ' u tvojoj veličini', back) +
       '<div class="fbar">' + fsel('sort', 'POREDAJ', SORTS, S.sort, true) +
@@ -403,6 +411,7 @@
     var o = fOpts(LCTX), d = FD, n = fold(applyF(LCTX, d)).length;
     var chip = function (k, v, lab) { var on = String(d[k]) === String(v); return '<button class="sz' + (on ? ' on' : '') + '" data-act="fset" data-id="' + k + '|' + esc(v) + '" aria-pressed="' + on + '"><span>' + esc(lab) + '</span></button>'; };
     var h = '<div class="fs-h"><b>FILTERI</b><button class="fs-x" data-act="fclose" aria-label="Zatvori">' + XICON + '</button></div><div class="fs-b">';
+    if (P.view === 'b') h += '<div class="grp">ZA KOGA</div><div class="pick f2">' + chip('gen', 'm', 'MUŠKO') + chip('gen', 'z', 'ŽENSKO') + '</div>';
     if (o.stores.length > 1) h += '<div class="grp">RADNJA</div><div class="pick stg">' + o.stores.map(function (id) { return chip('store', id, storeName(id)); }).join('') + '</div>';
     if (o.sizes.length > 1) h += '<div class="grp">VELIČINA</div><div class="pick szg">' + o.sizes.map(function (z) { return chip('size', z, z); }).join('') + '</div>';
     h += '<div class="grp">CENA DO</div><div class="pick f3">' + FMAX.map(function (v) { return chip('max', v, rsd(v) + ' RSD'); }).join('') + '</div>';
@@ -449,7 +458,7 @@
     if (it.low) labels.push('NAJNIŽA CENA DOSAD');
     if (it.ulov) labels.push('DOBAR ULOV');
     if (it.old > it.price) labels.push('ušteda ' + rsd(it.old - it.price) + ' RSD');
-    var want = P.sizes[it.group] || [], mine = (want.length && mySizes(it)) || [];
+    var want = szOf(it.profile)[it.group] || [], mine = (want.length && mySizes(it)) || [];
     var sizes = (it.sizes || []).length ? '<div class="grp" style="margin-top:0">' + (inStore(it.store) ? 'VELIČINE MODELA · stanje proveri u radnji' : 'DOSTUPNE VELIČINE · ' + ago(S.data.updated)) + '</div><div class="pick" style="margin-bottom:14px">' +
       it.sizes.map(function (s) { return '<span class="sz' + (mine.indexOf(s) >= 0 ? ' on' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' +
       (it.eq && mine.some(function (s) { return want.indexOf(s) < 0; }) ? '<p class="mute" style="font-size:12px;margin:-6px 0 14px">Ova radnja vodi drugu meru. Označeno je ono što približno odgovara tvom broju ' + esc(want.join('/')) + '; proveri tabelu veličina u radnji.</p>' : '') : '';
@@ -573,7 +582,7 @@
   function goneRow(id, sub, act) { return '<div class="row"><div style="min-width:0"><span class="clip">Više nije na sniženju</span><small>' + sub + '</small></div><button class="btn sm" data-act="' + act + '" data-id="' + esc(id) + '">UKLONI</button></div>'; }
   function watchRules() {
     var rules = P.rules || [], cb = {}, cc = {};
-    S.data.items.forEach(function (it) { if (it.profile !== P.gender) return; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1; cc[it.cat] = (cc[it.cat] || 0) + 1; });
+    S.data.items.forEach(function (it) { if (!inView(it.profile)) return; if (it.brand) cb[it.brand] = (cb[it.brand] || 0) + 1; cc[it.cat] = (cc[it.cat] || 0) + 1; });
     var brands = Object.keys(cb).filter(function (b) { return cb[b] >= 3; }).sort().map(function (b) { return [b, b]; });
     var cats = UCATS.filter(function (u) { return cc[u[0]]; }).map(function (u) { return [u[0], u[1]]; });
     var sel = function (key, label, opts) { return '<label class="fsel' + (R[key] ? ' on' : '') + '"><span>' + label + '</span><select data-r="' + key + '" aria-label="' + label + '"><option value="">sve</option>' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(R[key]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
@@ -609,9 +618,9 @@
       '<div class="wpr"><span>' + rsd(it.price) + '<em> RSD</em></span><i>' + lbl + ' ' + rsd(val) + '</i></div>' +
       '<div class="ometer"><i style="width:' + pct + '%"></i></div><span class="wtag' + (wait ? ' wait' : '') + '">' + tag + '</span></div></a>';
   }
-  function myStores() { return Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(P.gender) >= 0; }); }
+  function myStores() { return Object.keys(S.data.stores).filter(function (id) { return views().some(function (v) { return S.data.stores[id].profiles.indexOf(v) >= 0; }); }); }
   function storeCats(id) {
-    var cn = {}; S.data.items.forEach(function (it) { if (it.profile === P.gender && it.store === id) cn[it.cat] = (cn[it.cat] || 0) + 1; });
+    var cn = {}; S.data.items.forEach(function (it) { if (inView(it.profile) && it.store === id) cn[it.cat] = (cn[it.cat] || 0) + 1; });
     return UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) { return { id: u[0], label: u[1], n: cn[u[0]] }; });
   }
   function storeDetail(id, cls) {
@@ -631,7 +640,7 @@
     var nOn = ids.filter(function (id) { return !P.storesOff[id]; }).length;
     var h = top('MOJE RADNJE', 'pratiš ' + nOn + ' od ' + ids.length + ' · izaberi radnje i kategorije u svakoj', 'settings');
     h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="two" style="margin:8px 0"><button class="btn" data-act="storeall">UKLJUČI SVE</button><button class="btn" data-act="storenone">ISKLJUČI SVE</button></div><div class="list">' + ids.map(function (id) {
-      var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0, offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
+      var r = rep[id] || {}, n = views().reduce(function (a, v) { return a + ((r.counts || {})[v] || 0); }, 0), offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
       return '<div class="row srow' + (sel ? ' sel' : '') + '"><button class="spick" data-act="storesel" data-id="' + esc(id) + '" aria-expanded="' + sel + '"><b>' + esc(storeName(id)) + '</b><small>' +
         (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala' + (r.inStore ? ' · samo u radnji' : '')) + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id, 'Prati radnju ' + storeName(id)) + '</div>' +
         (sel ? storeDetail(id, 'm') : '');
@@ -645,7 +654,7 @@
     var rep = S.data.stores, nHidden = Object.keys(S.hidden).length;
     var h = top('PODEŠAVANJA') + '<div class="cols set"><div><div class="grp" style="margin-top:0">ZA KOGA</div>' + genderPicker() + '<div class="grp">MOJE VELIČINE</div><p class="mute" style="font-size:12px;margin:0">Više veličina odjednom je u redu. Prazna grupa znači: prikaži sve.</p>' + sizePicker();
     var cn = {};
-    S.data.items.forEach(function (it) { if (it.profile === P.gender && !P.storesOff[it.store]) cn[it.cat] = (cn[it.cat] || 0) + 1; });
+    S.data.items.forEach(function (it) { if (inView(it.profile) && !P.storesOff[it.store]) cn[it.cat] = (cn[it.cat] || 0) + 1; });
     var catsHtml = '<div class="grp">KATEGORIJE</div><p class="mute" style="font-size:12px;margin:0">Isključi ono što ne želiš da gledaš.</p><div class="catpick">' + UCATS.filter(function (u) { return cn[u[0]]; }).map(function (u) {
       var on = !P.catsOff[u[0]];
       return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
@@ -780,8 +789,13 @@
     }
     else if (act === 'unwatch') { delete S.watch[id]; store.set('watch', S.watch); }
     else if (act === 'unhide') { S.hidden = {}; store.set('hidden', S.hidden); }
-    else if (act === 'gender') { if (id === P.gender) return; P.szBy = P.szBy || {}; P.szBy[P.gender] = P.sizes; P.gender = id; P.sizes = P.szBy[id] || { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; F = F0(); savePrefs(); loadGender(id).then(function () { route(); }); }
-    else if (act === 'size') { var pr = id.split('|'), arr = P.sizes[pr[0]] || (P.sizes[pr[0]] = []), ix = arr.indexOf(pr[1]); if (ix >= 0) arr.splice(ix, 1); else arr.push(pr[1]); savePrefs(); }
+    else if (act === 'gender') {
+      var cur = P.view === 'b' ? 'b' : P.gender; if (id === cur) return;
+      if (id === 'b') P.view = 'b';
+      else { P.view = id; if (id !== P.gender) { P.szBy = P.szBy || {}; P.szBy[P.gender] = P.sizes; P.gender = id; P.sizes = P.szBy[id] || { top: [], bottom: [], shoes: [] }; delete P.szBy[id]; } }
+      S.storeFilter = 'all'; F = F0(); savePrefs(); Promise.all(views().map(loadGender)).then(function () { route(); });
+    }
+    else if (act === 'size') { var pr = id.split('|'), szs = szOf(pr[2] === 'm' || pr[2] === 'z' ? pr[2] : P.gender), arr = szs[pr[0]] || (szs[pr[0]] = []), ix = arr.indexOf(pr[1]); if (ix >= 0) arr.splice(ix, 1); else arr.push(pr[1]); savePrefs(); }
     else if (act === 'pickst') { P.pick = P.pick || {}; if (P.pick[id]) delete P.pick[id]; else P.pick[id] = 1; savePrefs(); }
     else if (act === 'pickall') { P.pick = {}; myStores().forEach(function (k) { P.pick[k] = 1; }); savePrefs(); }
     else if (act === 'picknone') { P.pick = {}; savePrefs(); }
@@ -1089,7 +1103,7 @@
         var g = pr.g || {};
         G.best = Math.max(G.best || 0, g.best || 0); G.xp = Math.max(G.xp || 0, g.xp || 0); G.days = Math.max(G.days || 0, g.days || 0); store.set('game', G);
         applying = false;
-        loadGender(P.gender).then(function () { push(true); claim(); loadOwn(); award('visit'); rwPending(); rerender(); });
+        Promise.all(views().map(loadGender)).then(function () { push(true); claim(); loadOwn(); award('visit'); rwPending(); rerender(); });
       } else {
         if (!A.prof) { A.prof = { nick: '', avatar: 'lisica' }; }
         push(true); claim(); loadOwn(); award('visit'); rwPending(); rerender();
@@ -1416,7 +1430,7 @@
     return Promise.all(jobs).then(function () { S.loading = false; strictUlov(); MK = {}; S.data.items.forEach(function (it) { if (it.mk) (MK[it.mk] || (MK[it.mk] = [])).push(it); }); S.data.items.sort(function (a, b) { return b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }); });   // ista ocena: uvek isti redosled, ne po tome koja je radnja prva stigla
   }
   getJson('data/index.json')
-    .then(function (d) { S.data.updated = d.updated || 0; S.data.stores = d.stores || {}; S.data.planned = d.planned || []; S.data.cats = d.cats || []; return loadGender(P.gender); })
+    .then(function (d) { S.data.updated = d.updated || 0; S.data.stores = d.stores || {}; S.data.planned = d.planned || []; S.data.cats = d.cats || []; return loadGender(P.gender).then(function () { if (P.view === 'b') loadGender(P.gender === 'm' ? 'z' : 'm').then(function () { rerender(); }); }); })
     .catch(function (e) { S.error = 'Proveri internet vezu (' + e.message + ').'; })
     .then(done);
   if (hasSession()) loadSb().catch(function () {}); else award('visit');
