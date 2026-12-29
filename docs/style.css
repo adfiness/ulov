@@ -548,3 +548,8 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 /* kartica: radnja u jednom redu, ocena u drugom, nista se ne sece */
 .card .nt{white-space:normal;min-height:30px}
 .card .nt .sn,.card .nt .nq{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:15px}
+
+/* pravila pracenja */
+.fbar.rbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fbar.rbar .btn{height:48px;width:100%}
+.btn:disabled{opacity:.4}

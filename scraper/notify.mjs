@@ -44,7 +44,10 @@ function sizeEq(it, group) {
   return null;
 }
 // sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput
-export function alertsFor(profile, items, sent, now, digestAt) {
+const CATL = { jakne: 'jakne', dzemperi: 'džemperi', duksevi: 'dukserice', majice: 'majice', kosulje: 'košulje', sakoi: 'sakoi', haljine: 'haljine', suknje: 'suknje', farmerke: 'farmerke', pantalone: 'pantalone', sorcevi: 'šorcevi', obuca: 'obuća', torbe: 'torbe', dodaci: 'dodaci', ves: 'veš', kupaci: 'kupaći' };
+const BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
+export function brandOf(it) { const b = String(it.brand || (BRAND_FIRST[it.store] ? String(it.name || '').split(' ')[0] : '') || '').trim(); return b.length > 1 ? b.toUpperCase() : ''; }
+export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
   const out = [], mark = {};
   for (const [id, target] of Object.entries(profile.watch || {})) {
@@ -57,6 +60,24 @@ export function alertsFor(profile, items, sent, now, digestAt) {
     if (sent['s:' + id] != null && it.price >= sent['s:' + id]) continue;
     out.push({ kind: 'pad', it, was: old.price }); mark['s:' + id] = it.price;
   }
+  // ceka se velicina: javi jednom, kad se artikal pojavi u korisnikovom broju
+  for (const id of Object.keys(P.sw || {})) {
+    const it = items.get(id); if (!it || sent['z:' + id] || !P.sizes || !((P.sizes[GROUP[it.cat]] || []).length) || !fits(it, P)) continue;
+    out.push({ kind: 'vel', it }); mark['z:' + id] = 1;
+  }
+  // pravila (brend, kategorija, najvisa cena): javi kad stigne nesto novo otkad je pravilo poslednji put javljeno
+  const rules = [];
+  for (const r of (P.rules || []).slice(0, 8)) {
+    const key = 'r:' + [r.b || '', r.c || '', r.m || 0].join('|'), since = sent[key];
+    if (since == null) { mark[key] = now; continue; }                                  // novo pravilo: od sada pa nadalje
+    let n = 0;
+    for (const it of items.values()) {
+      if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (it.changedAt || 0) <= since) continue;
+      if ((r.b && brandOf(it) !== r.b) || (r.c && it.cat !== r.c) || (r.m && it.price > r.m) || !fits(it, P)) continue;
+      n++;
+    }
+    if (n) { rules.push({ r, n }); mark[key] = now; }
+  }
   let fresh = 0;
   if (P.gender && now - digestAt > 20 * 3600e3) {
     const since = Math.max(digestAt, now - 26 * 3600e3);
@@ -67,14 +88,22 @@ export function alertsFor(profile, items, sent, now, digestAt) {
       if ((it.changedAt || 0) > since && fits(it, P)) fresh++;
     }
   }
-  return { list: out, mark, fresh };
+  // nedeljni pregled: jednom u sedam dana, predvece
+  let weekly = 0;
+  if (P.gender && P.weekly !== false && now - (sent.wk || 0) > 6.5 * 86400e3 && hour >= 17 && hour < 21) {
+    for (const it of items.values()) if (it.profile === P.gender && it.ulov && !hidden.has(it.id) && !(P.storesOff || {})[it.store] && fits(it, P)) weekly++;
+  }
+  return { list: out, mark, fresh, rules, weekly };
 }
 export function message(a, storeName) {
   if (a.list.length === 1) {
     const x = a.list[0], it = x.it;
+    if (x.kind === 'vel') return { title: 'Stigla je tvoja veličina', body: `${it.name} · ${rsd(it.price)} RSD · ${storeName(it.store)}`, url: SITE + '#i-' + encodeURIComponent(it.id), tag: 'ulov-cena' };
     return { title: x.kind === 'cilj' ? 'Cilj dostignut' : 'Pojeftinilo', body: `${it.name} · sada ${rsd(it.price)} RSD${x.was ? ' (bilo ' + rsd(x.was) + ')' : ''} · ${storeName(it.store)}`, url: SITE + '#i-' + encodeURIComponent(it.id), tag: 'ulov-cena' };
   }
-  if (a.list.length > 1) return { title: `Pojeftinilo: ${a.list.length} artikla koja pratiš`, body: a.list.slice(0, 3).map((x) => `${x.it.name} ${rsd(x.it.price)} RSD`).join(' · '), url: SITE + '#watch', tag: 'ulov-cena' };
+  if (a.list.length > 1) return { title: `Novosti za ${a.list.length} artikla koja pratiš`, body: a.list.slice(0, 3).map((x) => `${x.it.name} ${rsd(x.it.price)} RSD`).join(' · '), url: SITE + '#watch', tag: 'ulov-cena' };
+  if (a.rules && a.rules.length) { const x = a.rules[0], lab = [x.r.b, CATL[x.r.c] || x.r.c, x.r.m ? 'do ' + rsd(x.r.m) + ' RSD' : ''].filter(Boolean).join(' · '); return { title: `Novo po tvom pravilu: ${x.n}`, body: lab + (a.rules.length > 1 ? ` i još ${a.rules.length - 1}` : ''), url: SITE + '#watch', tag: 'ulov-pravilo' }; }
+  if (a.weekly > 0) return { title: 'Nedeljni pregled', body: `Dobrih ulova u tvojoj veličini: ${a.weekly}. Pogledaj najjače.`, url: SITE + '#best', tag: 'ulov-nedelja', weekly: true };
   if (a.fresh > 0) return { title: `Novo u tvojoj veličini: ${a.fresh}`, body: 'Pogledaj šta je stiglo od juče.', url: SITE + '#new', tag: 'ulov-novo' };
   return null;
 }
@@ -114,11 +143,13 @@ async function main() {
   let sentN = 0, gone = 0, failed = 0;
   for (const s of subs) {
     const prof = profs.get(s.user_id); if (!prof) continue;
-    const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0), msg = message(a, storeName);
+    const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0, h), msg = message(a, storeName);
+    if (a.list.length) for (const k of Object.keys(a.mark)) if (k.startsWith('r:') && (s.sent || {})[k] != null) delete a.mark[k];   // vest o ceni ide prva; pravila se javljaju u sledecoj proveri
+    if (!msg && Object.keys(a.mark).length) { await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'PATCH', body: JSON.stringify({ sent: { ...(s.sent || {}), ...a.mark } }) }).catch(() => {}); continue; }   // samo zapamti pocetak novih pravila
     if (!msg) continue;
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: 6 * 3600 });
-      const patch = { sent: { ...(s.sent || {}), ...a.mark } }; if (!a.list.length) patch.digest_at = new Date(now).toISOString();
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: msg.title, body: msg.body, url: msg.url, tag: msg.tag }), { TTL: 6 * 3600 });
+      const { weekly: wk, ...payload } = msg; const patch = { sent: { ...(s.sent || {}), ...a.mark } }; if (wk) patch.sent.wk = now; else if (!a.list.length && !(a.rules && a.rules.length)) patch.digest_at = new Date(now).toISOString();
       await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'PATCH', body: JSON.stringify(patch) }); sentN++;
     } catch (e) {
       if (e && (e.statusCode === 404 || e.statusCode === 410)) { await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }).catch(() => {}); gone++; }
