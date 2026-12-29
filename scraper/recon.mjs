@@ -68,6 +68,11 @@ for (const url of urls) {
       for (const m of html.matchAll(re)) { if (k++ >= +(process.env.GREPMAX || 12)) break; console.log('  GREP@' + m.index + ' ' + html.slice(Math.max(0, m.index - W / 3), m.index + W).replace(/\s+/g, ' ')); }
       console.log('  GREP ukupno ' + [...html.matchAll(re)].length);
     }
+    if (process.env.EVAL) {
+      // proizvoljan izraz u strani (npr. fetch JSON-a sa istog sajta) za izvidjanje
+      const r = await page.evaluate('(async()=>{' + process.env.EVAL + '})()').catch((e) => 'EVAL GRESKA ' + e.message.split('\n')[0]);
+      console.log('  EVAL ' + (typeof r === 'string' ? r : JSON.stringify(r)).slice(0, +(process.env.EVALLEN || 6000)));
+    }
     if (process.env.PRODUCT) {
       const pi = await page.evaluate(() => {
         const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((x) => x.textContent.replace(/\s+/g, ' ').slice(0, 900));

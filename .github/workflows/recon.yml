@@ -30,6 +30,13 @@ on:
       netlen:
         required: false
         default: "500"
+      eval:
+        description: "JS telo async funkcije koje se izvrsava u strani"
+        required: false
+        default: ""
+      evallen:
+        required: false
+        default: "6000"
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -46,6 +53,8 @@ jobs:
           URLS: ${{ github.event.inputs.urls }}
           PROBE: ${{ github.event.inputs.probe }}
           PRODUCT: ${{ github.event.inputs.product }}
+          EVAL: ${{ github.event.inputs.eval }}
+          EVALLEN: ${{ github.event.inputs.evallen }}
           DEEP: ${{ github.event.inputs.deep }}
           GREP: ${{ github.event.inputs.grep }}
           GREPLEN: ${{ github.event.inputs.greplen }}
