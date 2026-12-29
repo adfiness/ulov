@@ -448,6 +448,41 @@
           ]
         }
       ]
+    },
+    "deichmann": {
+      "name": "Deichmann",
+      "engine": "deichmann",
+      "kind": "obuca",
+      "enabled": false,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.deichmann.com/sr-rs/c/muskarci/snizenje-599"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.deichmann.com/sr-rs/c/zene/snizenje-567"
+        }
+      ]
+    },
+    "tomtailor": {
+      "name": "Tom Tailor",
+      "engine": "tomtailor",
+      "kind": "moda",
+      "enabled": false,
+      "origin": "https://www.tom-tailor.rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "path": "sale/sale-muskarci-all"
+        },
+        {
+          "profile": "z",
+          "path": "sale/sale-zene-all"
+        }
+      ]
     }
   },
   "planned": [
