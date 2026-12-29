@@ -1,0 +1,121 @@
+// Salje obavestenja na telefone (web push) posle svake provere cena.
+// Radi samo ako postoji tajna SUPABASE_SERVICE_KEY; bez nje ne radi nista i ne rusi proveru.
+// Kljucevi za slanje (VAPID) prave se sami pri prvom radu: privatni ostaje u bazi (tabela app_secrets, dostupna samo servisu),
+// javni ide u docs/data/push.json da aplikacija moze da prijavi telefon.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = path.join(ROOT, 'docs/data');
+const URL_ = 'https://anwckbqryylosodjgvuc.supabase.co';
+const SITE = 'https://adfiness.github.io/ulov/';
+const KEY = process.env.SUPABASE_SERVICE_KEY || '';
+const GROUP = { jakne: 'top', dzemperi: 'top', duksevi: 'top', majice: 'top', kosulje: 'top', sakoi: 'top', haljine: 'top', suknje: 'bottom', farmerke: 'bottom', pantalone: 'bottom', sorcevi: 'bottom', obuca: 'shoes' };
+const SZMAP = { '2XL': 'XXL', XXXL: '3XL', XXXXL: '4XL', XXXXXL: '5XL' };
+const rsd = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+export function normSizes(a) {
+  const out = [];
+  for (let s of a || []) {
+    s = String(s).trim().toUpperCase(); s = SZMAP[s] || s;
+    const m = /^(\d{2}) ([12])\/3$/.exec(s); if (m) s = m[2] === '1' ? m[1] : m[1] + '.5';
+    if (!out.includes(s)) out.push(s);
+  }
+  return out;
+}
+// isto pravilo kao u aplikaciji: da li artikal postoji u korisnikovoj velicini
+export function fits(it, P) {
+  const group = GROUP[it.cat] || 'none';
+  if (group === 'none') return true;
+  let want = (P.sizes && P.sizes[group]) || [];
+  if (!want.length) return true;
+  if (!it.sizes || !it.sizes.length) return false;
+  if (group === 'bottom' && ((P.sizes.top || []).length) && !it.sizes.some((s) => /^\d/.test(s))) want = P.sizes.top;
+  return it.sizes.some((s) => want.includes(s));
+}
+// sta treba javiti jednom korisniku; sent pamti po kojoj ceni je vec javljeno, da se ista vest ne salje dvaput
+export function alertsFor(profile, items, sent, now, digestAt) {
+  const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
+  const out = [], mark = {};
+  for (const [id, target] of Object.entries(profile.watch || {})) {
+    const it = items.get(id); if (!it || !(it.price <= target)) continue;
+    if (sent['w:' + id] != null && it.price >= sent['w:' + id]) continue;
+    out.push({ kind: 'cilj', it }); mark['w:' + id] = it.price;
+  }
+  for (const [id, old] of Object.entries(profile.saved || {})) {
+    const it = items.get(id); if (!it || !old || !(it.price < old.price) || (profile.watch || {})[id] != null) continue;
+    if (sent['s:' + id] != null && it.price >= sent['s:' + id]) continue;
+    out.push({ kind: 'pad', it, was: old.price }); mark['s:' + id] = it.price;
+  }
+  let fresh = 0;
+  if (P.gender && now - digestAt > 20 * 3600e3) {
+    const since = Math.max(digestAt, now - 26 * 3600e3);
+    for (const it of items.values()) {
+      if (it.profile !== P.gender || hidden.has(it.id) || (P.storesOff || {})[it.store] || (P.catsOff || {})[it.cat]) continue;
+      if (P.scOff && P.scOff[it.store] && P.scOff[it.store][it.cat]) continue;
+      if ((it.off || 0) < (P.minOff || 0) || (P.onlyUlov && !it.ulov)) continue;
+      if ((it.changedAt || 0) > since && fits(it, P)) fresh++;
+    }
+  }
+  return { list: out, mark, fresh };
+}
+export function message(a, storeName) {
+  if (a.list.length === 1) {
+    const x = a.list[0], it = x.it;
+    return { title: x.kind === 'cilj' ? 'Cilj dostignut' : 'Pojeftinilo', body: `${it.name} · sada ${rsd(it.price)} RSD${x.was ? ' (bilo ' + rsd(x.was) + ')' : ''} · ${storeName(it.store)}`, url: SITE + '#i-' + encodeURIComponent(it.id), tag: 'ulov-cena' };
+  }
+  if (a.list.length > 1) return { title: `Pojeftinilo: ${a.list.length} artikla koja pratiš`, body: a.list.slice(0, 3).map((x) => `${x.it.name} ${rsd(x.it.price)} RSD`).join(' · '), url: SITE + '#watch', tag: 'ulov-cena' };
+  if (a.fresh > 0) return { title: `Novo u tvojoj veličini: ${a.fresh}`, body: 'Pogledaj šta je stiglo od juče.', url: SITE + '#new', tag: 'ulov-novo' };
+  return null;
+}
+function belgradeHour(d) { return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', hour12: false }).format(d)); }
+
+async function db(pathq, opt = {}) {
+  const r = await fetch(URL_ + '/rest/v1/' + pathq, { ...opt, headers: { apikey: KEY, authorization: 'Bearer ' + KEY, 'content-type': 'application/json', prefer: 'return=representation', ...(opt.headers || {}) } });
+  if (!r.ok) throw new Error(`baza ${r.status} na ${pathq.split('?')[0]}`);
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+function loadItems() {
+  const idx = JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8')), items = new Map();
+  for (const [id, s] of Object.entries(idx.stores)) for (const p of s.profiles || []) {
+    let d; try { d = JSON.parse(fs.readFileSync(path.join(DATA, `${id}-${p}.json`), 'utf8')); } catch { continue; }
+    for (const it of d.items || []) { it.store = id; it.profile = p; it.sizes = normSizes(it.sizes); if (!items.has(it.id) || p === 'm') items.set(it.id, it); }
+  }
+  return { items, storeName: (id) => (idx.stores[id] && idx.stores[id].name) || id };
+}
+
+async function main() {
+  if (!KEY) { console.log('obavestenja: nema tajne SUPABASE_SERVICE_KEY, preskacem'); return; }
+  const webpush = (await import('web-push')).default;
+  let rows = await db('app_secrets?k=eq.vapid&select=v');
+  let keys = rows && rows[0] ? JSON.parse(rows[0].v) : null;
+  if (!keys) { keys = webpush.generateVAPIDKeys(); await db('app_secrets', { method: 'POST', body: JSON.stringify({ k: 'vapid', v: JSON.stringify(keys) }) }); console.log('obavestenja: napravljeni novi kljucevi'); }
+  const pub = path.join(DATA, 'push.json'), want = JSON.stringify({ key: keys.publicKey });
+  let have = ''; try { have = fs.readFileSync(pub, 'utf8'); } catch {}
+  if (have !== want) fs.writeFileSync(pub, want);
+  webpush.setVapidDetails(SITE, keys.publicKey, keys.privateKey);
+
+  const now = Date.now(), h = belgradeHour(new Date(now));
+  if (h >= 22 || h < 8) { console.log(`obavestenja: noc je (${h}h), nista ne saljem`); return; }
+  const subs = await db('push_subs?select=*');
+  if (!subs.length) { console.log('obavestenja: nema prijavljenih telefona'); return; }
+  const { items, storeName } = loadItems();
+  const profs = new Map((await db('profiles?select=id,prefs,saved,watch&id=in.(' + [...new Set(subs.map((s) => s.user_id))].join(',') + ')')).map((p) => [p.id, p]));
+  let sentN = 0, gone = 0, failed = 0;
+  for (const s of subs) {
+    const prof = profs.get(s.user_id); if (!prof) continue;
+    const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0), msg = message(a, storeName);
+    if (!msg) continue;
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: 6 * 3600 });
+      const patch = { sent: { ...(s.sent || {}), ...a.mark } }; if (!a.list.length) patch.digest_at = new Date(now).toISOString();
+      await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'PATCH', body: JSON.stringify(patch) }); sentN++;
+    } catch (e) {
+      if (e && (e.statusCode === 404 || e.statusCode === 410)) { await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }).catch(() => {}); gone++; }
+      else { failed++; console.log('obavestenja: slanje nije uspelo', e && (e.statusCode || e.message)); }
+    }
+  }
+  console.log(`obavestenja: poslato ${sentN}, odjavljenih telefona ${gone}, neuspelih ${failed}, ukupno prijava ${subs.length}`);
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.log('obavestenja: greska', e.message); });

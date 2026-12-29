@@ -102,3 +102,26 @@ begin
 end $$;
 revoke all on function public.welcome(int) from public, anon;
 grant execute on function public.welcome(int) to authenticated;
+
+
+-- ===== obavestenja na telefon =====
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  sent jsonb not null default '{}'::jsonb,
+  digest_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists push_own_select on public.push_subs;
+drop policy if exists push_own_insert on public.push_subs;
+drop policy if exists push_own_delete on public.push_subs;
+create policy push_own_select on public.push_subs for select using (auth.uid() = user_id);
+create policy push_own_insert on public.push_subs for insert with check (auth.uid() = user_id);
+create policy push_own_delete on public.push_subs for delete using (auth.uid() = user_id);
+
+-- kljucevi za slanje: bez ijedne polise, pa ih vidi samo servis
+create table if not exists public.app_secrets (k text primary key, v text not null);
+alter table public.app_secrets enable row level security;

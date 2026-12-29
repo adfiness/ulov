@@ -80,6 +80,13 @@ jobs:
           merge-multiple: true
           path: .
       - run: node scraper/index.mjs
+      - name: Obavestenja na telefone
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SERVICE_KEY" ]; then echo "obavestenja: tajna nije podesena, preskacem"; exit 0; fi
+          npm install --no-save --no-audit --no-fund web-push@3 >/dev/null 2>&1 || { echo "obavestenja: web-push nije instaliran"; exit 0; }
+          node scraper/notify.mjs || true
       - name: Sacuvaj podatke
         run: |
           git config user.name "ulov-bot"

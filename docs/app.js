@@ -332,7 +332,7 @@
       return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
     }).join('') + '</div>';
     var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><div class="row"><div>Poslednja provera cena<small>ide na svaka tri sata</small></div><b>' + ago(S.data.updated) + '</b></div>' +
-      '<div class="row"><div>Obaveštenja<small>stižu u sledećoj verziji; do tada gledaj oznaku NOVO</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div></div>';
+      pushRow() + '</div>';
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
       '<div class="row"><div>Samo dobri ulovi<small>prikaži samo ono što je ocenjeno kao dobra kupovina</small></div>' + tog(P.onlyUlov, 'onlyulov', '') + '</div>' +
@@ -519,6 +519,52 @@
     return /access_token=|[?&]code=/.test(location.hash + location.search);
   }
   function rerender() { var y = window.scrollY; route(); window.scrollTo(0, y); }
+  /* obavestenja na telefon: prijava ovog uredjaja kod servisa za slanje; salje ih provera cena, i to samo danju */
+  var PK = null, PKat = 0, PS = store.get('pushOn', false), PBusy = false;
+  function pushKey() {
+    if (PK || Date.now() - PKat < 60000) return Promise.resolve(PK);
+    PKat = Date.now();
+    return getJson('data/push.json').then(function (d) { PK = (d && d.key) || null; if (location.hash === '#settings') rerender(); return PK; }, function () { return null; });
+  }
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function pushRow() {
+    pushKey();
+    var t = 'Obaveštenja na telefon', r = function (sub, right) { return '<div class="row"><div>' + t + '<small>' + sub + '</small></div>' + right + '</div>'; };
+    var note = function (x) { return '<span class="mute" style="font-size:12px;font-weight:700;white-space:nowrap">' + x + '</span>'; };
+    if (isIos() && !standalone()) return r('na iPhone-u prvo dodaj ULOV na početni ekran (Podeli → Dodaj na početni ekran), pa ih uključi odatle', note('KORAK 1'));
+    if (!pushSupported()) return r('ovaj pregledač ih ne podržava', note('NEMA'));
+    if (!A.user) return '<a class="row lock" href="#account"><div>' + t + '<small>pala cena, dostignut cilj, novo u tvojoj veličini · treba nalog</small></div><span class="pill">NALOG</span></a>';
+    if (Notification.permission === 'denied') return r('blokirana su u podešavanjima telefona za ULOV; dozvoli ih tamo', note('BLOKIRANO'));
+    if (!PK) return r('servis za slanje još nije spreman, probaj malo kasnije', note('USKORO'));
+    if (PS) return r('uključena · pala cena, dostignut cilj, novo u tvojoj veličini · noću ne stižu', '<button class="btn sm" data-act="pushoff"' + (PBusy ? ' disabled' : '') + '>ISKLJUČI</button>');
+    return r('pala cena, dostignut cilj, novo u tvojoj veličini · noću ne stižu', '<button class="btn sm on" data-act="pushon"' + (PBusy ? ' disabled' : '') + '>UKLJUČI</button>');
+  }
+  function b64u(k) { var p = '='.repeat((4 - k.length % 4) % 4), raw = atob((k + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a; }
+  function pushOn() {
+    if (PBusy || !PK || !A.user) return; PBusy = true; rerender();
+    var done = function (msg, ok) { PBusy = false; if (ok != null) { PS = ok; store.set('pushOn', ok); } toast(msg); rerender(); };
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { done('Obaveštenja nisu dozvoljena'); return; }
+      return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(PK) }); }).then(function (sub) {
+        var j = sub.toJSON();
+        return A.sb.from('push_subs').upsert({ endpoint: j.endpoint, user_id: A.user.id, p256dh: j.keys.p256dh, auth: j.keys.auth }).then(function (r) {
+          if (r.error) { done('Prijava telefona nije uspela'); return; }
+          push(true); done('Obaveštenja su uključena', true);
+        });
+      });
+    }).catch(function () { done('Uključivanje nije uspelo'); });
+  }
+  function pushOff() {
+    if (PBusy) return; PBusy = true; rerender();
+    var done = function (msg) { PBusy = false; PS = false; store.set('pushOn', false); toast(msg); rerender(); };
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) { done('Obaveštenja su isključena'); return; }
+      var ep = sub.endpoint;
+      return sub.unsubscribe().then(function () { return A.sb && A.user ? A.sb.from('push_subs').delete().eq('endpoint', ep) : null; }).then(function () { done('Obaveštenja su isključena'); });
+    }).catch(function () { done('Obaveštenja su isključena'); });
+  }
   function slim(it) { return { id: it.id, name: it.name, price: it.price, old: it.old, off: it.off, img: it.img, url: it.url, store: it.store, cat: it.cat, profile: it.profile, sizes: it.sizes || [] }; }
   function errText(e) {
     var m = String((e && e.message) || e || '');
@@ -807,6 +853,8 @@
       A.sb.auth.updateUser({ password: nv }).then(function (r) { A.msg = r.error ? errText(r.error) : ''; if (!r.error) toast('Lozinka je sačuvana'); rerender(); });
       return true;
     }
+    if (act === 'pushon') { pushOn(); return true; }
+    if (act === 'pushoff') { pushOff(); return true; }
     if (act === 'signout') { if (A.sb) A.sb.auth.signOut().then(function () { A.user = null; toast('Odjavljen si'); rerender(); }); return true; }
     if (gameAct(act, id)) return true;
     return false;
