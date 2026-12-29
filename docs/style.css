@@ -1178,21 +1178,6 @@ body.nonav #app{padding-bottom:calc(var(--sb) + 8px)}
 .emact .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:0 8px;color:var(--ink)}
 .grid.sug{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#qpop{transition:none}}
-<<<<<<< HEAD
-/* noc-portal (krug 2): pravi ulovi iznad izbora velicina, slicni artikli, lista zelja, nazivi koji se lome umesto da se seku */
-.ob3.sm{margin-bottom:4px}.ob3.sm .nm{display:none}.ob3.sm .pr{margin-top:6px}
-.ob3.sm .obc .ph{aspect-ratio:1/1}
-.wrapn{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-.grid.sim{margin-top:4px}
-.simall{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;padding:0 10px;color:var(--ink);text-align:center}
-.item .grid.sim{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wsz b{flex:none;font:400 20px/1.1 var(--disp);letter-spacing:.04em;color:var(--lime);white-space:nowrap}
-@media (min-width:1200px){.ob3.sm{max-width:none}.ob3.sm .obc .ph{aspect-ratio:4/3}}
-/* noc-portal (krug 2): glavni broj od jedne ili dve cifre ne sme da podigne heroj i gurne prva snizenja ispod navigacije na telefonu */
-@media (max-width:699px){.hero .n.d1,.hero .n.d2{font-size:96px}}
-.item .grid.sim .off{font-size:22px;padding:6px 8px 5px}
-@media (min-width:1200px){.item .grid.sim .off{font-size:26px;padding:6px 8px 5px}}
-=======
 /* garderoba: jezicci; retki likovi u biracu */
 .wtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0}
 .wtabs button{min-width:0;height:52px;padding:0 4px;border:0;border-bottom:3px solid var(--line2);background:var(--panel);color:var(--mute);text-align:center}
@@ -1206,4 +1191,16 @@ a.wdi{display:block;text-decoration:none}
 .avb .lk{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;color:var(--r2);pointer-events:none}
 @media (min-width:700px) and (max-width:1199px){.avgrid.av16{grid-template-columns:repeat(8,minmax(0,1fr))}}
 a.wdi b{letter-spacing:.02em}
->>>>>>> 96dc0cba6088c3b1b8146ae044440f455582a4c7
+/* noc-portal (krug 2): pravi ulovi iznad izbora velicina, slicni artikli, lista zelja, nazivi koji se lome umesto da se seku */
+.ob3.sm{margin-bottom:4px}.ob3.sm .nm{display:none}.ob3.sm .pr{margin-top:6px}
+.ob3.sm .obc .ph{aspect-ratio:1/1}
+.wrapn{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.grid.sim{margin-top:4px}
+.simall{display:flex;align-items:center;justify-content:center;width:100%;margin:16px 0 0;padding:0 10px;color:var(--ink);text-align:center}
+.item .grid.sim{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wsz b{flex:none;font:400 20px/1.1 var(--disp);letter-spacing:.04em;color:var(--lime);white-space:nowrap}
+@media (min-width:1200px){.ob3.sm{max-width:none}.ob3.sm .obc .ph{aspect-ratio:4/3}}
+/* noc-portal (krug 2): glavni broj od jedne ili dve cifre ne sme da podigne heroj i gurne prva snizenja ispod navigacije na telefonu */
+@media (max-width:699px){.hero .n.d1,.hero .n.d2{font-size:96px}}
+.item .grid.sim .off{font-size:22px;padding:6px 8px 5px}
+@media (min-width:1200px){.item .grid.sim .off{font-size:26px;padding:6px 8px 5px}}
