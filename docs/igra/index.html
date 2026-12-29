@@ -93,6 +93,8 @@ a{color:inherit;text-decoration:none}
 .stars span{transform:scale(0);animation:starin .45s cubic-bezier(.2,1.5,.4,1) both}.stars span:nth-child(2){animation-delay:.22s}.stars span:nth-child(3){animation-delay:.44s}
 @keyframes starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
 #stage{position:relative}
+.tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);background:#f4f4f0;color:#0b0b0c;font:700 13px/1.3 Montserrat,system-ui,sans-serif;padding:10px 14px;text-align:center;pointer-events:none;box-shadow:4px 4px 0 #c8ff2e;animation:tipin .35s ease-out both}
+@keyframes tipin{from{opacity:0;transform:translate(-50%,10px)}}
 </style>
 </head>
 <body>
@@ -198,7 +200,11 @@ a{color:inherit;text-decoration:none}
       goals = ts.map(function (t) { return { k: 't', t: t, n: (k === 3 ? 10 : 14) + Math.round(tier * 6) + Math.floor(r() * 4) }; });
     }
     var moves = n === 1 ? 14 : n === 2 ? 16 : Math.round(22 + (Object.keys(ice).length ? (n < 9 ? -4 : 12) : 2) + tier * 5 - (n % 5 === 4 ? 2 : 0));
-    return { n: n, kinds: kinds, goals: goals, ice: ice, moves: moves };
+    // kutije (od 13. nivoa): razbijaju se spajanjem pored njih; lanci (od 22.): figura pod lancem se ne pomera dok se ne spoji u nizu
+    var boxes = {}, locks = {}, free = function (key) { return !ice[key] && !boxes[key] && !locks[key]; }, put = function (map, cnt, val, y0, y1) { var g = 0; while (cnt > 0 && g++ < 200) { var key = (y0 + Math.floor(r() * (y1 - y0 + 1))) + '_' + Math.floor(r() * COLS); if (free(key)) { map[key] = typeof val === 'function' ? val() : val; cnt--; } } };
+    if (n >= 13 && n % 3 === 1) { put(boxes, Math.round(5 + tier * 5), function () { return n > 34 && r() < 0.3 ? 2 : 1; }, 3, 6); goals = [{ k: 'box', n: Object.keys(boxes).length }].concat(goals.slice(0, 1).map(function (g) { return { k: g.k, t: g.t, n: Math.max(8, Math.round(g.n * 0.6)) }; })); moves = Math.round(26 + tier * 5); }
+    if (n >= 22 && n % 5 === 2) { put(locks, Math.round(4 + tier * 4), 1, 1, 6); moves += 3; }
+    return { n: n, kinds: kinds, goals: goals, ice: ice, boxes: boxes, locks: locks, moves: moves };
   }
 
   /* ---------- tabla ---------- */
@@ -221,7 +227,11 @@ a{color:inherit;text-decoration:none}
     var def = levelDef(n);
     G = { def: def, g: [], ice: {}, moves: def.moves, score: 0, goals: def.goals.map(function (g) { return { k: g.k, t: g.t, n: g.n, left: g.n }; }), busy: false, sel: null, over: false, parts: [], floats: [], shake: 0, hintT: 0, hint: null, cascade: 0, dying: [], beams: [] };
     for (var key in def.ice) G.ice[key] = def.ice[key];
-    closeCard(); $('goals').innerHTML = ''; fillFresh(); show('s-game'); layout(); hud();
+    closeCard(); $('goals').innerHTML = ''; fillFresh();
+    for (var bk in def.boxes) { var bp = bk.split('_'), bt = G.g[+bp[0]][+bp[1]]; bt.t = -2; bt.sp = 5; bt.hp = def.boxes[bk]; }
+    for (var lk in def.locks) { var lp = lk.split('_'); G.g[+lp[0]][+lp[1]].lock = 1; }
+    for (var fx = 0; fx < 40 && (!findMove() || findGroups().length); fx++) { for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) { var q = G.g[rr][cc]; if (q.sp !== 5) q.t = randT(); } }
+    show('s-game'); layout(); hud(); tip(n);
     // figure upadaju odozgo
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; t.y = r - ROWS - (ROWS - r) * 0.35 - c * 0.08; }
     G.busy = true; settle().then(function () { G.busy = false; });
@@ -236,8 +246,8 @@ a{color:inherit;text-decoration:none}
   /* ---------- pravila ---------- */
   function findGroups() {
     var runs = [], r, c, k, t;
-    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS;) { t = at(r, c); if (!t || t.sp === 4) { c++; continue; } k = c + 1; while (k < COLS && at(r, k) && at(r, k).sp !== 4 && at(r, k).t === t.t) k++; if (k - c >= 3) { var cells = []; for (var i = c; i < k; i++) cells.push([r, i]); runs.push({ dir: 'h', cells: cells }); } c = k; }
-    for (c = 0; c < COLS; c++) for (r = 0; r < ROWS;) { t = at(r, c); if (!t || t.sp === 4) { r++; continue; } k = r + 1; while (k < ROWS && at(k, c) && at(k, c).sp !== 4 && at(k, c).t === t.t) k++; if (k - r >= 3) { var cl = []; for (var j = r; j < k; j++) cl.push([j, c]); runs.push({ dir: 'v', cells: cl }); } r = k; }
+    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS;) { t = at(r, c); if (!t || t.sp >= 4) { c++; continue; } k = c + 1; while (k < COLS && at(r, k) && at(r, k).sp < 4 && at(r, k).t === t.t) k++; if (k - c >= 3) { var cells = []; for (var i = c; i < k; i++) cells.push([r, i]); runs.push({ dir: 'h', cells: cells }); } c = k; }
+    for (c = 0; c < COLS; c++) for (r = 0; r < ROWS;) { t = at(r, c); if (!t || t.sp >= 4) { r++; continue; } k = r + 1; while (k < ROWS && at(k, c) && at(k, c).sp < 4 && at(k, c).t === t.t) k++; if (k - r >= 3) { var cl = []; for (var j = r; j < k; j++) cl.push([j, c]); runs.push({ dir: 'v', cells: cl }); } r = k; }
     // spoji nizove koji se seku u jednu grupu
     var groups = [], used = runs.map(function () { return false; });
     runs.forEach(function (run, i) {
@@ -257,14 +267,16 @@ a{color:inherit;text-decoration:none}
     if (maxLen === 4) return g.runs[0].dir === 'h' ? 2 : 1;   // strela: vodoravan niz daje uspravnu strelu i obrnuto
     return 0;
   }
+  function canMove(t) { return t && t.sp !== 5 && !t.lock; }   // kutija i figura pod lancem ne mogu da se pomeraju
+  function isSp(t) { return t.sp >= 1 && t.sp <= 4; }
   function swapData(a, b) { var ar = a.r, ac = a.c; G.g[a.r][a.c] = b; G.g[b.r][b.c] = a; a.r = b.r; a.c = b.c; b.r = ar; b.c = ac; }
   function findMove() {
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
       var a = at(r, c); if (!a) continue;
       var nb = [[r, c + 1], [r + 1, c]];
       for (var i = 0; i < 2; i++) {
-        var b = at(nb[i][0], nb[i][1]); if (!b) continue;
-        if (a.sp || b.sp) return [a, b];
+        var b = at(nb[i][0], nb[i][1]); if (!b || !canMove(a) || !canMove(b)) continue;
+        if (isSp(a) || isSp(b)) return [a, b];
         swapData(a, b); var ok = findGroups().length > 0; swapData(a, b);
         if (ok) return [a, b];
       }
@@ -282,16 +294,22 @@ a{color:inherit;text-decoration:none}
         if (t.sp === 1) { for (i = 0; i < COLS; i++) q.push([p[0], i]); beams.push({ k: 'h', r: p[0] }); }
         else if (t.sp === 2) { for (i = 0; i < ROWS; i++) q.push([i, p[1]]); beams.push({ k: 'v', c: p[1] }); }
         else if (t.sp === 3) { for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) q.push([p[0] + dr, p[1] + dc]); beams.push({ k: 'b', r: p[0], c: p[1] }); }
-        else if (t.sp === 4) { var cnt = {}, best = 0, bt = 0; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.sp !== 4) { cnt[x.t] = (cnt[x.t] || 0) + 1; if (cnt[x.t] > best) { best = cnt[x.t]; bt = x.t; } } } allOf(bt).forEach(function (z) { q.push(z); }); beams.push({ k: 'c' }); }
+        else if (t.sp === 4) { var cnt = {}, best = 0, bt = 0; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.sp < 4) { cnt[x.t] = (cnt[x.t] || 0) + 1; if (cnt[x.t] > best) { best = cnt[x.t]; bt = x.t; } } } allOf(bt).forEach(function (z) { q.push(z); }); beams.push({ k: 'c' }); }
       }
     }
     return Object.keys(out).map(function (k) { return out[k]; });
   }
-  function allOf(t) { var a = []; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.t === t && x.sp !== 4) a.push([r, c]); } return a; }
+  function allOf(t) { var a = []; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var x = at(r, c); if (x && x.t === t && x.sp < 4) a.push([r, c]); } return a; }
 
   /* ---------- tok poteza ---------- */
   function wait(ms) { return new Promise(function (res) { setTimeout(res, REDUCED ? Math.min(ms, 40) : ms); }); }
   function settle() { return new Promise(function (res) { (function chk() { var moving = false; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; if (t && (Math.abs(t.y - t.r) > 0.001 || Math.abs(t.x - t.c) > 0.001)) moving = true; } if (moving) requestAnimationFrame(chk); else res(); })(); }); }
+  function hitBox(t) {
+    t.hp--; t.s = 1.18; burst(t.c, t.r, '#c98a4b', 6);
+    if (t.hp > 0) return;
+    G.goals.forEach(function (g, gi) { if (g.k === 'box' && g.left > 0) fly(t.r, t.c, gi, 'box'); }); goalHit('box', null, 1);
+    t.dying = performance.now(); G.dying.push(t); G.g[t.r][t.c] = null; burst(t.c, t.r, '#8a5a2b', 10);
+  }
   function clearCells(cells, makeAt) {
     // makeAt: {r,c,sp,t} - na tom polju umesto brisanja nastaje posebna figura
     var n = 0;
@@ -299,15 +317,18 @@ a{color:inherit;text-decoration:none}
       var t = at(p[0], p[1]); if (!t) return;
       var key = p[0] + '_' + p[1];
       if (G.ice[key]) { G.ice[key]--; if (!G.ice[key]) { delete G.ice[key]; G.goals.forEach(function (g, gi) { if (g.k === 'ice' && g.left > 0) fly(p[0], p[1], gi, 'ice'); }); goalHit('ice', null, 1); burst(p[1], p[0], '#bfe9ff', 8); } }
+      if (t.sp === 5) { if (t.hitAt !== G.wave) { t.hitAt = G.wave; hitBox(t); } return; }
+      if (t.lock) { t.lock = 0; t.s = 1.25; burst(p[1], p[0], '#d9d9d4', 8); if (!(makeAt && makeAt.r === p[0] && makeAt.c === p[1])) return; }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nb = at(p[0] + d[0], p[1] + d[1]); if (nb && nb.sp === 5 && nb.hitAt !== G.wave) { nb.hitAt = G.wave; hitBox(nb); } });
       if (makeAt && makeAt.r === p[0] && makeAt.c === p[1]) return;
       if (t.sp !== 4) { G.goals.forEach(function (g, gi) { if (g.k === 't' && g.t === t.t && g.left > 0) fly(p[0], p[1], gi, t.t); }); goalHit('t', t.t, 1); }
       t.dying = performance.now(); G.dying.push(t); G.g[p[0]][p[1]] = null; n++;
-      burst(p[1], p[0], t.sp === 4 ? LIME : KINDS[t.t].bg, 7);
+      burst(p[1], p[0], t.sp === 4 || !KINDS[t.t] ? LIME : KINDS[t.t].bg, 7);
     });
     if (makeAt) { var m = at(makeAt.r, makeAt.c); if (m) { m.sp = makeAt.sp; if (makeAt.sp === 4) m.t = -1; m.s = 1.45; SFX.make(); } }
     return n;
   }
-  function goalHit(k, t, n) { G.goals.forEach(function (g) { if (g.k === k && (k === 'ice' || g.t === t) && g.left > 0) g.left = Math.max(0, g.left - n); }); }
+  function goalHit(k, t, n) { G.goals.forEach(function (g) { if (g.k === k && (k !== 't' || g.t === t) && g.left > 0) g.left = Math.max(0, g.left - n); }); }
   function drop() {
     for (var c = 0; c < COLS; c++) {
       var write = ROWS - 1;
@@ -320,7 +341,7 @@ a{color:inherit;text-decoration:none}
     G.cascade = 0;
     for (;;) {
       var groups = findGroups(); if (!groups.length) break;
-      G.cascade++;
+      G.cascade++; G.wave = (G.wave || 0) + 1;
       var seed = [], makes = [], beams = [];
       groups.forEach(function (g) {
         var cells = Object.keys(g.cells).map(function (k) { return g.cells[k]; }), sp = specialFor(g), mk = null;
@@ -342,7 +363,7 @@ a{color:inherit;text-decoration:none}
     }
   }
   async function fire(cells) {           // aktiviranje posebnih figura potezom
-    var beams = [], all = expand(cells, beams), n = 0;
+    G.wave = (G.wave || 0) + 1; var beams = [], all = expand(cells, beams), n = 0;
     G.beams = G.beams.concat(beams.map(function (b) { b.t = performance.now(); return b; }));
     all.forEach(function (p) { n += clearCells([p], null); });
     addScore(n * 12, all[0][0], all[0][1]); SFX.blast(); G.shake = 11; buzz(28); hud();
@@ -350,19 +371,31 @@ a{color:inherit;text-decoration:none}
   }
   async function trySwap(a, b) {
     if (G.busy || G.over || !a || !b) return;
+    if (!canMove(a) || !canMove(b)) { G.sel = null; SFX.bad(); buzz(30); (canMove(a) ? b : a).s = 1.15; return; }
     G.busy = true; G.sel = null; G.hint = null; G.hintT = performance.now();
     swapData(a, b); SFX.swap(); await settle();
-    var special = a.sp || b.sp, groups = findGroups();
+    var special = isSp(a) || isSp(b), groups = findGroups();
     if (!special && !groups.length) { swapData(a, b); SFX.bad(); buzz(30); await settle(); G.busy = false; return; }
-    G.moves--; hud();
+    G.moves--; hud(); var tp = document.querySelector('.tip'); if (tp && G.moves < G.def.moves - 1) tp.remove();
     if (special) {
       var cells = [];
       if (a.sp === 4 || b.sp === 4) {
         var col = a.sp === 4 ? a : b, oth = a.sp === 4 ? b : a;
         if (oth.sp === 4) { for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) cells.push([r, c, 1]); }
-        else { cells = allOf(oth.t).map(function (p) { return [p[0], p[1]]; }); cells.push([col.r, col.c, 1]); }
+        else {
+          var same = allOf(oth.t);
+          // ULOV sa strelom ili bombom: sve figure te vrste postaju takve posebne figure i odmah se aktiviraju
+          if (oth.sp) { same.forEach(function (p) { var x = at(p[0], p[1]); if (!x.sp) { x.sp = oth.sp === 3 ? 3 : 1 + Math.floor(Math.random() * 2); x.s = 1.3; } }); SFX.make(); await wait(260); }
+          cells = same.map(function (p) { return [p[0], p[1]]; }); cells.push([col.r, col.c, 1]);
+        }
         G.beams.push({ k: 'c', t: performance.now() });
-      } else { if (a.sp) cells.push([a.r, a.c]); if (b.sp) cells.push([b.r, b.c]); }
+      } else if (isSp(a) && isSp(b)) {
+        // dve posebne figure zajedno: jaci udar oko mesta spajanja
+        var R = a.r, C = a.c, i2, j2, now2 = performance.now(), both3 = a.sp === 3 && b.sp === 3, mix = (a.sp === 3) !== (b.sp === 3);
+        cells.push([a.r, a.c, 1]); cells.push([b.r, b.c, 1]);
+        if (both3) { for (i2 = -2; i2 <= 2; i2++) for (j2 = -2; j2 <= 2; j2++) cells.push([R + i2, C + j2]); G.beams.push({ k: 'b', r: R, c: C, t: now2 }); praise('BUM!'); }
+        else { var wd = mix ? 1 : 0; for (i2 = -wd; i2 <= wd; i2++) { for (j2 = 0; j2 < COLS; j2++) cells.push([R + i2, j2]); for (j2 = 0; j2 < ROWS; j2++) cells.push([j2, C + i2]); if (R + i2 >= 0 && R + i2 < ROWS) G.beams.push({ k: 'h', r: R + i2, t: now2 }); if (C + i2 >= 0 && C + i2 < COLS) G.beams.push({ k: 'v', c: C + i2, t: now2 }); } }
+      } else { if (isSp(a)) cells.push([a.r, a.c]); if (isSp(b)) cells.push([b.r, b.c]); }
       await fire(cells);
     }
     var g1 = G; await resolve([a, b]); if (G !== g1) return;
@@ -381,10 +414,10 @@ a{color:inherit;text-decoration:none}
     if (!findMove()) { await shuffle(); }
   }
   async function shuffle() {
-    var list = []; for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) list.push(G.g[r][c]);
+    var pos = [], list = [], r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { var q = G.g[r][c]; if (q && canMove(q)) { pos.push([r, c]); list.push(q); } }
     for (var tries = 0; tries < 80; tries++) {
       for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = list[i]; list[i] = list[j]; list[j] = x; }
-      var k = 0; for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) { var t = list[k++]; G.g[r][c] = t; t.r = r; t.c = c; }
+      list.forEach(function (t, k) { G.g[pos[k][0]][pos[k][1]] = t; t.r = pos[k][0]; t.c = pos[k][1]; });
       if (!findGroups().length && findMove()) break;
     }
     toast('NEMA POTEZA · MEŠAM'); await settle();
@@ -417,7 +450,13 @@ a{color:inherit;text-decoration:none}
     var x = ox + t.x * cs, y = oy + t.y * cs, w = (cs - pad * 2) * s, h = (cs - pad * 2) * s * sqy;
     var dx = x + cs / 2 - w / 2, dy = y + cs - pad - h - (cs - pad * 2) * (1 - s) / 2;
     cx.globalAlpha = a;
-    if (t.sp === 4) { cx.fillStyle = LIME; cx.fillRect(dx, dy, w, h); logoArrow(dx, dy, w, K); var pl = 0.5 + 0.5 * Math.sin(now / 220); cx.strokeStyle = 'rgba(244,244,240,' + (0.35 + 0.5 * pl) + ')'; cx.lineWidth = 3; cx.strokeRect(dx + 1.5, dy + 1.5, w - 3, h - 3); }
+    if (t.sp === 5) {
+      cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(dx + 2, dy + 4, w, h); var e5 = Math.max(2, Math.round(w * 0.075));
+      cx.fillStyle = '#4a2f14'; cx.fillRect(dx, dy + e5, w, h - e5); cx.fillStyle = t.hp > 1 ? '#6f6f76' : '#a9713a'; cx.fillRect(dx, dy, w, h - e5);
+      cx.fillStyle = t.hp > 1 ? '#8c8c94' : '#c98a4b'; var pw = w / 3; cx.fillRect(dx + 2, dy + 2, pw - 3, h - e5 - 4); cx.fillRect(dx + pw + 1, dy + 2, pw - 2, h - e5 - 4); cx.fillRect(dx + pw * 2 + 1, dy + 2, pw - 3, h - e5 - 4);
+      cx.strokeStyle = t.hp > 1 ? '#3c3c42' : '#5c3a17'; cx.lineWidth = Math.max(2, w * 0.07); cx.beginPath(); cx.moveTo(dx + 3, dy + 3); cx.lineTo(dx + w - 3, dy + h - e5 - 3); cx.moveTo(dx + w - 3, dy + 3); cx.lineTo(dx + 3, dy + h - e5 - 3); cx.stroke(); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - e5 - cx.lineWidth);
+    }
+    else if (t.sp === 4) { cx.fillStyle = LIME; cx.fillRect(dx, dy, w, h); logoArrow(dx, dy, w, K); var pl = 0.5 + 0.5 * Math.sin(now / 220); cx.strokeStyle = 'rgba(244,244,240,' + (0.35 + 0.5 * pl) + ')'; cx.lineWidth = 3; cx.strokeRect(dx + 1.5, dy + 1.5, w - 3, h - 3); }
     else {
       var sp = sprite(t.t, Math.round((cs - pad * 2) * dpr)); cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(dx + 2, dy + 4, w, h);
       if (sp) cx.drawImage(sp, dx, dy, w, h); else { cx.fillStyle = KINDS[t.t].bg; cx.fillRect(dx, dy, w, h); }
@@ -431,6 +470,7 @@ a{color:inherit;text-decoration:none}
         else { cx.arc(mx, my, q * 0.8, 0, 6.3); cx.fill(); }
       }
     }
+    if (t.lock) { cx.strokeStyle = '#0b0b0c'; cx.lineWidth = Math.max(4, w * 0.13); cx.strokeRect(dx + cx.lineWidth / 2, dy + cx.lineWidth / 2, w - cx.lineWidth, h - cx.lineWidth); cx.strokeStyle = '#d9d9d4'; cx.lineWidth = Math.max(2, w * 0.06); cx.setLineDash([w * 0.11, w * 0.07]); cx.strokeRect(dx + w * 0.065, dy + w * 0.065, w - w * 0.13, h - w * 0.13); cx.beginPath(); cx.moveTo(dx + w * 0.1, dy + h * 0.1); cx.lineTo(dx + w * 0.9, dy + h * 0.9); cx.moveTo(dx + w * 0.9, dy + h * 0.1); cx.lineTo(dx + w * 0.1, dy + h * 0.9); cx.stroke(); cx.setLineDash([]); }
     cx.globalAlpha = 1;
   }
   var last = performance.now();
@@ -462,7 +502,8 @@ a{color:inherit;text-decoration:none}
     cx.restore();
     // izabrana figura i predlog poteza
     if (G.sel) { var st = G.sel, pl = 1 + 0.06 * Math.sin(now / 110); st.s = pl; drawTile(st, now); st.s = 1; cx.strokeStyle = W; cx.lineWidth = 3; cx.strokeRect(ox + st.x * cs + 1.5, oy + st.y * cs + 1.5, cs - 3, cs - 3); }
-    if (!G.busy && !G.over && !G.sel && now - G.hintT > 5000) { if (!G.hint) G.hint = findMove(); if (G.hint) { var al = 0.35 + 0.35 * Math.sin(now / 160); cx.strokeStyle = 'rgba(200,255,46,' + al + ')'; cx.lineWidth = 3; G.hint.forEach(function (h) { cx.strokeRect(ox + h.c * cs + 2, oy + h.r * cs + 2, cs - 4, cs - 4); }); } }
+    if (!G.busy && !G.over && !G.sel && now - G.hintT > 5000) { if (!G.hint) G.hint = findMove(); if (G.hint) { var al = 0.35 + 0.35 * Math.sin(now / 160); cx.strokeStyle = 'rgba(200,255,46,' + al + ')'; cx.lineWidth = 3; G.hint.forEach(function (h) { cx.strokeRect(ox + h.c * cs + 2, oy + h.r * cs + 2, cs - 4, cs - 4); });
+      if (G.tut && G.moves === G.def.moves) { var ph = (now % 1500) / 1500, kq = ph < 0.6 ? ph / 0.6 : 1, ea = kq * kq * (3 - 2 * kq), A0 = G.hint[0], B0 = G.hint[1], hx = ox + (A0.c + (B0.c - A0.c) * ea + 0.5) * cs, hy = oy + (A0.r + (B0.r - A0.r) * ea + 0.5) * cs; cx.globalAlpha = ph > 0.85 ? (1 - ph) / 0.15 : 1; cx.fillStyle = 'rgba(11,11,12,.55)'; cx.beginPath(); cx.arc(hx + 2, hy + 4, cs * 0.26, 0, 6.3); cx.fill(); cx.fillStyle = W; cx.beginPath(); cx.arc(hx, hy, cs * 0.24, 0, 6.3); cx.fill(); cx.strokeStyle = K; cx.lineWidth = 3; cx.stroke(); cx.globalAlpha = 1; } } }
     // zraci posebnih figura
     G.beams = G.beams.filter(function (b) { return now - b.t < 320; });
     G.beams.forEach(function (b) { var k = (now - b.t) / 320; cx.globalAlpha = 1 - k; cx.fillStyle = LIME;
@@ -499,13 +540,14 @@ a{color:inherit;text-decoration:none}
   /* ---------- ekrani ---------- */
   function show(id) { ['s-map', 's-game', 's-board'].forEach(function (s) { $(s).classList.toggle('on', s === id); }); if (id === 's-game') setTimeout(function () { if (G) layout(); }, 0); }
   function icon(kind, size) { var c = document.createElement('canvas'); c.width = c.height = size * 2; var x = c.getContext('2d');
-    if (kind === 'ice') { x.fillStyle = '#274857'; x.fillRect(0, 0, size * 2, size * 2); x.strokeStyle = '#bfe9ff'; x.lineWidth = 4; x.strokeRect(4, 4, size * 2 - 8, size * 2 - 8); }
+    if (kind === 'box') { x.fillStyle = '#a9713a'; x.fillRect(0, 0, size * 2, size * 2); x.strokeStyle = '#5c3a17'; x.lineWidth = 6; x.strokeRect(3, 3, size * 2 - 6, size * 2 - 6); x.beginPath(); x.moveTo(4, 4); x.lineTo(size * 2 - 4, size * 2 - 4); x.moveTo(size * 2 - 4, 4); x.lineTo(4, size * 2 - 4); x.stroke(); }
+    else if (kind === 'ice') { x.fillStyle = '#274857'; x.fillRect(0, 0, size * 2, size * 2); x.strokeStyle = '#bfe9ff'; x.lineWidth = 4; x.strokeRect(4, 4, size * 2 - 8, size * 2 - 8); }
     else { var im = KINDS[kind].img, d = function () { x.drawImage(im, 0, 0, size * 2, size * 2); }; if (im.complete && im.naturalWidth) d(); else im.addEventListener('load', d); }
     return c; }
   function hud() {
     $('mv').textContent = G.moves; $('moves').classList.toggle('low', G.moves <= 4); $('g-score').textContent = G.score; $('g-lvl').textContent = G.def.n;
     var box = $('goals');
-    if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 'ice' ? 'ice' : g.t, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
+    if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
     G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; });
   }
   function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); if (SAVE.sound) { tone(784, 0.14, 'triangle', 0.1, 1.3); tone(1175, 0.22, 'triangle', 0.09, 1.1, 0.09); } }
@@ -519,15 +561,18 @@ a{color:inherit;text-decoration:none}
     requestAnimationFrame(function () { requestAnimationFrame(function () { e.style.transform = 'translate(' + (gb.left + gb.width / 2 - (cb.left + ox + c * cs + cs / 2)) + 'px,' + (gb.top + gb.height / 2 - (cb.top + oy + r * cs + cs / 2)) + 'px) scale(' + (gb.width / sz).toFixed(2) + ')'; e.style.opacity = '.9'; }); });
     setTimeout(function () { e.remove(); flying--; gi.classList.remove('hit'); void gi.offsetWidth; gi.classList.add('hit'); }, 520);
   }
+  // kratak savet na dnu table kad se nesto pojavi prvi put
+  var TIPS = { 1: 'Prevuci figuru da spojiš tri iste', 2: 'Četiri u nizu prave strelu', 3: 'Spajaj na ledu da ga razbiješ', 4: 'Ugao ili T pravi bombu', 5: 'Pet u nizu pravi ULOV', 13: 'Spajaj tik pored kutije da je razbiješ', 22: 'Figura pod lancem se ne pomera: spoji je u nizu' };
+  function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip'; e.textContent = TIPS[n]; stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   function card(html) { $('card').innerHTML = html; $('ov').classList.add('on'); $('card').style.animation = 'none'; void $('card').offsetWidth; $('card').style.animation = ''; }
   function closeCard() { $('ov').classList.remove('on'); }
   function goalsHtml(def) { return '<div class="glist" id="gl"></div>'; }
-  function fillGoals(def) { var gl = $('gl'); if (!gl) return; def.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 'ice' ? 'ice' : g.t, 32)); var b = document.createElement('b'); b.textContent = g.n; d.appendChild(b); gl.appendChild(d); }); }
+  function fillGoals(def) { var gl = $('gl'); if (!gl) return; def.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); b.textContent = g.n; d.appendChild(b); gl.appendChild(d); }); }
   function intro(n) {
-    var def = levelDef(n), hasIce = def.goals.some(function (g) { return g.k === 'ice'; });
-    card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--mute);font-size:11px">NIVO</p><h2>' + n + '</h2><p>' + (hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + '</p>' + goalsHtml(def) +
+    var def = levelDef(n), hasIce = def.goals.some(function (g) { return g.k === 'ice'; }), hasBox = def.goals.some(function (g) { return g.k === 'box'; }), hasLock = Object.keys(def.locks).length > 0;
+    card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--mute);font-size:11px">NIVO</p><h2>' + n + '</h2><p>' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
       '<p><b style="color:var(--ink)">' + def.moves + '</b> poteza</p><div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
     fillGoals(def);
   }
@@ -629,7 +674,7 @@ a{color:inherit;text-decoration:none}
   drawMap();
   // za automatske provere
   window.__m3 = { state: function () { return G ? { lvl: G.def.n, moves: G.moves, score: G.score, busy: G.busy, over: G.over, goals: G.goals.map(function (g) { return g.left; }) } : null; }, move: function () { if (!G || G.busy || G.over) return false; var m = findMove(); if (!m) return false; trySwap(m[0], m[1]); return true; }, smart: function () { if (!G || G.busy || G.over) return false; var best = null, bs = -1;
-      for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var a = at(r, c), nb = [[r, c + 1], [r + 1, c]]; for (var i = 0; i < 2; i++) { var b = at(nb[i][0], nb[i][1]); if (!a || !b) continue; var sc = 0; if (a.sp || b.sp) sc = 6; else { swapData(a, b); findGroups().forEach(function (g) { var n = Object.keys(g.cells).length; sc += n * n; Object.keys(g.cells).forEach(function (k) { var p = g.cells[k], t = at(p[0], p[1]); G.goals.forEach(function (go) { if (go.left > 0 && ((go.k === 't' && t.t === go.t) || (go.k === 'ice' && G.ice[k]))) sc += go.k === 'ice' ? 30 : 8; }); }); }); swapData(a, b); } if (sc > bs) { bs = sc; best = [a, b]; } } }
+      for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var a = at(r, c), nb = [[r, c + 1], [r + 1, c]]; for (var i = 0; i < 2; i++) { var b = at(nb[i][0], nb[i][1]); if (!a || !b || !canMove(a) || !canMove(b)) continue; var sc = 0; if (isSp(a) || isSp(b)) sc = 6; else { swapData(a, b); findGroups().forEach(function (g) { var n = Object.keys(g.cells).length; sc += n * n; Object.keys(g.cells).forEach(function (k) { var p = g.cells[k], t = at(p[0], p[1]); G.goals.forEach(function (go) { if (go.left > 0 && ((go.k === 't' && t.t === go.t) || (go.k === 'ice' && G.ice[k]))) sc += go.k === 'ice' ? 30 : 8; if (go.left > 0 && go.k === 'box') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nbx = at(p[0] + d[0], p[1] + d[1]); if (nbx && nbx.sp === 5) sc += 25; }); }); }); }); swapData(a, b); } if (sc > bs) { bs = sc; best = [a, b]; } } }
       if (!best || bs <= 0) return false; trySwap(best[0], best[1]); return true; }, start: start, def: levelDef, save: function () { return SAVE; } };
 })();
 </script>
