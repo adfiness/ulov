@@ -16,7 +16,7 @@ for (const url of urls) {
       if (process.env.NETGREP && !new RegExp(process.env.NETGREP, 'i').test(r.url())) return;
       const b = await r.text().catch(() => '');
       if (process.env.NETGREP) net.push('REQHEAD ' + JSON.stringify(r.request().headers()).slice(0, 1500));
-      net.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 300)} [${ct.split(';')[0]} ${b.length}] ${r.request().postData() ? 'POST:' + r.request().postData().slice(0, 600) : ''}\n      ${b.replace(/\s+/g, ' ').slice(0, +(process.env.NETLEN || 500))}`);
+      net.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 300)} [${ct.split(';')[0]} ${b.length}] ${r.request().postData() ? 'POST:' + r.request().postData().slice(0, 600) : ''}\n      ${(() => { const t = b.replace(/\s+/g, ' '); const i = process.env.NETFIND ? Math.max(0, t.search(new RegExp(process.env.NETFIND))) : 0; return t.slice(i, i + +(process.env.NETLEN || 500)); })()}`);
     } catch {}
   });
   try {

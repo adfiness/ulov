@@ -41,6 +41,10 @@ on:
         description: "regex: samo ovi mrezni odgovori"
         required: false
         default: ""
+      netfind:
+        description: "regex: ispis odgovora pocinje od ovog mesta"
+        required: false
+        default: ""
 jobs:
   recon:
     runs-on: ubuntu-latest
@@ -60,6 +64,7 @@ jobs:
           EVAL: ${{ github.event.inputs.eval }}
           EVALLEN: ${{ github.event.inputs.evallen }}
           NETGREP: ${{ github.event.inputs.netgrep }}
+          NETFIND: ${{ github.event.inputs.netfind }}
           DEEP: ${{ github.event.inputs.deep }}
           GREP: ${{ github.event.inputs.grep }}
           GREPLEN: ${{ github.event.inputs.greplen }}
