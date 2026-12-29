@@ -2,7 +2,8 @@
    Server: funkcije pack_get, pack_create, pack_join, pack_leave, pack_touch, pack_top, season_claim (supabase-copor.sql).
    Dok funkcije ne postoje u bazi, ekran to kaže i ništa ne puca. */
 (function (root) {
-  var ST = { data: undefined, at: 0, busy: false, off: false, top: null, topAt: 0, code: '', season: null, seasonAt: 0, msg: '' };
+  var ST = { data: undefined, at: 0, busy: false, off: false, top: null, topAt: 0, code: '', season: null, seasonAt: 0, msg: '', peek: null, peekFor: '' };
+  try { ST.code = String(localStorage.getItem('ulov.inv') || '').slice(0, 6); } catch (e0) {}
   var MISSING = /could not find|does not exist|schema cache|PGRST202|42883/i;
   var SEASONS = [
     { id: 'zima', name: 'ZIMSKA SEZONA', from: [12, 10], to: [2, 20], items: [['hat_zima', 5], ['bg_zima', 12]] },
@@ -60,29 +61,29 @@
   }
   function seasonHtml(c) {
     var sn = seasonNow(); if (!sn) return '';
-    var days = ST.season && ST.season.season === sn.s.id ? (ST.season.days || 0) : (c.guest ? 0 : localDays(sn.s.id)), WR = c.WR;
+    var days = ST.season && ST.season.season === sn.s.id ? (ST.season.days || 0) : localDays(sn.s.id), WR = c.WR;
     var tiers = sn.s.items.map(function (it) {
       var item = WR && WR.BY[it[0]], got = c.owns && c.owns(it[0]), k = Math.min(1, days / it[1]);
       return '<div class="pk-tier' + (got ? ' got' : '') + '"><span class="pk-tv">' + (item && WR.tile ? WR.tile(c.av, c.fig, it[0]) : '<i class="pk-q">?</i>') + '</span><div><small>' + it[1] + ' DANA</small><b>' + c.esc(item ? item[2] : 'Komad') + '</b><span class="ometer"><i style="width:' + Math.round(k * 100) + '%"></i></span><em>' + (got ? 'OSVOJENO' : Math.min(days, it[1]) + ' / ' + it[1]) + '</em></div></div>';
     }).join('');
-    return '<div class="grp">' + sn.s.name + ' · još ' + sn.left + (sn.left === 1 ? ' dan' : ' dana') + '</div><div class="pk-season">' + tiers + '</div><p class="mute pk-p">' + (c.guest ? 'Uz nalog: svaki dan kad dođeš u sezoni se broji, a komadi sezone ne mogu da se kupe ni osvoje kasnije.' : 'Svaki dan kad dođeš u sezoni se broji. Ovi komadi ne mogu da se kupe, a posle sezone ni da se osvoje.') + '</p>';
+    return '<div class="grp">' + sn.s.name + ' · još ' + sn.left + (sn.left === 1 ? ' dan' : ' dana') + '</div><div class="pk-season">' + tiers + '</div><p class="mute pk-p">' + (c.guest ? 'Dani se broje i sada. Komad ulazi u garderobu kad napraviš nalog; posle sezone ne može ni da se kupi ni da se osvoji.' : 'Svaki dan kad dođeš u sezoni se broji. Ovi komadi ne mogu da se kupe, a posle sezone ni da se osvoje.') + '</p>';
   }
   function hubHtml(c) {
-    var d = ST.data, sub = c.guest ? 'uz nalog: napravi grupu sa 2 do 5 članova' : ST.off ? 'još nije uključen na serveru' : d ? d.members.length + ' članova · niz ' + d.streak + (d.streak === 1 ? ' dan' : ' dana') + ' · ' + c.rsd(d.total) + ' bodova' : 'napravi ga ili uđi kodom: zajednički niz i zajedničke želje';
-    return seasonHtml(c) + '<a class="row pk-link" href="#pack"><div>' + (d ? c.esc(d.name) : 'Tvoj čopor') + '<small>' + sub + '</small></div><span class="pill">' + (d ? 'OTVORI' : 'ČOPOR') + '</span></a>';
+    var d = ST.data, sub = c.guest ? 'grupa od 2 do 5 članova: zajednički niz i želje' : ST.off ? 'još nije uključen na serveru' : d ? d.members.length + ' članova · niz ' + d.streak + (d.streak === 1 ? ' dan' : ' dana') + ' · ' + c.rsd(d.total) + ' bodova' : 'napravi ga ili uđi kodom: zajednički niz i zajedničke želje';
+    return seasonHtml(c) + '<a class="row pk-link" href="#pack"><div>' + (d ? c.esc(d.name) : 'Moj čopor') + '<small>' + sub + '</small></div><span class="pill">' + (d ? 'OTVORI' : 'POGLEDAJ') + '</span></a>';
   }
   function member(c, m) {
     return '<div class="pk-m' + (m.me ? ' mine' : '') + '"><span class="pk-f">' + (c.WR && c.WR.fig ? c.WR.fig(m.avatar, m.fig, m.wear, { cls: 'st', still: 1, w: 96 }) : c.avatar(m.avatar, 64, m.wear)) + '</span><b>' + c.esc(m.nick) + '</b><small>nivo ' + m.level + ' · ' + c.rsd(m.best) + '</small><em class="' + (m.today ? 'on' : '') + '">' + (m.today ? 'DANAS TU' : 'NIJE DANAS') + '</em></div>';
   }
   function screen(c) {
-    var h = c.top('ČOPOR', 'tvoja grupa: zajednički niz, bodovi i želje', 'game');
-    if (c.guest) return h + '<div class="pk-empty"><b>ČOPOR JE UZ NALOG</b><p>Napravi grupu sa partnerom ili društvom. Niz raste svaki dan kad dođu bar dva člana, bodovi se sabiraju, a liste želja vidite jedni drugima.</p><a class="cta" href="#account">NAPRAVI NALOG</a></div>';
+    var h = c.top('MOJ ČOPOR', 'tvoja grupa: zajednički niz, bodovi i želje', 'game'), inv = inviteHtml(c);
+    if (c.guest) return h + (inv || '<div class="pk-empty"><b>GRUPA OD 2 DO 5</b><p>Napravi čopor sa partnerom ili društvom. Niz raste svaki dan kad dođu bar dva člana, bodovi se sabiraju, a liste želja vidite jedni drugima. Za čopor treba nalog.</p><a class="cta" href="#account">NAPRAVI NALOG</a></div>') + topHtml(c);
     touch(c); loadTop(c);
     if (ST.off) return h + '<div class="row warn"><div>Čopor još nije uključen na serveru<small>pojaviće se čim se baza dopuni</small></div></div>' + topHtml(c);
     if (ST.data === undefined) return h + '<div class="row"><div>Učitavam…<small>treba internet veza</small></div></div>';
     var d = ST.data, msg = ST.msg ? '<div class="row warn" role="status"><div>' + c.esc(ST.msg) + '</div></div>' : '';
     if (!d) {
-      return h + msg + '<div class="cols pk"><div><div class="grp" style="margin-top:0">NAPRAVI ČOPOR</div><input id="pkname" class="fld" maxlength="20" placeholder="ime čopora" aria-label="Ime čopora" autocomplete="off"><button class="cta' + (ST.busy ? ' busy' : '') + '" data-act="pkcreate">' + (ST.busy ? 'SAMO TREN…' : 'NAPRAVI') + '</button><p class="mute pk-p">Dobijaš kod od šest znakova koji šalješ onima koje zoveš. Najviše pet članova.</p></div>' +
+      return h + msg + inv + '<div class="cols pk"><div><div class="grp" style="margin-top:0">NAPRAVI ČOPOR</div><input id="pkname" class="fld" maxlength="20" placeholder="ime čopora" aria-label="Ime čopora" autocomplete="off"><button class="cta' + (ST.busy ? ' busy' : '') + '" data-act="pkcreate">' + (ST.busy ? 'SAMO TREN…' : 'NAPRAVI') + '</button><p class="mute pk-p">Dobijaš kod od šest znakova koji šalješ onima koje zoveš. Najviše pet članova.</p></div>' +
         '<div><div class="grp" style="margin-top:0">UĐI KODOM</div><input id="pkcode" class="fld" maxlength="6" placeholder="kod, npr. K7M2QX" aria-label="Kod čopora" autocomplete="off" autocapitalize="characters" value="' + c.esc(ST.code) + '"><button class="cta' + (ST.busy ? ' busy' : '') + '" data-act="pkjoin">' + (ST.busy ? 'SAMO TREN…' : 'UĐI') + '</button><p class="mute pk-p">Kod ti šalje neko ko je već u čoporu.</p></div></div>' + topHtml(c);
     }
     var seats = ''; for (var i = d.members.length; i < 5; i++) seats += '<button class="pk-m free" data-act="pkshare"><span class="pk-f"><i>+</i></span><b>Slobodno</b><small>pozovi kodom</small><em>POZOVI</em></button>';
@@ -100,6 +101,19 @@
       topHtml(c) + '<div class="grp">IZLAZAK</div><div class="row"><div>Napusti čopor<small>' + (ST.leave ? 'tvoje želje i dolasci se brišu iz čopora' : 'možeš kasnije da uđeš u drugi ili napraviš svoj') + '</small></div><button class="btn sm' + (ST.leave ? ' danger' : '') + '" data-act="pkleave">' + (ST.leave ? 'POTVRDI' : 'NAPUSTI') + '</button></div>';
     return h;
   }
+  // poziv: ko dodje linkom vidi u koji copor ulazi (ime i broj clanova), pre forme i pre naloga
+  function peek(c) {
+    if (!ST.code || ST.peekFor === ST.code) return; ST.peekFor = ST.code; ST.peek = null;
+    var go = function (sb) { if (!sb) return; sb.rpc('pack_peek', { p_code: ST.code }).then(function (r) { var d = r && !r.error && r.data; if (Array.isArray(d)) d = d[0]; ST.peek = d && d.name ? d : false; if (location.hash === '#pack') c.rerender(); }, function () { ST.peek = false; }); };
+    if (c.sb) go(c.sb); else if (c.loadSb) c.loadSb().then(go, function () {});
+  }
+  function inviteHtml(c) {
+    if (!ST.code || ST.data) return ''; peek(c);
+    var p = ST.peek, full = p && p.n >= 5;
+    return '<div class="pk-inv"><small>POZVAN SI U ČOPOR</small><b>' + (p ? c.esc(p.name) : 'KOD ' + c.esc(ST.code)) + '</b><p>' + (p ? p.n + (p.n === 1 ? ' član' : p.n < 5 ? ' člana' : ' članova') + (full ? ' · čopor je pun' : ' · ima mesta za tebe') : p === false ? 'Kod trenutno ne možemo da proverimo.' : 'Proveravam kod…') + '</p>' +
+      (c.guest ? '<a class="cta" href="#account">NAPRAVI NALOG I UĐI</a>' : '<button class="cta' + (ST.busy ? ' busy' : '') + '" data-act="pkjoin"' + (full ? ' disabled' : '') + '>' + (ST.busy ? 'SAMO TREN…' : 'UĐI U ČOPOR') + '</button>') +
+      '<button class="btn" data-act="pkskip">NE SADA</button></div>';
+  }
   function topHtml(c) {
     var t = ST.top; if (!t || !t.length) return '';
     return '<div class="grp">ČOPORI NA VRHU</div><div class="list">' + t.slice(0, 5).map(function (p, i) { return '<div class="row pk-top"><span class="bn">' + (i + 1) + '</span><div style="min-width:0;flex:1"><span class="clip">' + c.esc(p.name) + '</span><small>' + p.n + ' članova · niz ' + p.streak + '</small></div><b>' + c.rsd(p.total) + '</b></div>'; }).join('') + '</div>';
@@ -110,13 +124,14 @@
       ST.busy = false; var m = err(r);
       if (m) { if (MISSING.test(m)) ST.off = true; else ST.msg = human(m); }
       else if (name === 'pack_leave') { ST.data = null; ST.leave = false; c.toast('Napustio si čopor'); }
-      else { take(c, r); ST.code = ''; c.toast(name === 'pack_create' ? 'Čopor je napravljen' : 'Ušao si u čopor'); touch(c, true); }
+      else { take(c, r); ST.code = ''; try { localStorage.removeItem('ulov.inv'); } catch (e3) {} c.toast(name === 'pack_create' ? 'Čopor je napravljen' : 'Ušao si u čopor'); touch(c, true); }
       c.rerender();
     }, function () { ST.busy = false; ST.msg = 'Nema veze sa serverom.'; c.rerender(); });
   }
   function act(a, id, c) {
     if (a === 'pkcreate') { var n = document.getElementById('pkname'); run(c, 'pack_create', { p_name: n ? n.value : '' }); return true; }
-    if (a === 'pkjoin') { var k = document.getElementById('pkcode'); ST.code = k ? k.value.trim().toUpperCase() : ST.code; run(c, 'pack_join', { p_code: ST.code }); return true; }
+    if (a === 'pkjoin') { var k = document.getElementById('pkcode'); if (k && k.value.trim()) ST.code = k.value.trim().toUpperCase(); run(c, 'pack_join', { p_code: ST.code }); return true; }
+    if (a === 'pkskip') { ST.code = ''; ST.peek = null; ST.peekFor = ''; try { localStorage.removeItem('ulov.inv'); } catch (e) {} c.rerender(); return true; }
     if (a === 'pkleave') { if (!ST.leave) { ST.leave = true; c.rerender(); return true; } run(c, 'pack_leave', {}); return true; }
     if (a === 'pkshare') {
       var d = ST.data; if (!d) return true;
@@ -129,6 +144,6 @@
     return false;
   }
   // link poziva (#p=KOD): pamti kod i vodi na ekran copora
-  function invite(code) { ST.code = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6); ST.leave = false; }
+  function invite(code) { ST.code = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6); ST.leave = false; try { localStorage.setItem('ulov.inv', ST.code); } catch (e) {} }
   root.ULOV_PACK = { screen: screen, act: act, hubHtml: hubHtml, seasonHtml: seasonHtml, touch: touch, invite: invite, seasonNow: seasonNow, _st: ST };
 })(typeof window !== 'undefined' ? window : globalThis);
