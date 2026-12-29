@@ -272,6 +272,19 @@
     var lvl = m && m.lvl ? m.lvl : 1, st = 0, k; if (m && m.stars) for (k in m.stars) st += m.stars[k];
     return '<a class="gstrip" href="#game"><span class="gsav">' + avatar('lisica', 44) + avatar('sova', 44) + avatar('zec', 44) + '</span><span class="gstx"><b>ČOPOR · NIVO ' + lvl + '</b><small>' + (st ? st + ' zvezdica · nastavi gde si stao' : 'igra u ULOV-u · spoji tri iste') + '</small></span><span class="pill">IGRAJ</span></a>';
   }
+  // stanje citanja po radnjama: kad je koja poslednji put procitana i da li su podaci svezi
+  function status() {
+    var ids = Object.keys(S.data.stores), now = Date.now(), bad = 0;
+    var rows = ids.map(function (id) {
+      var st = S.data.stores[id], age = now - (st.updated || 0), old = st.stale || st.blocked || age > 9 * 3600e3, n = (st.counts.m || 0) + (st.counts.z || 0); if (old) bad++;
+      var tag = st.blocked ? 'BLOKIRANO' : old ? 'STARI PODACI' : 'SVEŽE';
+      return '<div class="row strow"><div style="min-width:0"><span class="clip">' + esc(st.name) + '</span><small>' + rsd(n) + ' artikala' + (st.counts.m != null && st.counts.z != null ? ' · m ' + rsd(st.counts.m) + ' · ž ' + rsd(st.counts.z) : '') + (st.inStore ? ' · samo u radnji' : '') + '</small></div><div class="stend"><b>' + ago(st.updated) + '</b><span class="wtag' + (old ? ' warn' : '') + '">' + tag + '</span></div></div>';
+    }).join('');
+    var tot = 0; ids.forEach(function (id) { var c = S.data.stores[id].counts; tot += (c.m || 0) + (c.z || 0); });
+    return top('STANJE RADNJI', 'provera ide na svaka tri sata') +
+      '<div class="sum3"><div><small>RADNJI</small><b>' + ids.length + '</b></div><div><small>ZASTARELO</small><b>' + bad + '</b></div><div class="on"><small>ARTIKALA</small><b>' + rsd(tot) + '</b></div></div>' +
+      '<div class="list">' + rows + '</div><p class="mute" style="font-size:12px">Ako radnja odbije čitanje, u aplikaciji ostaju poslednji dobri podaci i ovde piše da su stari.</p>';
+  }
   function saved() {
     var arr = Object.keys(S.saved).map(byId).filter(Boolean);
     var sv = 0, mx = 0; arr.forEach(function (it) { sv += Math.max(0, (it.old || it.price) - it.price); mx = Math.max(mx, it.off || 0); });
@@ -342,7 +355,7 @@
       var on = !P.catsOff[u[0]];
       return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
     }).join('') + '</div>';
-    var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><div class="row"><div>Poslednja provera cena<small>ide na svaka tri sata</small></div><b>' + ago(S.data.updated) + '</b></div>' +
+    var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><a class="row" href="#status"><div>Poslednja provera cena<small>ide na svaka tri sata · vidi stanje po radnjama</small></div><b>' + ago(S.data.updated) + '</b></a>' +
       pushRow() + '</div>';
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +
@@ -383,8 +396,10 @@
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
+    else if (h === 'status') { tab = 'settings'; html = status(); }
     else if (h === 'game') { tab = 'game'; html = hub(); loadGameBoard(); }
     else html = home();
+    if (h === '' || h === 'best' || h === 'new') { try { localStorage.setItem('ulov.gift', new Date().toDateString()); } catch (e) {} }   // pogledana snizenja: igra jednom dnevno dopuni zivote
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
       ['saved', 'saved', 'SAČUVANO', '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'],

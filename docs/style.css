@@ -523,3 +523,7 @@ a.chip{display:inline-flex;align-items:center;color:var(--ink)}
 @media (min-width:768px){.cats .cat{flex-basis:28%}}
 @media (min-width:1200px){.cats .cat{flex-basis:240px;min-height:100px}}
 .gstrip{margin-bottom:26px}
+
+/* stanje radnji */
+.strow{gap:12px}.stend{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.stend b{font-size:13px;white-space:nowrap}
+.stend .wtag{margin:0;align-self:flex-end}.wtag.warn{background:var(--warn)}
