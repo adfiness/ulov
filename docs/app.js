@@ -40,6 +40,7 @@
   }
   function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'dj'); }
   function storeName(id) { return (S.data.stores[id] && S.data.stores[id].name) || id; }
+  function inStore(id) { return !!(S.data.stores[id] && S.data.stores[id].inStore); }
   function catLabel(it) { return (UC[it.cat] || { label: it.cat }).label; }
   function isNew(it) { return (it.changedAt || 0) > (S.prevVisit || (Date.now() - 864e5)); }
   function mySizes(it) {
@@ -124,7 +125,7 @@
       '<button class="ib heart' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '" aria-label="Sačuvaj artikal">' + HEART + '</button>' +
       '<button class="ib hide" data-act="hide" data-id="' + esc(it.id) + '" aria-label="Sakrij artikal">' + XICON + '</button></div>' +
       '<div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD' + (it.old > it.price ? '<s>' + rsd(it.old) + '</s>' : '') + '</div>' +
-      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + '</span>' + (n[0] ? ' · ' + esc(n[0]) : '') + '</div></div>';
+      '<div class="nt ' + n[1] + '"><span class="sn">' + esc(storeName(it.store).toUpperCase()) + (inStore(it.store) ? ' · U RADNJI' : '') + '</span>' + (n[0] ? ' · ' + esc(n[0]) : '') + '</div></div>';
   }
   function grid(items) {
     var more = items.length > 120;
@@ -229,7 +230,7 @@
     if (it.ulov) labels.push('DOBAR ULOV');
     if (it.old > it.price) labels.push('ušteda ' + rsd(it.old - it.price) + ' RSD');
     var want = P.sizes[it.group] || [];
-    var sizes = (it.sizes || []).length ? '<div class="grp" style="margin-top:0">DOSTUPNE VELIČINE · ' + ago(S.data.updated) + '</div><div class="pick" style="margin-bottom:14px">' +
+    var sizes = (it.sizes || []).length ? '<div class="grp" style="margin-top:0">' + (inStore(it.store) ? 'VELIČINE MODELA · stanje proveri u radnji' : 'DOSTUPNE VELIČINE · ' + ago(S.data.updated)) + '</div><div class="pick" style="margin-bottom:14px">' +
       it.sizes.map(function (s) { return '<span class="sz' + (want.indexOf(s) >= 0 ? ' on' : '') + '">' + esc(s) + '</span>'; }).join('') + '</div>' : '';
     return '<div class="item"><div class="ph stripes">' + imgBig(it) + '<a class="bk" href="javascript:history.back()" aria-label="Nazad">' + BACK + '</a>' +
       (it.off > 0 ? '<span class="off">−' + it.off + '%</span>' : '') + '<span class="st">' + esc(storeName(it.store).toUpperCase()) + '</span></div>' +
@@ -237,7 +238,8 @@
       '<div class="big">' + rsd(it.price) + ' RSD' + (it.old > it.price ? '<s>' + rsd(it.old) + ' RSD</s>' : '') + '</div><div class="lab lime">' + esc(labels.join(' · ')) + '</div>' +
       (gone ? '<div class="row"><div>Više nije na listi sniženja<small>cena iznad je poslednja koju smo videli</small></div></div>' : sizes) +
       '<div class="row"><label for="tgt">Prati cenu<small>označi kad padne na ovu cenu ili niže</small></label><input id="tgt" inputmode="numeric" placeholder="RSD" data-id="' + esc(it.id) + '" value="' + (S.watch[it.id] || '') + '"></div>' +
-      '<a class="cta" href="' + esc(it.url) + '" target="_blank" rel="noopener">KUPI NA ' + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
+      (inStore(it.store) ? '<div class="row warn" style="margin-top:0"><div>Kupuje se samo u radnji<small>' + esc(storeName(it.store)) + ' nema online prodaju. Cena je sa njihovog sajta, a da li ima tvoje veličine proveri u radnji.</small></div></div>' : '') +
+      '<a class="cta" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + (inStore(it.store) ? 'POGLEDAJ NA ' : 'KUPI NA ') + esc(storeName(it.store).toUpperCase()) + ' ↗</a>' +
       '<div class="three"><button class="btn' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '">' + (S.saved[it.id] ? 'SAČUVANO' : 'SAČUVAJ') + '</button><button class="btn" data-act="share" data-id="' + esc(it.id) + '">PODELI</button><button class="btn" data-act="hide" data-id="' + esc(it.id) + '" data-back="1">SAKRIJ</button></div>' +
       (gone ? '' : details(it) + priceHist(it)) + '</div></div>';
   }
@@ -289,7 +291,7 @@
     h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + ids.map(function (id) {
       var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0, offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
       return '<div class="row srow' + (sel ? ' sel' : '') + '"><button class="spick" data-act="storesel" data-id="' + esc(id) + '" aria-expanded="' + sel + '"><b>' + esc(storeName(id)) + '</b><small>' +
-        (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala') + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id) + '</div>' +
+        (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala' + (r.inStore ? ' · samo u radnji' : '')) + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id) + '</div>' +
         (sel ? storeDetail(id, 'm') : '');
     }).join('') + '</div>';
     if ((S.data.planned || []).length) h += '<div class="grp">USKORO</div><div class="list">' + S.data.planned.map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>';

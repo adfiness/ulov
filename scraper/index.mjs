@@ -11,7 +11,7 @@ for (const [id, s] of Object.entries(CFG.stores)) {
   if (!s.enabled) continue;
   let m; try { m = JSON.parse(fs.readFileSync(path.join(DATA, `${id}.meta.json`), 'utf8')); } catch { continue; }
   if (!m.updated) continue;
-  stores[id] = { name: s.name, kind: s.kind || '', profiles: m.profiles, counts: m.counts, updated: m.updated, stale: !!m.stale, blocked: !!m.blocked };
+  stores[id] = { name: s.name, kind: s.kind || '', profiles: m.profiles, counts: m.counts, updated: m.updated, stale: !!m.stale, blocked: !!m.blocked, inStore: !!s.inStore };
   cats = cats.concat(m.cats); updated = Math.max(updated, m.updated);
 }
 fs.writeFileSync(path.join(DATA, 'index.json'), JSON.stringify({ v: 3, updated, stores, planned: CFG.planned || [], cats }));

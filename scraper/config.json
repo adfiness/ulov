@@ -470,7 +470,7 @@
       "name": "New Yorker",
       "engine": "ny",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "delayMs": 1500,
       "sections": [
         {
@@ -481,7 +481,8 @@
           "profile": "z",
           "url": "https://www.newyorker.de/rs/products/?gender=FEMALE&custom=sale"
         }
-      ]
+      ],
+      "inStore": true
     }
   },
   "planned": [
