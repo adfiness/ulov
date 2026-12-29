@@ -109,8 +109,7 @@ export default async function scrapeDeichmann(ctx, storeId, store, cfg, log) {
       if (!items.has(it.id)) items.set(it.id, it);
     }
     log(`  ${sec.url.split('/c/')[1]}: snizenih ${local.size}, obuce bez velicine ${noSize}, neuspelih poziva po velicini ${sizeFail}`);
-    // ako je mnogo prolaza po velicini palo, velicine su nepotpune: bolje zadrzati stare podatke
-    if (sizeFail > sizeVals.length / 3) blocked = blocked || false, items.size && log('  upozorenje: velicine su nepotpune');
+    if (sizeFail > sizeVals.length / 3) log('  upozorenje: velicine su nepotpune');
   }
   await page.close();
   log(`${store.name}: ${pages} poziva, ${items.size} artikala (liste prijavljuju ${expected})`);
