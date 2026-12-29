@@ -349,7 +349,7 @@
     else if (h === 'settings') { tab = 'settings'; html = settings(); }
     else if (h === 'account') { tab = 'settings'; html = account(); }
     else if (h === 'stores') { tab = 'settings'; html = stores(); }
-    else if (h === 'game') { tab = 'game'; html = game(); loadDayBoard(); }
+    else if (h === 'game') { tab = 'game'; html = hub(); }
     else html = home();
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
@@ -586,7 +586,7 @@
         '';
     }
     if (A.msg) h += '<div class="row warn" role="status"><div>' + esc(A.msg) + '</div></div>';
-    h += '<a class="cta end" href="#game">IGRAJ: OUTFIT DANA →</a></div></div>';
+    h += '<a class="cta end" href="#game">IGRAJ: ČOPOR →</a></div></div>';
     return h;
   }
 
@@ -660,6 +660,26 @@
       .then(function (r) { DB = r.error ? [] : (r.data || []); if (location.hash === '#game') rerender(); }, function () { DB = []; });
   }
   function dayLabel(d) { var p = String(d).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' : ''; }
+  /* igra Copor (spoji tri) zivi na svojoj stranici igra/; ovde je samo ulaz u nju */
+  function hub() {
+    var m = null; try { m = JSON.parse(localStorage.getItem('ulov.m3') || 'null'); } catch (e) {}
+    m = m && m.lvl ? m : { lvl: 1, stars: {}, best: {} };
+    var tot = 0, st = 0, k; for (k in m.best) tot += m.best[k]; for (k in m.stars) st += m.stars[k];
+    var h = top('ČOPOR', 'spoji tri · 80 nivoa · rang lista');
+    h += '<a class="cta" href="igra/" style="margin-top:0">IGRAJ NIVO ' + m.lvl + ' →</a>';
+    h += '<div class="cols gcols"><div><div class="grp">TVOJA IGRA</div><div class="list">' +
+      '<div class="row"><div>Bodovi<small>zbir najboljih rezultata po nivoima</small></div><b class="lime">' + rsd(tot) + '</b></div>' +
+      '<div class="row"><div>Zvezdice<small>do tri po nivou, za poteze koji ostanu</small></div><b>' + st + '</b></div>' +
+      '<div class="row"><div>Sledeći nivo<small>ispuni cilj pre poslednjeg poteza</small></div><b>' + m.lvl + '</b></div>' +
+      (A.user ? '<div class="row"><div>Tvoji poeni<small>prvi pređen nivo u danu donosi 20</small></div><b class="lime">' + (W.points || 0) + '</b></div>'
+        : '<a class="row lock" href="#account"><div>Rang lista<small>samo za prijavljene igrače</small></div><span class="pill">NALOG</span></a>') +
+      '</div></div><div><div class="grp">KAKO SE IGRA</div><div class="list">' +
+      '<div class="row"><div>Spoji tri iste<small>prevuci figuru na susedno polje</small></div></div>' +
+      '<div class="row"><div>Četiri u nizu prave strelu<small>čisti ceo red ili kolonu</small></div></div>' +
+      '<div class="row"><div>Ugao ili T pravi bombu<small>čisti polja oko sebe</small></div></div>' +
+      '<div class="row"><div>Pet u nizu pravi ULOV<small>čisti sve figure jedne vrste</small></div></div></div></div></div>';
+    return h;
+  }
   function game() {
     if (!D) { loadDaily().then(function () { if (location.hash === '#game') rerender(); }); return top('OUTFIT DANA', 'učitavam današnji zadatak') + empty('SAMO TREN', 'Učitavam današnji zadatak…'); }
     var z = dz();
