@@ -170,6 +170,15 @@ end $$;
 revoke all on function public.pack_touch(jsonb) from public, anon;
 grant execute on function public.pack_touch(jsonb) to authenticated;
 
+-- poziv: ime i broj clanova po kodu, da pozvani vidi gde ulazi pre nego sto napravi nalog (bez ikakvih podataka o clanovima)
+create or replace function public.pack_peek(p_code text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('name', p.name, 'n', (select count(*) from public.pack_members m where m.pack_id = p.id)::int)
+  from public.packs p where p.code = upper(btrim(coalesce(p_code, '')))
+$$;
+revoke all on function public.pack_peek(text) from public;
+grant execute on function public.pack_peek(text) to anon, authenticated;
+
 -- rang lista copora: zbir bodova clanova; vidi je svako (samo ime, broj clanova, zbir i niz)
 create or replace function public.pack_top()
 returns jsonb language sql stable security definer set search_path = '' as $$
@@ -227,5 +236,22 @@ begin
 end $$;
 revoke all on function public.season_claim() from public, anon;
 grant execute on function public.season_claim() to authenticated;
+
+-- -------------------------------------------------------------------------------------
+-- BROJKE ZA VLASNIKA (samo u SQL Editoru: korisnici nemaju nikakvo pravo na ovaj pogled)
+--   select * from public.ulov_brojke order by dan desc limit 30;
+-- aktivni = naloga koji su tog dana dosli; novi = prvi dolazak ikad; vratili_sutra / vratili_7 = od novih tog dana,
+-- koliko ih je doslo i sutradan, odnosno izmedju 7. i 9. dana.
+-- -------------------------------------------------------------------------------------
+create or replace view public.ulov_brojke with (security_invoker = true) as
+with v as (select user_id, day from public.ledger where kind = 'visit'),
+     f as (select user_id, min(day) as d0 from v group by user_id)
+select d.day as dan,
+       count(distinct d.user_id)::int as aktivni,
+       count(distinct d.user_id) filter (where f.d0 = d.day)::int as novi,
+       count(distinct d.user_id) filter (where f.d0 = d.day and exists (select 1 from v x where x.user_id = d.user_id and x.day = d.day + 1))::int as vratili_sutra,
+       count(distinct d.user_id) filter (where f.d0 = d.day and exists (select 1 from v x where x.user_id = d.user_id and x.day between d.day + 7 and d.day + 9))::int as vratili_7
+from v d join f on f.user_id = d.user_id group by d.day;
+revoke all on public.ulov_brojke from public, anon, authenticated;
 
 commit;
