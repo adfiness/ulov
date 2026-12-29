@@ -26,21 +26,23 @@ for (const url of urls) {
         while (e && depth < 7) {
           if (e.querySelector('a[href]') && priceRe.test(e.innerText || '')) {
             const key = e.tagName + '.' + (typeof e.className === 'string' ? e.className.trim().split(/\s+/).slice(0, 3).join('.') : '');
-            const c = cands.get(key) || { n: 0, html: e.outerHTML.replace(/\s+/g, ' ').replace(/onclick="[^"]*"/g, '').replace(/ (srcset|sizes|style|data-srcset)="[^"]*"/g, '').slice(0, 2400), text: txt(e).slice(0, 160) };
+            const c = cands.get(key) || { n: 0, html: e.outerHTML.replace(/\s+/g, ' ').replace(/onclick="[^"]*"/g, '').replace(/ (srcset|sizes|style|data-srcset)="[^"]*"/g, '').slice(0, 2400), text: txt(e).slice(0, 460) };
             c.n++; cands.set(key, c); break;
           }
           e = e.parentElement; depth++;
         }
       }
+      const gender = [...new Set([...document.querySelectorAll('a[href]')].filter((a) => /mu[sš]k|[zž]en/i.test(txt(a).slice(0, 30) + a.getAttribute('href'))).map((a) => a.href))].slice(0, 25);
       const top = [...cands].sort((a, b) => b[1].n - a[1].n).slice(0, 2);
       const sizeUi = [...document.querySelectorAll('button,label,a,span,div')].filter((e) => /^(veli[cč]in[ae]|size)$/i.test(txt(e))).slice(0, 2).map((e) => e.tagName + '.' + String(e.className).slice(0, 40));
       const filt = [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => /velic|size|filter|page|strana|\/s\//i.test(h)))].slice(0, 14);
       const sizeInputs = [...document.querySelectorAll('input[type=checkbox],input[type=radio]')].filter((c) => /siz|veli/i.test((c.name || '') + (c.id || '') + (c.className || ''))).slice(0, 10).map((c) => (c.name || '') + '=' + (c.value || '') + '#' + (c.id || ''));
-      return { filt, sizeInputs, title: document.title.slice(0, 70), articles: document.querySelectorAll('article').length, htmlLen: document.documentElement.outerHTML.length,
+      return { gender, filt, sizeInputs, title: document.title.slice(0, 70), articles: document.querySelectorAll('article').length, htmlLen: document.documentElement.outerHTML.length,
         bodyStart: txt(document.body).slice(0, 200), links: Object.entries(links).slice(0, 22).map(([h, t]) => t + ' -> ' + h.slice(0, 110)), cards: top, sizeUi };
     });
     console.log(`RECON ${url}\n  status ${resp && resp.status()} final ${page.url()}\n  title "${info.title}" articles ${info.articles} html ${info.htmlLen} sizeUi ${JSON.stringify(info.sizeUi)}\n  body: ${info.bodyStart}`);
     for (const l of info.links) console.log('  LINK ' + l);
+    console.log('  GENDER ' + info.gender.join(' | '));
     console.log('  FILT ' + info.filt.join(' | '));
     console.log('  SIZEINPUTS ' + info.sizeInputs.join(' | '));
     for (const [k, c] of info.cards) console.log(`  CARD x${c.n} ${k}\n    text: ${c.text}\n    html: ${c.html}`);
