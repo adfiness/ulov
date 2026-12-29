@@ -713,6 +713,97 @@
           ]
         }
       ]
+    },
+    "deichmann": {
+      "name": "Deichmann",
+      "engine": "deichmann",
+      "kind": "obuca",
+      "enabled": true,
+      "delayMs": 1500,
+      "sections": [
+        {
+          "profile": "m",
+          "url": "https://www.deichmann.com/sr-rs/c/muskarci/snizenje-599"
+        },
+        {
+          "profile": "z",
+          "url": "https://www.deichmann.com/sr-rs/c/zene/snizenje-567"
+        }
+      ],
+      "perPage": 72
+    },
+    "tomtailor": {
+      "name": "Tom Tailor",
+      "engine": "tomtailor",
+      "kind": "moda",
+      "enabled": true,
+      "origin": "https://www.tom-tailor.rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "path": "sale/sale-muskarci-all"
+        },
+        {
+          "profile": "z",
+          "path": "sale/sale-zene-all"
+        }
+      ]
+    },
+    "ccc": {
+      "name": "CCC",
+      "engine": "ccc",
+      "kind": "obuca",
+      "enabled": true,
+      "origin": "https://ccc.eu/rs",
+      "delayMs": 1300,
+      "sections": [
+        {
+          "profile": "m",
+          "listing": "muskarci/medusezonski-popusti"
+        },
+        {
+          "profile": "z",
+          "listing": "zene/medusezonski-popusti"
+        }
+      ]
+    },
+    "calliope": {
+      "name": "Calliope",
+      "engine": "shopalg",
+      "kind": "moda",
+      "enabled": true,
+      "base": "https://www.calliope.style/sr-rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "collection": "распродаја-мушке-одеће-2"
+        },
+        {
+          "profile": "z",
+          "collection": "распродаја-женске-одеће-2"
+        }
+      ],
+      "listDelayMs": 2500
+    },
+    "terranova": {
+      "name": "Terranova",
+      "engine": "shopalg",
+      "kind": "moda",
+      "enabled": false,
+      "base": "https://www.terranovastyle.com/sr-rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "collection": "musko-akcijska-prodaja"
+        },
+        {
+          "profile": "z",
+          "collection": "zensko-akcijska-prodaja"
+        }
+      ]
     }
   },
   "planned": [
