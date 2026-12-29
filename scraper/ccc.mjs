@@ -72,7 +72,7 @@ export default async function scrapeCcc(ctx, storeId, store, cfg, log) {
         const ct = p.categoryTree || {};
         const cat = [ct.itemCategory3, ct.itemCategory2].filter(Boolean).join(' ');
         const img = (p.photos || [])[0] || '';
-        local.set(String(p.index), { id: `${storeId}:${p.index}`, store: storeId, profile: sec.profile, cat: cat || 'obuca', name: `${p.trademark || ''} ${p.name || ''}`.trim(), url: `${origin}/sr/p/${p.slug}`, img, price, old, sizes: [], brand: p.trademark || undefined, _shoe: /cipel|obu[cć]/i.test(ct.itemCategory2 || '') });
+        local.set(String(p.index), { id: `${storeId}:${p.index}`, store: storeId, profile: sec.profile, cat: cat || 'obuca', name: `${p.trademark || ''} ${p.name || ''}`.replace(/\s+/g, ' ').trim(), url: `${origin}/sr/p/${p.slug}`, img, price, old, sizes: [], brand: p.trademark || undefined, _shoe: /cipel|obu[cć]/i.test(ct.itemCategory2 || '') });
       }
     }
     // 2) lista po velicini: koje su velicine na stanju

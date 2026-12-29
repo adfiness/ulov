@@ -3,7 +3,7 @@
 export function normSize(raw, kind) {
   let s = String(raw ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
   if (!s) return [];
-  if (/^(ONE ?SIZE|OS|UNI|UNICA|TU|JEDNA VELI[CČ]INA|UNIVERZALNA|-)$/.test(s)) return [];
+  if (/^(ONE ?SIZE|OS|OSF[AWM]|UNI|UNICA|TU|JEDNA VELI[CČ]INA|UNIVERZALNA|-)$/.test(s)) return [];
   s = s.replace(',', '.');
   const xl = s.match(/^(\d)XL$/);
   if (xl) return [+xl[1] <= 5 ? 'X'.repeat(+xl[1]) + 'L' : s];
@@ -12,6 +12,8 @@ export function normSize(raw, kind) {
   if (/^(X{0,4}S|M|L|X{1,5}L)$/.test(s)) return [s];
   const dual = s.match(/^(X{0,3}S|M|L|X{1,4}L)\s*[\/-]\s*(X{0,3}S|M|L|X{1,4}L)$/);
   if (dual) return [dual[1], dual[2]];
+  const lw = s.match(/^(X{0,3}S|M|L|X{1,4}L)\s*\/\s*\d{2}$/);
+  if (lw) return [lw[1]]; // slovna velicina / duzina nogavice
   const two = s.match(/^(\d{2})\s*[\/-]\s*(\d{2})$/);
   if (two) return kind === 'shoes' ? [two[1], two[2]] : [two[1]]; // odeca: struk/duzina
   const fr = s.match(/^(\d{2}) ?(1\/3|2\/3|1\/2)$/);
