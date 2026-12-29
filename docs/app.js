@@ -884,7 +884,7 @@
     return WR ? WR.svg(id, size, wear) : '';
   }
   /* garderoba: komadi se kupuju poenima (kupovinu i cenu proverava server), nose se na avataru svuda u portalu */
-  var OWN = store.get('own', []), WSEL = null, WBUSY = false, LOOKS = {};
+  var OWN = store.get('own', []), WSEL = null, WBUSY = false, LOOKS = {}, WTAB = 'body';
   function myWear() { return guest() || !WR ? null : WR.clean(P.wear); }
   function meAv(size) { return avatar(myAv(), size, myWear()); }
   function owns(id) { return OWN.indexOf(id) >= 0 || !!(WR && WR.free(id)); }
@@ -911,7 +911,16 @@
       var msg = []; if (d.daily) msg.push('+' + d.daily + ' dnevna nagrada · dan ' + (d.streak || 1)); if (d.levels) msg.push('+' + d.levels + ' za nove nivoe');
       if (msg.length) toast(msg.join(' · '));
       if (d.items && d.items.length) rwShow(d.items, 'OSVOJIO SI');
-      rerender();
+      rerender(); claimAvatars();
+    }, function () {});
+  }
+  // retki likovi (osvajaju se): server proverava uslove i upisuje 'av_<id>'; dok funkcije nema u bazi, nista se ne desava
+  function claimAvatars() {
+    if (!A.sb || !A.user || !WR || !WR.AVP) return;
+    A.sb.rpc('claim_avatars').then(function (r) {
+      var d = r && !r.error && r.data; if (Array.isArray(d)) d = d[0]; if (!d || typeof d !== 'object' || !Array.isArray(d.own)) return;
+      d.own.forEach(function (x) { if (WR.BY[x] && OWN.indexOf(x) < 0) OWN.push(x); }); store.set('own', OWN);
+      if (d.items && d.items.length) { rwShow(d.items, 'RETKI ULOV'); rerender(); }
     }, function () {});
   }
   // trenutak nagrade: kutija se otvori i pokaze komad na tvom liku
@@ -923,11 +932,11 @@
   function rwNext() {
     var old = document.getElementById('rw'); if (old) old.remove();
     var q = RWQ.shift(); if (!q) { pageLock(false); return; }
-    var it = WR.BY[q[0]], rr = WR.rarity(it[0]), one = WR.clean(P.wear); one[it[1]] = it[0];
+    var it = WR.BY[q[0]], isAv = it[1] === 'av', rr = isAv ? 4 : WR.rarity(it[0]), one = WR.clean(P.wear); if (!isAv) one[it[1]] = it[0];
     var el = document.createElement('div'); el.id = 'rw'; el.className = 'r' + rr;
-    el.innerHTML = '<div class="rw-bg"></div><div class="rw-c" role="dialog" aria-modal="true" aria-label="Novi komad"><div class="rw-k">' + esc(q[1] || 'NOVI KOMAD') + '</div><div class="rw-box"><i class="rw-lid" aria-hidden="true"></i><i class="rw-ray" aria-hidden="true"></i><div class="rw-av">' + figure(myAv(), one, { cls: 'jump', w: 200 }) + '</div></div>' +
+    el.innerHTML = '<div class="rw-bg"></div><div class="rw-c" role="dialog" aria-modal="true" aria-label="Novi komad"><div class="rw-k">' + esc(q[1] || 'NOVI KOMAD') + '</div><div class="rw-box"><i class="rw-lid" aria-hidden="true"></i><i class="rw-ray" aria-hidden="true"></i><div class="rw-av">' + figure(isAv ? it[6].av : myAv(), one, { cls: 'jump', w: 200 }) + '</div></div>' +
       '<span class="rar r' + rr + '">' + WR.RAR[rr] + '</span><b class="rw-n">' + esc(it[2]) + '</b><p>' + (it[5] ? 'Ovaj komad se ne kupuje, osvaja se: ' + esc(WR.source(it[0])) + '.' : 'Komad je u tvojoj garderobi.') + '</p>' +
-      '<div class="rw-a"><button class="btn" data-act="rwclose">' + (RWQ.length ? 'SLEDEĆI' : 'ZATVORI') + '</button><button class="cta" data-act="rwwear" data-id="' + it[0] + '">' + (WR.clean(P.wear)[it[1]] === it[0] ? 'NOSIŠ GA' : 'OBUCI') + '</button></div></div>';
+      '<div class="rw-a"><button class="btn" data-act="rwclose">' + (RWQ.length ? 'SLEDEĆI' : 'ZATVORI') + '</button><button class="cta" data-act="rwwear" data-id="' + it[0] + '">' + (isAv ? 'POSTAVI' : it[1] === 'pose' ? 'IZABERI' : WR.clean(P.wear)[it[1]] === it[0] ? 'NOSIŠ GA' : 'OBUCI') + '</button></div></div>';
     document.body.appendChild(el); pageLock(true); el.offsetWidth; el.classList.add('on');
   }
   function streakStrip() {
@@ -952,7 +961,10 @@
     var p = A.prof || { avatar: 'lisica' }, g = guest(), av = p.avatar || 'lisica', wear = g ? {} : WR.clean(P.wear);
     var sel = WSEL && WR.BY[WSEL] ? WR.BY[WSEL] : null, look = {}; for (var k in wear) look[k] = wear[k];
     if (sel) look[sel[1]] = sel[0];
-    var nOwn = WR.ITEMS.filter(function (i) { return owns(i[0]); }).length, rr = sel ? WR.rarity(sel[0]) : -1;
+    var fitsFig = function (i) { return !(i[6] && i[6].only && i[6].only !== myFig()); }, ALL = WR.ITEMS.filter(fitsFig);
+    if (sel && !fitsFig(sel)) { sel = null; WSEL = null; delete look[k]; look = {}; for (k in wear) look[k] = wear[k]; }
+    var nOwn = ALL.filter(function (i) { return owns(i[0]); }).length, rr = sel ? WR.rarity(sel[0]) : -1;
+    var isPose = !!sel && sel[1] === 'pose', setK = WR.setOf ? WR.setOf(look, myFig()) : '';
     var h = top('GARDEROBA', 'komadi za tvog lika · kupuju se poenima ili osvajaju', 'account');
     var cta;
     if (!sel) cta = '<button class="cta" disabled>IZABERI KOMAD</button>';
@@ -964,22 +976,36 @@
     var wearing = !!sel && (wear[sel[1]] === sel[0] || (!wear[sel[1]] && WR.BASE[sel[1]] === sel[0]));
     if (sel && !g && owns(sel[0])) cta = WR.BASE[sel[1]] === sel[0] ? (wearing ? '<button class="cta" disabled>OSNOVNI KOMAD</button>' : '<button class="cta" data-act="wtoggle" data-id="' + wear[sel[1]] + '">VRATI OSNOVNO</button>') : '<button class="cta" data-act="wtoggle" data-id="' + sel[0] + '">' + (wearing ? 'SKINI' : 'OBUCI') + '</button>';
     if (sel && g && WR.free(sel[0])) cta = '<button class="cta" disabled>OSNOVNI KOMAD</button>';
+    if (isPose) cta = cta.replace('>OBUCI<', '>IZABERI<').replace('>SKINI<', '>IZABRANO<').replace('OSNOVNI KOMAD', 'OSNOVNI STAV').replace('VRATI OSNOVNO', 'OSNOVNI STAV');
     h += '<div class="cols wd"><div><div class="wf' + (sel ? ' r' + rr : '') + '"><div class="wfg">' + figure(av, look, { w: 150 }) + '</div><div class="wfi"><small>' + (sel ? 'PROBAŠ' : 'TVOJ LIK') + '</small><b>' + esc(sel ? sel[2] : (p.nick || (g ? 'Gost' : 'Lovac'))) + '</b>' +
-      '<span class="rar' + (sel ? ' r' + rr : ' none') + '">' + (sel ? WR.RAR[rr] : 'BEZ IZBORA') + '</span>' +
-      '<dl><div class="on"><dt>POENI</dt><dd>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</dd></div><div><dt>IMAŠ</dt><dd>' + nOwn + '<em> / ' + WR.ITEMS.length + '</em></dd></div><div><dt>CENA</dt><dd>' + (sel && !sel[5] && sel[3] ? sel[3] : '—') + '</dd></div></dl>' + cta + '</div>' +
+      '<span class="rar' + (sel ? ' r' + rr : setK ? ' r4' : ' none') + '">' + (sel ? WR.RAR[rr] : setK ? 'KOMPLET ' + esc(WR.LINES[setK][0]) : 'BEZ IZBORA') + '</span>' +
+      '<dl><div class="on"><dt>POENI</dt><dd>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</dd></div><div><dt>IMAŠ</dt><dd>' + nOwn + '<em> / ' + ALL.length + '</em></dd></div><div><dt>CENA</dt><dd>' + (sel && !sel[5] && sel[3] ? sel[3] : '—') + '</dd></div></dl>' + cta + '</div>' +
       '<div class="wfs">' + (g ? '<span class="mute">Figura se bira uz nalog.</span>' : '<button class="btn' + (myFig() === 'm' ? ' on' : '') + '" data-act="figset" data-id="m" aria-pressed="' + (myFig() === 'm') + '">MUŠKA FIGURA</button><button class="btn' + (myFig() === 'z' ? ' on' : '') + '" data-act="figset" data-id="z" aria-pressed="' + (myFig() === 'z') + '">ŽENSKA FIGURA</button>') + '</div>' +
       '<p class="mute">Poene dobijaš za dolazak, svaki nov nivo u igri i sačuvane artikle. Komadi su izmišljeni i ne mogu se kupiti novcem.</p></div>' + streakStrip() + '</div><div>';
-    WR.SLOTS.forEach(function (sl, si) {
-      h += '<div class="grp"' + (si ? '' : ' style="margin-top:0"') + '>' + sl[1] + '</div><div class="wdg">' + WR.ITEMS.filter(function (i) { return i[1] === sl[0] && !i[5]; }).map(function (i) { return wtile(i, av, wear); }).join('') + '</div>';
-    });
-    var nE = WR.EARN.filter(function (i) { return owns(i[0]); }).length;
-    h += '<div class="grp">OSVAJA SE · ' + nE + ' / ' + WR.EARN.length + '</div><div class="wdg">' + WR.EARN.map(function (i) { return wtile(i, av, wear); }).join('') + '</div><p class="mute" style="font-size:12px;margin:10px 0 0">Ovi komadi se ne kupuju: daju ih zone u igri Čopor, dani zaredom i rang. Po njima se vidi dokle je ko stigao.</p>';
+    // tri jezicka umesto jedne duge strane: telo, glava, ono sto se osvaja
+    var HEAD = WR.HEADSLOTS || ['bg', 'hat', 'eye', 'neck', 'bdg'], tab = WTAB === 'head' || WTAB === 'earn' ? WTAB : 'body';
+    var earnAll = WR.EARN.filter(fitsFig), nE = earnAll.filter(function (i) { return owns(i[0]); }).length;
+    var tb = function (id, t, n) { return '<button class="' + (tab === id ? 'on' : '') + '" data-act="wtab" data-id="' + id + '" role="tab" aria-selected="' + (tab === id) + '"><b>' + t + '</b><small>' + n + '</small></button>'; };
+    var cnt = function (f) { var a = ALL.filter(f); return a.filter(function (i) { return owns(i[0]); }).length + ' / ' + a.length; };
+    h += '<div class="wtabs" role="tablist">' + tb('body', 'TELO', cnt(function (i) { return !i[5] && HEAD.indexOf(i[1]) < 0; })) + tb('head', 'GLAVA', cnt(function (i) { return !i[5] && HEAD.indexOf(i[1]) >= 0; })) + tb('earn', 'OSVAJA SE', nE + ' / ' + earnAll.length) + '</div>';
+    if (tab === 'earn') {
+      h += '<div class="wdg">' + earnAll.map(function (i) { return wtile(i, av, wear); }).join('') + '</div><p class="mute" style="font-size:12px;margin:10px 0 0">Ovi komadi se ne kupuju: daju ih zone u igri Čopor, dani zaredom, rang i sezone. Po njima se vidi dokle je ko stigao.</p>';
+      if (WR.AVP && WR.AVP.length) h += '<div class="grp">RETKI ULOV · likovi koji se osvajaju</div><div class="wdg">' + WR.AVP.map(function (a) { var has = owns('av_' + a[0]); return '<a class="wdi r4' + (has ? '' : ' lock') + '" href="#account"><span class="wdv">' + avatar(a[0], 72) + '</span><b>' + esc(a[1].split(' ').pop()) + '</b><small>' + (has ? 'IMAŠ' : esc(WR.source('av_' + a[0]))) + '</small></a>'; }).join('') + '</div>';
+    } else {
+      var first = true;
+      WR.SLOTS.forEach(function (sl) {
+        if ((HEAD.indexOf(sl[0]) >= 0) !== (tab === 'head')) return;
+        var its = ALL.filter(function (i) { return i[1] === sl[0] && !i[5]; }); if (!its.length) return;
+        h += '<div class="grp"' + (first ? ' style="margin-top:12px"' : '') + '>' + sl[1] + '</div><div class="wdg">' + its.map(function (i) { return wtile(i, av, wear); }).join('') + '</div>'; first = false;
+      });
+    }
     return h + '</div></div>';
   }
   function wearAct(act, id) {
     if (act === 'rwclose') { rwNext(); return true; }
-    if (act === 'rwwear') { var ri = WR && WR.BY[id]; if (ri && owns(id)) { P.wear = WR.clean(P.wear); P.wear[ri[1]] = id; savePrefs(); pubLook(); } rwNext(); return true; }
+    if (act === 'rwwear') { var ri = WR && WR.BY[id]; if (ri && ri[1] === 'av' && owns(id)) { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = ri[6].av; store.set('profile', A.prof); push(); } else if (ri && owns(id)) { P.wear = WR.clean(P.wear); P.wear[ri[1]] = id; savePrefs(); pubLook(); } rwNext(); return true; }
     if (act === 'wsel') { WSEL = WSEL === id ? null : id; if (WSEL) dqHit('garderoba'); return true; }
+    if (act === 'wtab') { WTAB = id; WSEL = null; return true; }
     if (act === 'figset') { P.fig = id === 'z' ? 'z' : 'm'; savePrefs(); return true; }
     if (act === 'wtoggle') { var it = WR && WR.BY[id]; if (!it || !owns(id)) return true; P.wear = WR.clean(P.wear); if (P.wear[it[1]] === id) delete P.wear[it[1]]; else P.wear[it[1]] = id; savePrefs(); pubLook(); return true; }
     if (act === 'wbuy') {
@@ -1174,9 +1200,12 @@
         ['game', 'IGRA ČOPOR', 'nivo ' + m[0] + ' · ' + m[1] + ' zvezdica'],
         ['settings', 'PODEŠAVANJA', 'veličine, radnje, obaveštenja']].map(function (x) { return '<a class="pfe" href="#' + x[0] + '"><b>' + x[1] + (x[3] ? '<i class="dot" aria-label="novo"></i>' : '') + '</b><small>' + x[2] + '</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>'; }).join('') + '</div>' +
       '<div class="cols acc"><div>';
-    var avs = '<div class="avgrid">' + AV.map(function (a) {
+    var avs = '<div class="avgrid' + (WR && WR.AVP && WR.AVP.length === 4 ? ' av16' : '') + '">' + AV.map(function (a) {
       return '<button class="avb' + (myAv() === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 64) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + (WR && WR.AVP ? WR.AVP.map(function (a) {
+      var has = owns('av_' + a[0]);
+      return '<button class="avb prem' + (myAv() === a[0] ? ' on' : '') + (has ? '' : ' lock') + '" data-act="' + (has ? 'avatar' : 'avlock') + '" data-id="' + a[0] + '" aria-label="' + esc(a[1]) + (has ? '' : ', osvaja se: ' + esc(WR.source('av_' + a[0]))) + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 64) + (has ? '' : '<svg class="lk" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="3" y="10" width="16" height="11" fill="currentColor"/></svg>') + '</button>';
+    }).join('') : '') + '</div>';
     if (g) {
       h += '<div class="grp" style="margin-top:0">TVOJ LOVAC</div>' + avs + dqBlock() + '</div><div>';
     } else {
@@ -1301,7 +1330,8 @@
     return h;
   }
   function accountAct(act, id) {
-    if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
+    if (act === 'avlock') { toast('Retki ulov · osvaja se: ' + (WR ? WR.source('av_' + id) : '')); return true; }
+    if (act === 'avatar') { if (WR && WR.BY['av_' + id] && !owns('av_' + id)) return true; A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
     if (act === 'othermail') { A.step = ''; A.code = ''; A.msg = ''; return true; }
     if (act === 'login' || act === 'signup' || act === 'sendlink') {
       var ee = document.getElementById('email'), em = String((ee && ee.value) || A.email || '').trim().toLowerCase(), pe = document.getElementById('pass'), pw = pe ? pe.value : (A.pass || '');

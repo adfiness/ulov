@@ -1166,3 +1166,16 @@ body.nonav #app{padding-bottom:calc(var(--sb) + 8px)}
 .emact .btn{display:flex;align-items:center;justify-content:center;width:100%;padding:0 8px;color:var(--ink)}
 .grid.sug{margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){#qpop{transition:none}}
+/* garderoba: jezicci; retki likovi u biracu */
+.wtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0}
+.wtabs button{min-width:0;height:52px;padding:0 4px;border:0;border-bottom:3px solid var(--line2);background:var(--panel);color:var(--mute);text-align:center}
+.wtabs b{display:block;font:700 12px/1.3 var(--body);letter-spacing:.1em;white-space:nowrap}
+.wtabs small{display:block;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wtabs button.on{border-bottom-color:var(--lime);color:var(--ink);background-image:linear-gradient(180deg,rgba(200,255,46,.08),transparent)}
+.wtabs button.on small{color:var(--lime)}
+@media (max-width:1199px){.cols.wd>div+div{margin-top:18px}}
+a.wdi{display:block;text-decoration:none}
+.avb.lock{opacity:1}.avb.lock .av{filter:grayscale(1) brightness(.45)}
+.avb .lk{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;color:var(--r2);pointer-events:none}
+@media (min-width:700px) and (max-width:1199px){.avgrid.av16{grid-template-columns:repeat(8,minmax(0,1fr))}}
+a.wdi b{letter-spacing:.02em}
