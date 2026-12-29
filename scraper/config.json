@@ -453,7 +453,7 @@
       "name": "Deichmann",
       "engine": "deichmann",
       "kind": "obuca",
-      "enabled": false,
+      "enabled": true,
       "delayMs": 1500,
       "sections": [
         {
@@ -471,7 +471,7 @@
       "name": "Tom Tailor",
       "engine": "tomtailor",
       "kind": "moda",
-      "enabled": false,
+      "enabled": true,
       "origin": "https://www.tom-tailor.rs",
       "delayMs": 1200,
       "sections": [
@@ -489,7 +489,7 @@
       "name": "CCC",
       "engine": "ccc",
       "kind": "obuca",
-      "enabled": false,
+      "enabled": true,
       "origin": "https://ccc.eu/rs",
       "delayMs": 1300,
       "sections": [
@@ -500,6 +500,42 @@
         {
           "profile": "z",
           "listing": "zene/medusezonski-popusti"
+        }
+      ]
+    },
+    "calliope": {
+      "name": "Calliope",
+      "engine": "shopalg",
+      "kind": "moda",
+      "enabled": false,
+      "base": "https://www.calliope.style/sr-rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "collection": "распродаја-мушке-одеће-2"
+        },
+        {
+          "profile": "z",
+          "collection": "распродаја-женске-одеће-2"
+        }
+      ]
+    },
+    "terranova": {
+      "name": "Terranova",
+      "engine": "shopalg",
+      "kind": "moda",
+      "enabled": false,
+      "base": "https://www.terranovastyle.com/sr-rs",
+      "delayMs": 1200,
+      "sections": [
+        {
+          "profile": "m",
+          "collection": "musko-akcijska-prodaja"
+        },
+        {
+          "profile": "z",
+          "collection": "zensko-akcijska-prodaja"
         }
       ]
     }
