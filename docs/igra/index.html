@@ -67,11 +67,6 @@ a{color:inherit;text-decoration:none}
 .card .big{font-family:var(--disp);font-size:56px;line-height:1.05;color:var(--lime);margin:10px 0 2px}
 .card .glist{display:flex;justify-content:center;gap:14px;margin:16px 0 6px;flex-wrap:wrap}
 .card .acts{display:grid;gap:8px;margin-top:18px}
-.stars{display:flex;justify-content:center;gap:10px;margin:12px 0 2px}
-.stars span{width:44px;height:44px;background:#2a2a2e;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.stars span.on{background:var(--lime);animation:starin .4s cubic-bezier(.2,1.6,.3,1) both}
-.stars span.on:nth-child(2){animation-delay:.18s}.stars span.on:nth-child(3){animation-delay:.36s}
-@keyframes starin{from{transform:scale(0) rotate(-40deg)}}
 /* tabela */
 #blist{flex:1;min-height:0;overflow-y:auto;background:var(--panel)}
 .brow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
@@ -83,7 +78,7 @@ a{color:inherit;text-decoration:none}
 .brow.mine{background:#20241a}.brow.mine .bn{color:var(--lime)}
 .note{font-size:12px;color:var(--mute);line-height:1.5;margin:10px 0 0;flex:none}
 @media (min-width:700px){.scr{padding-top:28px;padding-bottom:28px}}
-@media (prefers-reduced-motion:reduce){.nd.cur,.card,.stars span.on{animation:none}}
+@media (prefers-reduced-motion:reduce){.nd.cur,.card{animation:none}}
 #mapwrap,#blist{scrollbar-width:none}#mapwrap::-webkit-scrollbar,#blist::-webkit-scrollbar{display:none}
 .praise{position:absolute;left:50%;top:38%;z-index:5;pointer-events:none;font:400 clamp(44px,13vw,84px)/1 Anton,Impact,sans-serif;letter-spacing:.03em;color:#c8ff2e;white-space:nowrap;text-shadow:4px 4px 0 #0b0b0c,-2px -2px 0 #0b0b0c,2px -2px 0 #0b0b0c,-2px 2px 0 #0b0b0c;animation:praise .95s cubic-bezier(.2,.9,.2,1) both}
 @keyframes praise{0%{transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.12) rotate(-4deg);opacity:1}70%{transform:translate(-50%,-50%) scale(1) rotate(-4deg);opacity:1}100%{transform:translate(-50%,-90%) scale(1) rotate(-4deg);opacity:0}}
@@ -95,8 +90,6 @@ a{color:inherit;text-decoration:none}
 .conf{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .conf i{position:absolute;top:-20px;animation:conf linear both}
 @keyframes conf{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(680deg)}}
-.stars span{transform:scale(0);animation:starin .45s cubic-bezier(.2,1.5,.4,1) both}.stars span:nth-child(2){animation-delay:.22s}.stars span:nth-child(3){animation-delay:.44s}
-@keyframes starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
 #stage{position:relative}
 .tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);background:#f4f4f0;color:#0b0b0c;font:700 13px/1.3 Montserrat,system-ui,sans-serif;padding:10px 14px;text-align:center;pointer-events:none;box-shadow:4px 4px 0 #c8ff2e;animation:tipin .35s ease-out both}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,10px)}}
@@ -177,6 +170,62 @@ html{background:#0e0e13;min-height:100%}
 body:before{height:100lvh;bottom:auto}
 .scr{padding-top:calc(var(--st) + 22px)}
 @supports (height:100dvh){html,body{height:100dvh}.scr{bottom:auto;height:100dvh}}
+/* kartice: dubina, jasna hijerarhija, ulazak; sve unutrasnje ploce idu od ivice do ivice sadrzaja */
+.ov{background:rgba(8,8,12,.86);animation:ovin .22s ease-out both}@keyframes ovin{from{background:rgba(8,8,12,0)}}
+.card{position:relative;background:linear-gradient(180deg,#23242d 0%,#191a21 100%);border-top:4px solid var(--zc);box-shadow:0 0 0 1px #34353f,8px 8px 0 rgba(0,0,0,.55);padding:22px 18px 18px;animation:cardin .36s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes cardin{from{transform:translateY(36px) scale(.94);opacity:0}}
+.card.warn{border-top-color:var(--warn);animation:cardin .36s cubic-bezier(.2,1.25,.3,1) both,cardsh .4s .3s ease-out}
+@keyframes cardsh{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+.kick{margin:-22px -18px 18px;padding:12px 18px 11px;border-bottom:1px solid #34353f;background:rgba(0,0,0,.24);font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1;color:var(--zc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.warn .kick{color:var(--warn)}
+.card h2{margin:0 0 6px;text-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.card>p{margin:8px 0 0}
+.lvb{width:96px;height:96px;margin:0 auto;background:var(--zc);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -8px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.45),5px 5px 0 rgba(0,0,0,.5);animation:lvbin .45s .08s cubic-bezier(.2,1.5,.3,1) both}
+@keyframes lvbin{from{transform:scale(.5) rotate(-8deg);opacity:0}}
+.lvb small{font-size:10px;font-weight:700;letter-spacing:.14em;line-height:1;margin-top:4px}.lvb b{font-family:var(--disp);font-weight:400;font-size:52px;line-height:1.08}
+.ms{display:flex;justify-content:center;gap:5px;margin-top:12px;height:16px}
+.ms i{width:16px;height:16px;background:#3a3b46;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.ms i.on{background:var(--lime)}
+.lvb+p,.ms+p{margin-top:14px}
+.card .glist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 0}
+.card .glist .goal{flex-direction:column;justify-content:center;gap:7px;padding:12px 6px 9px;background:#14151b;box-shadow:inset 0 0 0 1px #34353f,inset 0 3px 0 rgba(0,0,0,.35);animation:gin .32s cubic-bezier(.2,1.4,.3,1) both}
+.card .glist .goal:nth-child(2){animation-delay:.07s}.card .glist .goal:nth-child(3){animation-delay:.14s}
+@keyframes gin{from{transform:translateY(10px);opacity:0}}
+.card .glist .goal canvas{width:44px;height:44px;box-shadow:3px 3px 0 rgba(0,0,0,.45)}.card .glist .goal b{font-size:24px}
+.card .glist .goal.ok{opacity:.55}
+.card p.mvl{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:8px 0 0;padding:8px 10px 7px;background:#14151b;box-shadow:inset 0 0 0 1px #34353f;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1}
+.card p.mvl b{font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:.02em;color:var(--lime) !important}
+.cta{box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn{background:rgba(255,255,255,.035);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.cta,.btn,.bb,.ic{transition:transform .07s}.cta:active,.btn:active,.bb:active,.ic:active{transform:translateY(2px)}
+/* pobeda: zvezdice sedaju jedna po jedna, rezultat se odbrojava, nagrada zone je poseban dogadjaj */
+.stars{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:0 0 4px;height:76px}
+.stars span{position:relative;width:54px;height:54px;margin-top:16px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
+.stars span:nth-child(1){transform:rotate(-12deg)}.stars span:nth-child(3){transform:rotate(12deg)}
+.stars span:nth-child(2){width:72px;height:72px;margin-top:0}
+.stars span b,.stars span i{position:absolute;inset:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.stars span b{background:#32333e}.stars span i{background:linear-gradient(180deg,#e6ff8a 0%,var(--lime) 45%,#9fd414 100%);opacity:0}
+.stars span.on i{opacity:1;animation:starin .46s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes starin{0%{transform:scale(3.4) rotate(-30deg);opacity:0}55%{transform:scale(.84) rotate(0);opacity:1}78%{transform:scale(1.1)}100%{transform:scale(1)}}
+.stars span.on:after{content:"";position:absolute;inset:-4px;border:3px solid var(--lime);animation:starring .5s .2s ease-out both;pointer-events:none}
+@keyframes starring{from{transform:scale(.5);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.card .big{font-size:64px;line-height:1;margin:6px 0 4px;text-shadow:4px 4px 0 rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
+.card .big.end{animation:bigend .3s ease-out}@keyframes bigend{40%{transform:scale(1.14)}}
+.rv{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}.rv.in{opacity:1;transform:none}
+.chest{position:relative;overflow:hidden;margin:14px 0 0 !important;padding:12px 12px 11px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.5);opacity:0}
+.chest.in{opacity:1;animation:chestin .55s cubic-bezier(.2,1.5,.3,1) both}@keyframes chestin{from{transform:scale(.6);opacity:0}}
+.chest:after{content:"";position:absolute;top:-10%;bottom:-10%;left:-70px;width:44px;background:rgba(255,255,255,.6);transform:skewX(-20deg)}
+.chest.in:after{animation:shine 1s .4s ease-out both}@keyframes shine{to{left:calc(100% + 40px)}}
+.loot{display:flex;justify-content:center;gap:8px;margin:0 0 9px}
+.loot i{width:40px;height:40px;background:#0b0b0c;display:flex;align-items:center;justify-content:center;font:400 17px/1 Anton,Impact,sans-serif;font-style:normal;color:var(--lime);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.loot svg{width:22px;height:22px;fill:none;stroke:var(--lime);stroke-width:2}
+.chest.in .loot i{animation:gin .35s .3s cubic-bezier(.2,1.6,.3,1) both}.chest.in .loot i:nth-child(2){animation-delay:.42s}.chest.in .loot i:nth-child(3){animation-delay:.54s}.chest.in .loot i:nth-child(4){animation-delay:.66s}
+/* zivoti na karticama */
+.hearts{display:flex;justify-content:center;gap:8px;margin:0 0 14px}
+.hearts svg{width:30px;height:30px;fill:#3a3b46;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}.hearts svg.on{fill:#ff4d6d}
+.hearts svg.go{fill:#ff4d6d;animation:hgo 1s ease-in-out infinite}@keyframes hgo{50%{fill:#3a3b46;transform:scale(.82)}}
+.hearts svg.next{animation:hnext 1.6s ease-in-out infinite}@keyframes hnext{50%{fill:#8a3346}}
+.conf i{animation-name:conf2}@keyframes conf2{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx,0),112vh) rotate(var(--rt,680deg))}}
+@media (prefers-reduced-motion:reduce){.ov,.card,.card.warn,.lvb,.card .glist .goal,.stars span.on i,.stars span.on:after,.chest.in,.chest.in:after,.chest.in .loot i,.hearts svg{animation:none}.rv,.chest{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
@@ -280,7 +329,7 @@ body:before{height:100lvh;bottom:auto}
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.26, 'triangle', 0.12, 1, i * 0.11); }); },
     lose: function () { [392, 330, 262].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.1, 0.9, i * 0.16); }); },
     tap: function () { tone(600, 0.05, 'sine', 0.05); },
-    land: function () {}, ice: function () { tone(1900, 0.07, 'triangle', 0.04, 1.4); }, box: function () { tone(160, 0.09, 'square', 0.05, 0.6); }, lock: function () { tone(1300, 0.06, 'square', 0.03, 0.7); }, ulov: function () { tone(300, 0.4, 'sawtooth', 0.06, 4); }, count: function (i) { tone(520 * Math.pow(1.04, Math.min(30, i)), 0.06, 'triangle', 0.06); }
+    land: function () {}, star: function (i) { tone([784, 988, 1175, 1568][i] || 784, 0.2, 'triangle', 0.1, 1.02); }, chest: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.1, 1, i * 0.07); }); }, ice: function () { tone(1900, 0.07, 'triangle', 0.04, 1.4); }, box: function () { tone(160, 0.09, 'square', 0.05, 0.6); }, lock: function () { tone(1300, 0.06, 'square', 0.03, 0.7); }, ulov: function () { tone(300, 0.4, 'sawtooth', 0.06, 4); }, count: function (i) { tone(520 * Math.pow(1.04, Math.min(30, i)), 0.06, 'triangle', 0.06); }
   };
   function bump(id) { var e = document.getElementById(id); if (!e || REDUCED) return; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
   function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
@@ -861,14 +910,22 @@ body:before{height:100lvh;bottom:auto}
   function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip'; e.textContent = TIPS[n]; stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
-  function card(html) { $('card').innerHTML = html; $('ov').classList.add('on'); $('card').style.animation = 'none'; void $('card').offsetWidth; $('card').style.animation = ''; }
-  function closeCard() { $('ov').classList.remove('on'); }
+  var cardTok = 0, HEART = '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>';
+  function card(html, cls) { var c = $('card'); c.className = 'card' + (cls ? ' ' + cls : ''); c.innerHTML = html; cardTok++; $('ov').classList.add('on'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+  function closeCard() { $('ov').classList.remove('on'); cardTok++; }
+  function heartsHtml(n, mark) { var o = '<div class="hearts" aria-hidden="true">'; for (var i = 0; i < MAXL; i++) o += '<svg viewBox="0 0 24 24" class="' + (i < n ? (mark === 'lose' && i === n - 1 ? 'go' : 'on') : (mark === 'next' && i === n ? 'next' : '')) + '">' + HEART + '</svg>'; return o + '</div>'; }
+  function countUp(el, to, ms, tok) {                       // rezultat se odbrojava od nule
+    if (REDUCED || !to) { el.textContent = to; return; } var t0 = performance.now(), lastTick = 0;
+    (function step(now) { if (tok !== cardTok) return; var k = Math.min(1, (now - t0) / ms); el.textContent = Math.round(to * ease(k)); if (now - lastTick > 55 && k < 1) { lastTick = now; SFX.count(Math.round(k * 22)); } if (k < 1) requestAnimationFrame(step); else { el.classList.add('end'); SFX.star(3); } })(t0);
+  }
   function goalsHtml(def) { return '<div class="glist" id="gl"></div>'; }
   function fillGoals(def) { var gl = $('gl'); if (!gl) return; def.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); b.textContent = g.n; d.appendChild(b); gl.appendChild(d); }); }
   function intro(n) {
     var def = levelDef(n), hasIce = def.goals.some(function (g) { return g.k === 'ice'; }), hasBox = def.goals.some(function (g) { return g.k === 'box'; }), hasLock = Object.keys(def.locks).length > 0;
-    card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--mute);font-size:11px">NIVO</p><h2>' + n + '</h2><p>' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
-      '<p><b style="color:var(--ink)">' + def.moves + '</b> poteza</p><div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
+    var zi = zoneOf(n), bestSt = SAVE.stars[n] || 0, ms = ''; setZone(n);
+    if (bestSt) { ms = '<div class="ms" aria-hidden="true">'; for (var si = 0; si < 3; si++) ms += '<i class="' + (si < bestSt ? 'on' : '') + '"></i>'; ms += '</div>'; }
+    card('<div class="kick">ZONA ' + (zi + 1) + ' · ' + ZONES[zi][0] + '</div><div class="lvb"><small>NIVO</small><b>' + n + '</b></div>' + ms + '<p>' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
+      '<p class="mvl"><b>' + def.moves + '</b> poteza</p><div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
     fillGoals(def);
   }
   function winSave(score) {
@@ -881,24 +938,33 @@ body:before{height:100lvh;bottom:auto}
     return { n: n, stars: stars, prevBest: prevBest, isRec: isRec, gotChest: gotChest, gift: gift };
   }
   function winCard(w) {
-    var n = w.n, stars = w.stars, prevBest = w.prevBest, isRec = w.isRec, gift = w.gift, gotChest = w.gotChest, g0 = G;
+    var n = w.n, stars = w.stars, prevBest = w.prevBest, isRec = w.isRec, gift = w.gift, gotChest = w.gotChest, g0 = G, sc = G.score;
     SFX.win(); buzz(60);
+    // figure na tabli poskoce u talasu
+    if (!REDUCED) for (var d = 0; d < ROWS + COLS - 1; d++) (function (d) { setTimeout(function () { if (G !== g0) return; for (var r = 0; r < ROWS; r++) { var t = at(r, d - r); if (t) t.s = 1.2; } }, d * 26); })(d);
     setTimeout(function () {
       if (G !== g0) return;
       confetti();
-      card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--lime);font-size:11px">NIVO ' + n + ' · ULOVLJENO</p><div class="stars"><span class="' + (stars > 0 ? 'on' : '') + '"></span><span class="' + (stars > 1 ? 'on' : '') + '"></span><span class="' + (stars > 2 ? 'on' : '') + '"></span></div><div class="big">' + G.score + '</div><p>' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' + (gift ? '<p style="color:var(--lime);font-weight:700">' + gift + '</p>' : '') + (gotChest ? '<p class="chest"><b>ZONA ' + ZONES[zoneOf(n)][0] + ' OSVOJENA</b>nagrada +' + CHEST + ' bodova, čekić, mešanje i +5 poteza' + (n < MAXLVL ? ' · otvara se ' + ZONES[zoneOf(n + 1)][0] : '') + '</p>' : '') +
+      card('<div class="kick">NIVO ' + n + ' · ULOVLJENO</div><div class="stars"><span><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span></div><div class="big" id="w-sc">0</div><p class="rv">' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' + (gift ? '<p class="rv" style="color:var(--lime);font-weight:700">' + gift + '</p>' : '') + (gotChest ? '<p class="chest"><span class="loot" aria-hidden="true"><i>+' + CHEST + '</i><i><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></i><i>+5</i></span><b>ZONA ' + ZONES[zoneOf(n)][0] + ' OSVOJENA</b>nagrada +' + CHEST + ' bodova, čekić, mešanje i +5 poteza' + (n < MAXLVL ? ' · otvara se ' + ZONES[zoneOf(n + 1)][0] : '') + '</p>' : '') +
         '<div class="acts">' + (n < MAXLVL ? '<button class="cta" data-a="intro" data-n="' + (n + 1) + '">SLEDEĆI NIVO</button>' : '') + '<button class="btn" data-a="go" data-n="' + n + '">PONOVI</button><button class="btn" data-a="map">MAPA</button></div>');
+      var tok = cardTok, c = $('card'), sp = c.querySelectorAll('.stars span'), later = function (ms, f) { setTimeout(function () { if (tok === cardTok) f(); }, REDUCED ? 0 : ms); }, t0 = 300 + stars * 340;
+      for (var i = 0; i < stars; i++) (function (i) { later(300 + i * 340, function () { sp[i].classList.add('on'); SFX.star(i); buzz(14); }); })(i);
+      later(t0, function () { countUp($('w-sc'), sc, 800, tok); });
+      later(t0 + 760, function () { [].forEach.call(c.querySelectorAll('.rv'), function (e) { e.classList.add('in'); }); });
+      if (gotChest) later(t0 + 1250, function () { c.querySelector('.chest').classList.add('in'); SFX.chest(); buzz(50); confetti(); });
     }, 350);
   }
   function confetti() {
     if (REDUCED) return; var box = document.createElement('div'); box.className = 'conf'; var cols = [LIME, W].concat(KINDS.map(function (k) { return k.bg; }));
-    for (var i = 0; i < 46; i++) { var d = document.createElement('i'); d.style.left = (Math.random() * 100) + '%'; d.style.background = cols[i % cols.length]; d.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's'; d.style.animationDuration = (1.5 + Math.random() * 1.3).toFixed(2) + 's'; d.style.width = d.style.height = (6 + Math.random() * 8).toFixed(0) + 'px'; box.appendChild(d); }
+    for (var i = 0; i < 54; i++) { var d = document.createElement('i'), z = 6 + Math.random() * 8; d.style.left = (Math.random() * 100) + '%'; d.style.background = cols[i % cols.length]; d.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's'; d.style.animationDuration = (1.5 + Math.random() * 1.3).toFixed(2) + 's'; d.style.width = (i % 3 ? z : z * 0.45).toFixed(0) + 'px'; d.style.height = (i % 3 ? z : z * 1.7).toFixed(0) + 'px'; d.style.setProperty('--dx', ((Math.random() - 0.5) * 120).toFixed(0) + 'px'); d.style.setProperty('--rt', ((Math.random() < 0.5 ? -1 : 1) * (360 + Math.random() * 540)).toFixed(0) + 'deg'); box.appendChild(d); }
     document.body.appendChild(box); setTimeout(function () { box.remove(); }, 3200);
   }
   function lose() {
     SFX.lose(); buzz(40);
     var left = G.goals.filter(function (g) { return g.left > 0; }).length, B = bst(), n = G.def.n, g0 = G;
-    setTimeout(function () { if (G !== g0) return; card('<p style="margin:0;font-weight:700;letter-spacing:.14em;color:var(--warn);font-size:11px">NIVO ' + n + '</p><h2>POBEGLO</h2><p>Ostalo je bez poteza, a ' + (left === 1 ? 'jedan cilj nije ispunjen' : 'ciljevi nisu ispunjeni') + '.' + (B.m > 0 ? ' Možeš da nastaviš sa pet dodatnih poteza.' : '') + '</p><div class="acts">' + (B.m > 0 ? '<button class="cta" data-a="more">+5 POTEZA · IMAŠ ' + B.m + '</button>' : '') + '<button class="' + (B.m > 0 ? 'btn' : 'cta') + '" data-a="again" data-n="' + n + '">PROBAJ PONOVO · −1 ŽIVOT</button><button class="btn" data-a="quit">MAPA · −1 ŽIVOT</button></div>'); }, 350);
+    setTimeout(function () { if (G !== g0) return; card('<div class="kick">NIVO ' + n + '</div><h2>POBEGLO</h2><div class="glist" id="gl"></div><p>Ostalo je bez poteza, a ' + (left === 1 ? 'jedan cilj nije ispunjen' : 'ciljevi nisu ispunjeni') + '.' + (B.m > 0 ? ' Možeš da nastaviš sa pet dodatnih poteza.' : '') + '</p><div class="acts">' + (B.m > 0 ? '<button class="cta" data-a="more">+5 POTEZA · IMAŠ ' + B.m + '</button>' : '') + '<button class="' + (B.m > 0 ? 'btn' : 'cta') + '" data-a="again" data-n="' + n + '">PROBAJ PONOVO · −1 ŽIVOT</button><button class="btn" data-a="quit">MAPA · −1 ŽIVOT</button></div>', 'warn');
+      // sta je ostalo do cilja
+      var gl = $('gl'); G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal' + (g.left === 0 ? ' ok' : ''); d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); b.textContent = g.left === 0 ? '✓' : g.left; d.appendChild(b); gl.appendChild(d); }); }, 350);
   }
   // potezi koji ostanu posle ispunjenih ciljeva odredjuju zvezdice
   var _finish = finishTurn;
@@ -972,7 +1038,7 @@ body:before{height:100lvh;bottom:auto}
   function goMap() { closeCard(); G = null; show('s-map'); drawMap(); paintLives(); }
   function noLives() {
     var L = lives(), left = Math.max(0, REGEN - (Date.now() - L.t)), m = Math.ceil(left / 60000), today = new Date().toDateString();
-    card('<h2>NEMA ŽIVOTA</h2><p>Sledeći stiže za oko <b style="color:var(--ink)">' + m + ' min</b>.' + (SAVE.giftDay === today ? '' : ' Pogledaj današnja sniženja u ULOV-u i svi životi se vraćaju odmah, jednom dnevno.') + '</p><div class="acts">' + (SAVE.giftDay === today ? '' : '<a class="cta" href="../#best">POGLEDAJ ULOVE · DOPUNI</a>') + '<button class="btn" data-a="map">MAPA</button></div>');
+    card(heartsHtml(0, 'next') + '<h2>NEMA ŽIVOTA</h2><p>Sledeći stiže za oko <b style="color:var(--ink)">' + m + ' min</b>.' + (SAVE.giftDay === today ? '' : ' Pogledaj današnja sniženja u ULOV-u i svi životi se vraćaju odmah, jednom dnevno.') + '</p><div class="acts">' + (SAVE.giftDay === today ? '' : '<a class="cta" href="../#best">POGLEDAJ ULOVE · DOPUNI</a>') + '<button class="btn" data-a="map">MAPA</button></div>', 'warn');
   }
   function moreMoves() { var B = bst(); if (!G || B.m < 1) return; B.m--; persist(); closeCard(); G.over = false; G.lost = false; G.busy = false; G.moves = 5; G.hintT = performance.now(); hud(); toast('+5 POTEZA'); }
   function paintBst() { var B = bst(); $('n-ham').textContent = B.h; $('n-shf').textContent = B.s; $('b-ham').disabled = B.h < 1; $('b-shf').disabled = B.s < 1; $('b-ham').classList.toggle('on', !!(G && G.hammer)); }
@@ -1025,7 +1091,7 @@ body:before{height:100lvh;bottom:auto}
   $('b-play').addEventListener('click', function () { audio(); intro(SAVE.lvl); });
   $('b-board').addEventListener('click', function () { audio(); board(); });
   $('b-back').addEventListener('click', function () { boardTok++; show('s-map'); drawMap(); });
-  $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card('<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });
+  $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card(heartsHtml(lives().n, 'lose') + '<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });
   document.addEventListener('click', function (e) { if (e.target.id === 'stay') closeCard(); });
   $('snd').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
   $('snd2').addEventListener('click', function () { setSound(!SAVE.sound); audio(); SFX.tap(); });
