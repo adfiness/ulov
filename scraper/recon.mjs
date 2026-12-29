@@ -70,7 +70,8 @@ for (const url of urls) {
     }
     if (process.env.FETCH) {
       for (const f of process.env.FETCH.split(/\s+/).filter(Boolean)) {
-        const r = await page.evaluate(async (u) => { try { const x = await fetch(u, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }); const t = await x.text(); return x.status + ' ' + (x.headers.get('content-type') || '') + ' len ' + t.length + ' :: ' + t.replace(/\s+/g, ' ').slice(0, 6000); } catch (e) { return 'ERR ' + e.message; } }, f);
+        const r = await page.evaluate(async (u) => { try { const x = await fetch(u, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } }); const t = await x.text(); let extra = ''; try { const j = JSON.parse(t); if (j.products) extra = ' PAG ' + JSON.stringify(j.pagination) + ' KEYS ' + Object.keys(j) + ' PKEYS ' + Object.keys(j.products[0] || {}) + ' P0 ' + JSON.stringify(j.products[0] || {}).slice(0, 5000) + ' ALL ' + j.products.map((p) => [p.pk, p.sku, p.base_code, p.name, p.price, p.retail_price, p.in_stock].join('~')).join(' ; '); } catch {}
+          return x.status + ' ' + (x.headers.get('content-type') || '') + ' len ' + t.length + ' :: ' + (extra || t.replace(/\s+/g, ' ').slice(0, 6000)); } catch (e) { return 'ERR ' + e.message; } }, f);
         console.log('  FETCH ' + f + ' -> ' + r);
       }
     }
