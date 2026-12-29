@@ -271,6 +271,15 @@
         opts.map(function (s) { return '<button class="sz' + (mine.indexOf(s) >= 0 ? ' on' : '') + '" data-act="size" data-id="' + g[0] + '|' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>';
     }).join('');
   }
+  // prvo podesavanje: radnje se biraju, nista nije unapred ukljuceno; prazno = sve
+  function storePicker() {
+    var ids = myStores(); if (!ids.length) return '';
+    var pk = P.pick || {}, n = ids.filter(function (id) { return pk[id]; }).length;
+    return '<div class="grp">RADNJE <span style="font-weight:500;letter-spacing:0;text-transform:none">· ' + (n ? 'izabrano ' + n + ' od ' + ids.length : 'izaberi koje pratiš') + '</span></div><div class="pick stg">' +
+      ids.map(function (id) { return '<button class="sz' + (pk[id] ? ' on' : '') + '" data-act="pickst" data-id="' + esc(id) + '" aria-pressed="' + (pk[id] ? 'true' : 'false') + '"><span>' + esc(storeName(id)) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="two" style="margin-top:8px"><button class="btn" data-act="pickall">IZABERI SVE</button><button class="btn" data-act="picknone">PONIŠTI</button></div>' +
+      '<p class="mute" style="font-size:12px">Ako ne izabereš nijednu, pratimo sve radnje. Kategorije po radnji podešavaš kasnije u MOJE RADNJE.</p>';
+  }
   function genderPicker() {
     return '<div class="two" style="margin-bottom:6px"><button class="btn big' + (P.gender === 'm' ? ' on' : '') + '" data-act="gender" data-id="m">MUŠKARCI</button><button class="btn big' + (P.gender === 'z' ? ' on' : '') + '" data-act="gender" data-id="z">ŽENE</button></div>';
   }
@@ -280,6 +289,7 @@
     return '<div class="setup"><div class="sintro"><div class="brand big">' + LOGO + '<b>ULOV</b></div><h1>PODESI SVOJ ULOV</h1><p class="mute">Izaberi za koga tražimo i koje veličine nosiš. Prikazujemo samo ono što ima u tvojoj veličini. Sve možeš kasnije da promeniš u podešavanjima.</p></div><div class="sform">' +
       loadErr() + '<div class="grp">ZA KOGA</div>' + genderPicker() + sizePicker() +
       '<p class="mute" style="font-size:12px">Možeš izabrati više veličina. Ako u nekoj grupi ne izabereš nijednu, prikazujemo sve.</p>' +
+      storePicker() +
       '<a class="cta" href="#" data-act="finish">KRENI U LOV →</a><p class="mute" style="font-size:13px;text-align:center">Već imaš nalog? <a class="lime" href="#account">Prijavi se</a> i sve se samo vrati.</p></div></div>';
   }
   function loadErr() {
@@ -511,7 +521,7 @@
     if (!S.selStore || ids.indexOf(S.selStore) < 0) S.selStore = ids[0];
     var nOn = ids.filter(function (id) { return !P.storesOff[id]; }).length;
     var h = top('MOJE RADNJE', 'pratiš ' + nOn + ' od ' + ids.length + ' · izaberi radnje i kategorije u svakoj', 'settings');
-    h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="list">' + ids.map(function (id) {
+    h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="two" style="margin:8px 0"><button class="btn" data-act="storeall">UKLJUČI SVE</button><button class="btn" data-act="storenone">ISKLJUČI SVE</button></div><div class="list">' + ids.map(function (id) {
       var r = rep[id] || {}, n = (r.counts || {})[P.gender] || 0, offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
       return '<div class="row srow' + (sel ? ' sel' : '') + '"><button class="spick" data-act="storesel" data-id="' + esc(id) + '" aria-expanded="' + sel + '"><b>' + esc(storeName(id)) + '</b><small>' +
         (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : n + ' artikala' + (r.inStore ? ' · samo u radnji' : '')) + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id, 'Prati radnju ' + storeName(id)) + '</div>' +
@@ -657,7 +667,12 @@
     else if (act === 'unhide') { S.hidden = {}; store.set('hidden', S.hidden); }
     else if (act === 'gender') { if (id === P.gender) return; P.szBy = P.szBy || {}; P.szBy[P.gender] = P.sizes; P.gender = id; P.sizes = P.szBy[id] || { top: [], bottom: [], shoes: [] }; S.storeFilter = 'all'; F = { store: '', brand: '', max: 0 }; savePrefs(); loadGender(id).then(function () { route(); }); }
     else if (act === 'size') { var pr = id.split('|'), arr = P.sizes[pr[0]] || (P.sizes[pr[0]] = []), ix = arr.indexOf(pr[1]); if (ix >= 0) arr.splice(ix, 1); else arr.push(pr[1]); savePrefs(); }
-    else if (act === 'finish') { P.done = true; savePrefs(); location.hash = ''; route(true); window.scrollTo(0, 0); return; }
+    else if (act === 'pickst') { P.pick = P.pick || {}; if (P.pick[id]) delete P.pick[id]; else P.pick[id] = 1; savePrefs(); }
+    else if (act === 'pickall') { P.pick = {}; myStores().forEach(function (k) { P.pick[k] = 1; }); savePrefs(); }
+    else if (act === 'picknone') { P.pick = {}; savePrefs(); }
+    else if (act === 'storeall') { myStores().forEach(function (k) { delete P.storesOff[k]; }); savePrefs(); }
+    else if (act === 'storenone') { myStores().forEach(function (k) { P.storesOff[k] = 1; }); savePrefs(); }
+    else if (act === 'finish') { var pk = P.pick || {}, mine = myStores(); if (mine.some(function (k) { return pk[k]; })) mine.forEach(function (k) { if (pk[k]) delete P.storesOff[k]; else P.storesOff[k] = 1; }); delete P.pick; P.done = true; savePrefs(); location.hash = ''; route(true); window.scrollTo(0, 0); return; }
     else if (act === 'store') S.storeFilter = id;
     else if (act === 'sort') S.sort = id;
     else if (act === 'minoff') { P.minOff = parseInt(id, 10) || 0; savePrefs(); }
