@@ -720,7 +720,12 @@
     if (first && n % 5 === 0 && n % 10 !== 0) { bst().h++; gift = 'Nagrada: jedan čekić.'; }
     SAVE.stars[n] = Math.max(SAVE.stars[n] || 0, stars); if (isRec) SAVE.best[n] = score; if (n >= SAVE.lvl) SAVE.lvl = Math.min(MAXLVL, n + 1); persist();
     sync();
-    return { n: n, stars: stars, prevBest: prevBest, isRec: isRec, gotChest: gotChest, gift: gift };
+    return { n: n, stars: stars, prevBest: prevBest, isRec: isRec, gotChest: gotChest, gift: gift, first: first };
+  }
+  function zoneItemHtml(n) {
+    var it = WR && WR.zoneItem(n / 10), one = {}; if (!it) return '';
+    one[it[1]] = it[0];
+    return '<span class="zitem">' + WR.svg(prof().avatar || 'lisica', 72, one) + '<span><small>' + (hasSession() ? 'NOVI KOMAD U GARDEROBI' : 'KOMAD TE ČEKA UZ NALOG') + '</small><b>' + it[2] + '</b></span></span>';
   }
   function winCard(w) {
     var n = w.n, stars = w.stars, prevBest = w.prevBest, isRec = w.isRec, gift = w.gift, gotChest = w.gotChest, g0 = G, sc = G.score;
@@ -730,7 +735,7 @@
     setTimeout(function () {
       if (G !== g0) return;
       confetti();
-      card('<div class="kick">NIVO ' + n + ' · ULOVLJENO</div><div class="stars"><span><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span></div><div class="big" id="w-sc">0</div><p class="rv">' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' + (gift ? '<p class="rv" style="color:var(--lime);font-weight:700">' + gift + '</p>' : '') + (gotChest ? '<p class="chest"><span class="loot" aria-hidden="true"><i>+' + CHEST + '</i><i><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></i><i>+5</i></span><b>ZONA ' + ZONES[zoneOf(n)][0] + ' OSVOJENA</b>nagrada +' + CHEST + ' bodova, čekić, mešanje i +5 poteza' + (n < MAXLVL ? ' · otvara se ' + ZONES[zoneOf(n + 1)][0] : '') + '</p>' : '') +
+      card('<div class="kick">NIVO ' + n + ' · ULOVLJENO</div><div class="stars"><span><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span></div><div class="big" id="w-sc">0</div><p class="rv">' + (isRec && prevBest ? 'Novi rekord na ovom nivou.' : isRec ? 'Bodovi su dodati na tvoj ukupan zbir.' : 'Tvoj rekord na ovom nivou je ' + prevBest + '.') + '</p>' + (gift ? '<p class="rv" style="color:var(--lime);font-weight:700">' + gift + '</p>' : '') + (w.first ? '<p class="rv ptsl"><b>+10</b> poena za garderobu' + (hasSession() ? '' : ' · uz nalog') + '</p>' : '') + (gotChest ? '<p class="chest"><span class="loot" aria-hidden="true"><i>+' + CHEST + '</i><i><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM12.500 8.500L4 17l3 3 8.500-8.500"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></i><i>+5</i></span><b>ZONA ' + ZONES[zoneOf(n)][0] + ' OSVOJENA</b>nagrada +' + CHEST + ' bodova, čekić, mešanje i +5 poteza' + (n < MAXLVL ? ' · otvara se ' + ZONES[zoneOf(n + 1)][0] : '') + zoneItemHtml(n) + '</p>' : '') +
         '<div class="acts">' + (n < MAXLVL ? '<button class="cta" data-a="intro" data-n="' + (n + 1) + '">SLEDEĆI NIVO</button>' : '') + '<button class="btn" data-a="go" data-n="' + n + '">PONOVI</button><button class="btn" data-a="map">MAPA</button></div>');
       var tok = cardTok, c = $('card'), sp = c.querySelectorAll('.stars span'), later = function (ms, f) { setTimeout(function () { if (tok === cardTok) f(); }, REDUCED ? 0 : ms); }, t0 = 300 + stars * 340;
       for (var i = 0; i < stars; i++) (function (i) { later(300 + i * 340, function () { sp[i].classList.add('on'); SFX.star(i); buzz(14); }); })(i);
@@ -786,7 +791,7 @@
       if (gate && !(SAVE.chest && SAVE.chest[i]) && i !== SAVE.lvl) { var gf = document.createElement('div'); gf.className = 'gift' + (cls === 'lock' ? ' lock' : ''); gf.style.left = p.x + 'px'; gf.style.top = y + 'px'; gf.style.color = ZONES[zoneOf(i)][1]; gf.innerHTML = CHESTSVG; inn.appendChild(gf); }
     }
     // avatar stoji iznad trenutnog nivoa; posle pobede skoci sa prethodnog
-    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; me.appendChild(mc); me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - 56) + 'px';
+    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; if (WR) me.innerHTML = avSvg(prof().avatar, myWear()); else me.appendChild(mc); me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - 56) + 'px';
     var mi = IMGS[prof().avatar] || IMGS.lisica, md = function () { mc.getContext('2d').drawImage(mi, 0, 0, 80, 80); }; if (mi.complete && mi.naturalWidth) md(); else mi.addEventListener('load', md); inn.appendChild(me);
     if (jump && me.animate) {
       var pp = pts[SAVE.lvl - 2], dx = pp[0] - cp[0], dy = pp[1] - cp[1], T = function (x, y, s) { return 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)' + (s || ''); };
@@ -887,6 +892,18 @@
     return sbP;
   }
   function prof() { try { return JSON.parse(localStorage.getItem('ulov.profile') || 'null') || {}; } catch (e) { return {}; } }
+  // lik je isti kao u portalu (wear.js): zivotinja sa naloga i komadi iz garderobe
+  var WR = window.ULOV_WEAR || null;
+  function myWear() { if (!WR || !hasSession()) return null; try { return WR.clean((JSON.parse(localStorage.getItem('ulov.prefs') || 'null') || {}).wear); } catch (e) { return null; } }
+  function avSvg(id, wear) { return WR ? WR.svg(id || 'lisica', 72, wear) : ''; }
+  // posle upisa rezultata server daje poene za nove nivoe i komade zona; stanje se cuva za portal
+  function claim() {
+    if (!sb || !user) return;
+    sb.rpc('claim_rewards').then(function (r) {
+      var d = r && !r.error && r.data; if (!d || typeof d !== 'object') return;
+      try { localStorage.setItem('ulov.wallet', JSON.stringify({ points: d.points || 0, earned: d.earned || 0, streak: d.streak || 0 })); if (d.own) localStorage.setItem('ulov.own', JSON.stringify(d.own)); if (d.items && d.items.length) localStorage.setItem('ulov.rwq', JSON.stringify(d.items)); } catch (e) {}
+    }, function () {});
+  }
   function sync() {
     if (!hasSession()) return;
     loadSb().then(function () { if (!user) return; var p = prof(), nick = String(p.nick || 'Lovac').trim().slice(0, 20); if (nick.length < 2) nick = 'Lovac';
@@ -894,7 +911,7 @@
       // dok funkcija ne postoji u bazi, ide stari neposredni upis
       var best = {}, k; for (k in SAVE.best) if (+k >= 1 && +k <= MAXLVL && SAVE.best[k] > 0) best[k] = Math.round(SAVE.best[k]);
       var old = function () { sb.from('board').upsert({ id: user.id, nick: nick, avatar: p.avatar || 'lisica', best: Math.min(100000, total()), streak: Math.min(10000, SAVE.lvl - 1), updated_at: new Date().toISOString() }).then(function () {}, function () {}); };
-      sb.rpc('submit_game', { p_best: best }).then(function (r) { if (r && r.error && /could not find|does not exist|schema cache|PGRST202|42883/i.test((r.error.message || '') + ' ' + (r.error.code || ''))) old(); }, function () {});
+      sb.rpc('submit_game', { p_best: best }).then(function (r) { if (r && r.error && /could not find|does not exist|schema cache|PGRST202|42883/i.test((r.error.message || '') + ' ' + (r.error.code || ''))) old(); else if (r && !r.error) claim(); }, function () {});
       sb.rpc('award', { p_kind: 'game' }).then(function () {}, function () {}); }, function () {});
   }
   var boardTok = 0;
@@ -907,9 +924,14 @@
       var rows = r.data || []; list.innerHTML = '';
       if (!rows.length) { list.innerHTML = '<div class="brow"><div class="nm">Tabela je još prazna<small>pređi nivo i budi prvi</small></div></div>'; return; }
       rows.forEach(function (row, i) { var d = document.createElement('div'); d.className = 'brow' + (user && row.id === user.id ? ' mine' : ''); var bn = document.createElement('span'); bn.className = 'bn'; bn.textContent = i + 1; d.appendChild(bn);
-        var c = document.createElement('canvas'); c.width = c.height = 72; var im = IMGS[row.avatar] || IMGS.lisica, dr = function () { c.getContext('2d').drawImage(im, 0, 0, 72, 72); }; if (im.complete && im.naturalWidth) dr(); else im.addEventListener('load', dr); d.appendChild(c);
+        var c; if (WR) { c = document.createElement('span'); c.className = 'bav'; c.setAttribute('data-uid', row.id); c.setAttribute('data-av', row.avatar || 'lisica'); c.innerHTML = avSvg(row.avatar, user && row.id === user.id ? myWear() : null); } else { c = document.createElement('canvas'); c.width = c.height = 72; var im = IMGS[row.avatar] || IMGS.lisica, dr = function () { c.getContext('2d').drawImage(im, 0, 0, 72, 72); }; if (im.complete && im.naturalWidth) dr(); else im.addEventListener('load', dr); } d.appendChild(c);
         var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = row.nick; var sm = document.createElement('small'); sm.textContent = 'nivo ' + (row.streak + 1); nm.appendChild(sm); d.appendChild(nm);
         var b = document.createElement('b'); b.textContent = row.best; d.appendChild(b); list.appendChild(d); });
+      // izgled ostalih igraca (samo komadi koje zaista imaju; proverava server)
+      if (WR && rows.length) sb.from('looks').select('id,wear').in('id', rows.map(function (x) { return x.id; })).then(function (q) {
+        if (tok !== boardTok || !q || q.error || !q.data) return;
+        q.data.forEach(function (x) { [].forEach.call(list.querySelectorAll('.bav'), function (e) { if (e.getAttribute('data-uid') === x.id) e.innerHTML = avSvg(e.getAttribute('data-av'), x.wear); }); });
+      }, function () {});
     }).catch(fail);
   }
 

@@ -1,12 +1,14 @@
 -- =====================================================================================
--- ULOV · garderoba za avatar (komadi se kupuju poenima)
+-- ULOV · garderoba i nagrade (komadi za avatar, poeni za nivoe, dnevni niz)
 -- KAKO SE POKRECE: Supabase > SQL Editor > nalepi ceo fajl > Run. Moze vise puta.
 -- Pokrece se POSLE supabase-sve.sql. Ceo fajl je jedna transakcija.
--- Cene su ovde, na serveru: aplikacija ih samo prikazuje i ne moze da ih promeni.
+-- Cene i nagrade su ovde, na serveru: aplikacija ih samo prikazuje i ne moze da ih promeni.
+-- POSTENO RECENO: server ne moze da proveri da li je nivo zaista odigran (kao ni za rang listu),
+-- pa su nagrade za nivoe ogranicene na 15 nivoa dnevno.
 -- =====================================================================================
 begin;
 
--- cena komada; nepoznat komad nema cenu (null)
+-- cena komada koji se kupuje; ostalo nema cenu (null)
 create or replace function public.wear_price(p text)
 returns int language sql immutable set search_path = '' as $$
   select case p
@@ -33,7 +35,26 @@ returns int language sql immutable set search_path = '' as $$
     else null end
 $$;
 
--- sta je ko kupio: svako vidi samo svoje, upisuje samo funkcija buy_item
+-- komadi koji se samo osvajaju i cime: z1..z8 = predjena zona, niz7/niz30 = dana zaredom, r1000/r3000 = ukupno zaradjenih poena
+create or replace function public.wear_earn(p text)
+returns text language sql immutable set search_path = '' as $$
+  select case p
+    when 'hat_sumarak' then 'z1'
+    when 'bg_proplanak' then 'z2'
+    when 'neck_potok' then 'z3'
+    when 'eye_klisura' then 'z4'
+    when 'hat_brdo' then 'z5'
+    when 'bg_magla' then 'z6'
+    when 'neck_greben' then 'z7'
+    when 'hat_vrh' then 'z8'
+    when 'bdg_plamen' then 'niz7'
+    when 'bg_vatra' then 'niz30'
+    when 'neck_medalja' then 'r1000'
+    when 'bdg_majstor' then 'r3000'
+    else null end
+$$;
+
+-- sta je ko kupio ili osvojio: svako vidi samo svoje, upisuju samo funkcije
 create table if not exists public.wardrobe (
   user_id uuid not null references auth.users(id) on delete cascade,
   item text not null,
@@ -58,11 +79,22 @@ grant select on public.looks to anon, authenticated;
 drop policy if exists looks_read on public.looks;
 create policy looks_read on public.looks for select to anon, authenticated using (true);
 
+-- nivoi za koje su poeni vec dati (jednom po nivou); bez prava, vidi ih samo funkcija
+create table if not exists public.level_rewards (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lvl int not null check (lvl between 1 and 80),
+  day date not null,
+  primary key (user_id, lvl)
+);
+alter table public.level_rewards enable row level security;
+revoke all on public.level_rewards from public, anon, authenticated;
+
 -- kupovina: proverava cenu i stanje, skida poene i upisuje komad u jednom koraku; isti komad se ne placa dvaput
 create or replace function public.buy_item(p_item text)
 returns public.wallet language plpgsql security definer set search_path = '' as $$
 declare
   u uuid := auth.uid();
+  d date := (now() at time zone 'Europe/Belgrade')::date;
   pr int := public.wear_price(p_item);
   w public.wallet;
 begin
@@ -74,7 +106,7 @@ begin
   if w.points < pr then raise exception 'nema dovoljno poena'; end if;
   update public.wallet set points = points - pr, updated_at = now() where id = u;
   insert into public.wardrobe (user_id, item) values (u, p_item);
-  insert into public.ledger (user_id, day, kind, amount) values (u, current_date, 'buy:' || p_item, -pr) on conflict do nothing;
+  insert into public.ledger (user_id, day, kind, amount) values (u, d, 'buy:' || p_item, -pr) on conflict do nothing;
   select * into w from public.wallet where id = u;
   return w;
 end $$;
@@ -91,7 +123,7 @@ begin
   if u is null then raise exception 'prijava je obavezna'; end if;
   foreach s in array array['bg', 'hat', 'eye', 'neck', 'bdg'] loop
     v := p_wear ->> s;
-    if v is not null and split_part(v, '_', 1) = s and public.wear_price(v) is not null
+    if v is not null and split_part(v, '_', 1) = s and (public.wear_price(v) is not null or public.wear_earn(v) is not null)
        and exists (select 1 from public.wardrobe where user_id = u and item = v) then
       o := o || jsonb_build_object(s, v);
     end if;
@@ -101,5 +133,78 @@ begin
 end $$;
 revoke all on function public.set_look(jsonb) from public, anon;
 grant execute on function public.set_look(jsonb) to authenticated;
+
+-- nagrade: poeni za prvi prelazak nivoa (10 po nivou, najvise 15 nivoa dnevno), dnevna nagrada niza
+-- (5, 10, 15, 20, 25, 30, pa 50 sedmog dana, i tako ukrug) i komadi koji se osvajaju.
+-- Bezbedno je zvati vise puta: svaka nagrada se daje jednom.
+create or replace function public.claim_rewards()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  u uuid := auth.uid();
+  d date := (now() at time zone 'Europe/Belgrade')::date;
+  w public.wallet;
+  n_today int; n_new int := 0; gain int := 0; lv_gain int := 0; day_gain int := 0; n int;
+  r record; got text[] := '{}'; src text; ok boolean;
+begin
+  if u is null then raise exception 'prijava je obavezna'; end if;
+  insert into public.wallet (id) values (u) on conflict do nothing;
+  select * into w from public.wallet where id = u for update;
+
+  -- 1) nivoi
+  select count(*) into n_today from public.level_rewards where user_id = u and day = d;
+  if n_today < 15 then
+    with nw as (
+      select g.lvl from public.game_levels g
+      where g.user_id = u and not exists (select 1 from public.level_rewards x where x.user_id = u and x.lvl = g.lvl)
+      order by g.lvl limit 15 - n_today
+    ), ins as (
+      insert into public.level_rewards (user_id, lvl, day) select u, lvl, d from nw on conflict do nothing returning 1
+    ) select count(*) into n_new from ins;
+    lv_gain := 10 * n_new;
+  end if;
+  if lv_gain > 0 then
+    insert into public.ledger (user_id, day, kind, amount) values (u, d, 'levels', lv_gain)
+      on conflict (user_id, day, kind) do update set amount = public.ledger.amount + excluded.amount;
+  end if;
+
+  -- 2) dnevna nagrada niza: samo ako je danas vec upisan dolazak (award 'visit'), jednom dnevno
+  if w.last_day = d and w.streak >= 1 then
+    day_gain := (array[5, 10, 15, 20, 25, 30, 50])[((w.streak - 1) % 7) + 1];
+    insert into public.ledger (user_id, day, kind, amount) values (u, d, 'daily', day_gain) on conflict do nothing;
+    get diagnostics n = row_count;
+    if n = 0 then day_gain := 0; end if;
+  end if;
+
+  gain := lv_gain + day_gain;
+  if gain > 0 then
+    update public.wallet set points = points + gain, earned = earned + gain, updated_at = now() where id = u;
+    select * into w from public.wallet where id = u;
+  end if;
+
+  -- 3) komadi koji se osvajaju
+  for r in select * from (values
+      ('hat_sumarak'), ('bg_proplanak'), ('neck_potok'), ('eye_klisura'), ('hat_brdo'), ('bg_magla'), ('neck_greben'), ('hat_vrh'),
+      ('bdg_plamen'), ('bg_vatra'), ('neck_medalja'), ('bdg_majstor')) as t(item) loop
+    src := public.wear_earn(r.item);
+    ok := case
+      when src like 'z%' then exists (select 1 from public.level_rewards x where x.user_id = u and x.lvl = substr(src, 2)::int * 10)
+      when src = 'niz7' then w.streak >= 7
+      when src = 'niz30' then w.streak >= 30
+      when src = 'r1000' then w.earned >= 1000
+      when src = 'r3000' then w.earned >= 3000
+      else false end;
+    if ok then
+      insert into public.wardrobe (user_id, item) values (u, r.item) on conflict do nothing;
+      get diagnostics n = row_count;
+      if n = 1 then got := got || r.item; end if;
+    end if;
+  end loop;
+
+  return jsonb_build_object('points', w.points, 'earned', w.earned, 'streak', w.streak,
+    'levels', lv_gain, 'daily', day_gain, 'items', to_jsonb(got),
+    'own', coalesce((select jsonb_agg(item order by item) from public.wardrobe where user_id = u), '[]'::jsonb));
+end $$;
+revoke all on function public.claim_rewards() from public, anon;
+grant execute on function public.claim_rewards() to authenticated;
 
 commit;

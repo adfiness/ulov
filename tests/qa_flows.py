@@ -275,17 +275,25 @@ def test_display_prefs(t):
 
 def test_wardrobe(t):
     c = t.ctx({'prefs': prefs('m')}, w=390, h=844); pg = t.page(c, 'wardrobe')
-    ok('GARDEROBA' in txt(pg) and len(pg.query_selector_all('.wdi')) == 20, 'garderoba ne prikazuje komade')
+    ok('GARDEROBA' in txt(pg) and len(pg.query_selector_all('.wdi')) == 32 and len(pg.query_selector_all('.wdi.lock')) == 12, 'garderoba ne prikazuje komade')
     pg.click('.wdi[data-id=hat_kapa]'); t.settle(pg); ok('NAPRAVI NALOG DA KUPI' in txt(pg), 'gost treba da dobije poziv na nalog, ne kupovinu')
+    pg.click('.wdi[data-id=hat_vrh]'); t.settle(pg); ok('OSVAJA SE: ZONA 8' in txt(pg), 'osvojiv komad ne sme da ima kupovinu: %s' % pg.inner_text('.wdin .cta'))
     t.nav(pg, 'account'); pg.fill('#email', 'g@g.rs'); pg.fill('#pass', 'test-lozinka-1'); pg.click('[data-act=signup]'); wait_text(pg, 'PRIJAVLJEN'); pg.wait_for_timeout(800); t.settle(pg)
     t.nav(pg, 'wardrobe'); pg.click('.wdi[data-id=hat_kruna]'); t.settle(pg); ok('FALI' in txt(pg), 'skup komad: treba da pise koliko poena fali')
     pg.click('.wdi[data-id=bdg_zvezda]'); t.settle(pg); ok('KUPI ZA 50 POENA' in txt(pg), 'dugme za kupovinu: %s' % pg.inner_text('.wdin .cta'))
-    pg.click('[data-act=wbuy]'); pg.wait_for_timeout(600); t.settle(pg)
-    ok(ls(pg, 'own') == ['bdg_zvezda'] and ls(pg, 'prefs')['wear'] == {'bdg': 'bdg_zvezda'} and ls(pg, 'wallet')['points'] == 60, 'kupovina: %s %s %s' % (ls(pg, 'own'), ls(pg, 'prefs').get('wear'), ls(pg, 'wallet')))
+    pg.click('[data-act=wbuy]'); pg.wait_for_timeout(1500)
+    ok(ls(pg, 'own') == ['bdg_zvezda'] and ls(pg, 'wallet')['points'] == 60, 'kupovina: %s %s' % (ls(pg, 'own'), ls(pg, 'wallet')))
+    ok(pg.query_selector('#rw.on') and 'Zvezda' in pg.inner_text('#rw'), 'posle kupovine nema prikaza nagrade')
+    pg.click('#rw [data-act=rwwear]'); t.settle(pg); ok(not pg.query_selector('#rw') and ls(pg, 'prefs')['wear'] == {'bdg': 'bdg_zvezda'}, 'OBUCI iz prikaza nagrade: %s' % ls(pg, 'prefs').get('wear'))
     ok('rpc:set_look' in pg.evaluate('window.__sbCalls'), 'izgled nije objavljen za rang listu')
     ok(pg.inner_text('.wdi[data-id=bdg_zvezda] small') == 'NOSIŠ' and 'SKINI' in pg.inner_text('.wdin .cta'), 'kupljen komad treba da bude obucen')
     pg.click('[data-act=wtoggle]'); t.settle(pg); ok(ls(pg, 'prefs')['wear'] == {} and pg.inner_text('.wdi[data-id=bdg_zvezda] small') == 'IMAŠ', 'skidanje komada')
     pg.click('.wdi[data-id=hat_kapa]'); t.settle(pg); ok('FALI 90' in txt(pg), 'posle kupovine fali 90 za kapu: %s' % pg.inner_text('.wdin .cta'))
+    # komad osvojen u igri: server ga vrati pri sledecem dolasku i portal ga pokaze
+    pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('qa.cloud'));c.gift=['hat_sumarak'];localStorage.setItem('qa.cloud',JSON.stringify(c));localStorage.setItem('ulov.rwq',JSON.stringify(['hat_sumarak']))})()")
+    pg.reload(); pg.wait_for_timeout(2500); t.settle(pg)
+    ok(pg.query_selector('#rw.on') and 'Venac' in pg.inner_text('#rw') and 'OSVOJEN' in pg.inner_text('#rw'), 'osvojen komad nije prikazan')
+    pg.click('#rw [data-act=rwclose]'); pg.wait_for_timeout(300); ok('hat_sumarak' in ls(pg, 'own'), 'osvojen komad nije u garderobi: %s' % ls(pg, 'own'))
     ok(not pg.errs, pg.errs)
 
 def test_account_profile_edit(t):

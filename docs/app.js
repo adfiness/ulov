@@ -830,34 +830,17 @@
   /* ---------- nalog, avatar i igra ---------- */
   var SB_URL = 'https://anwckbqryylosodjgvuc.supabase.co', SB_KEY = 'sb_publishable_I9WVN4qfaBFZukbtJONChw_i7ZVG1s7';
   var K = '#0b0b0c', W = '#f4f4f0';
-  function eyes(y, dx, r, c) { return '<circle cx="' + (32 - dx) + '" cy="' + y + '" r="' + r + '" fill="' + (c || K) + '"/><circle cx="' + (32 + dx) + '" cy="' + y + '" r="' + r + '" fill="' + (c || K) + '"/>'; }
-  // 12 originalnih avatara: [id, ime, pozadina, crtez u okviru 64x64]
-  var AV = [
-    ['lisica', 'Lisica', '#c8ff2e', '<path d="M9 9l17 16H10zM55 9L38 25h16z" fill="#ff6a2b"/><path d="M14 13l7 9h-7zM50 13l-7 9h7z" fill="' + K + '"/><path d="M8 24h48L32 58z" fill="#ff6a2b"/><path d="M8 24l16 14 8 20zM56 24L40 38l-8 20z" fill="' + W + '"/>' + eyes(33, 9, 3) + '<path d="M28 52h8l-4 6z" fill="' + K + '"/>'],
-    ['vuk', 'Vuk', '#8f7bff', '<path d="M10 6l14 18H9zM54 6L40 24h15z" fill="#c9c9c4"/><path d="M8 22h48l-6 20-18 16-18-16z" fill="#c9c9c4"/><path d="M32 30l12 12-12 16-12-16z" fill="' + W + '"/><path d="M8 22h14l6 8-10 2zM56 22H42l-6 8 10 2z" fill="#6f6f78"/>' + eyes(32, 10, 3) + '<path d="M27 50h10l-5 6z" fill="' + K + '"/>'],
-    ['soko', 'Soko', '#3fd9ff', '<circle cx="32" cy="33" r="23" fill="' + W + '"/><path d="M9 33a23 23 0 0 1 46 0c-8-7-15-9-23-3-8-6-15-4-23 3z" fill="#5b4636"/><circle cx="22" cy="34" r="6" fill="#ffd23f"/><circle cx="42" cy="34" r="6" fill="#ffd23f"/>' + eyes(34, 10, 3) + '<path d="M26 40h12l-6 13z" fill="#ffd23f"/><path d="M29 40h6l-3 5z" fill="' + K + '"/>'],
-    ['sova', 'Sova', '#f4f4f0', '<path d="M10 10l12 8H10zM54 10l-12 8h12z" fill="#7a5a3c"/><rect x="10" y="14" width="44" height="44" rx="20" fill="#7a5a3c"/><path d="M20 44h24v8a12 6 0 0 1-24 0z" fill="#c9a77a"/><circle cx="22" cy="30" r="10" fill="' + W + '"/><circle cx="42" cy="30" r="10" fill="' + W + '"/>' + eyes(30, 10, 4.5) + '<path d="M28 36h8l-4 8z" fill="#ffb02e"/>'],
-    ['ris', 'Ris', '#ff6a2b', '<path d="M12 4l10 20H10zM52 4L42 24h12z" fill="#e2b67a"/><path d="M12 4l4 8-5 1zM52 4l-4 8 5 1z" fill="' + K + '"/><path d="M10 22h44l4 22-12-2-14 16-14-16-12 2z" fill="#e2b67a"/><path d="M22 40l10 18 10-18-10 4z" fill="' + W + '"/>' + eyes(32, 9, 3) + '<path d="M28 46h8l-4 5z" fill="' + K + '"/><circle cx="16" cy="42" r="1.6" fill="' + K + '"/><circle cx="48" cy="42" r="1.6" fill="' + K + '"/>'],
-    ['medved', 'Medved', '#c8ff2e', '<circle cx="15" cy="17" r="9" fill="#6b4a32"/><circle cx="49" cy="17" r="9" fill="#6b4a32"/><circle cx="15" cy="17" r="4" fill="#c9a77a"/><circle cx="49" cy="17" r="4" fill="#c9a77a"/><circle cx="32" cy="35" r="23" fill="#6b4a32"/><ellipse cx="32" cy="44" rx="11" ry="9" fill="#c9a77a"/>' + eyes(31, 9, 3) + '<ellipse cx="32" cy="40" rx="4.5" ry="3" fill="' + K + '"/>'],
-    ['jelen', 'Jelen', '#8f7bff', '<path d="M18 22V6M18 14l-8-6M18 10l7-5M46 22V6M46 14l8-6M46 10l-7-5" fill="none" stroke="' + W + '" stroke-width="3.5" stroke-linecap="square"/><path d="M4 26l14-2 2 8zM60 26l-14-2-2 8z" fill="#b5804f"/><path d="M18 22h28l-4 26-10 10-10-10z" fill="#b5804f"/><path d="M24 44h16l-2 6-6 8-6-8z" fill="#e7cfa8"/>' + eyes(33, 8, 3) + '<path d="M27 50h10l-5 6z" fill="' + K + '"/>'],
-    ['zec', 'Zec', '#ff7bb5', '<rect x="16" y="2" width="11" height="30" rx="5.5" fill="' + W + '"/><rect x="37" y="2" width="11" height="30" rx="5.5" fill="' + W + '"/><rect x="19.5" y="7" width="4" height="20" rx="2" fill="#ff7bb5"/><rect x="40.5" y="7" width="4" height="20" rx="2" fill="#ff7bb5"/><circle cx="32" cy="40" r="20" fill="' + W + '"/>' + eyes(37, 8, 3) + '<path d="M29 44h6l-3 4z" fill="#ff7bb5"/><path d="M32 48v5M26 53h12" stroke="' + K + '" stroke-width="2" fill="none"/>'],
-    ['jazavac', 'Jazavac', '#3fd9ff', '<circle cx="14" cy="18" r="7" fill="' + K + '"/><circle cx="50" cy="18" r="7" fill="' + K + '"/><path d="M10 22h44l-4 20-18 16-18-16z" fill="' + W + '"/><path d="M16 22h10l4 26-8-6zM48 22H38l-4 26 8-6z" fill="' + K + '"/>' + eyes(35, 9, 2.4, W) + '<path d="M27 50h10l-5 7z" fill="' + K + '"/>'],
-    ['vepar', 'Vepar', '#ff6a2b', '<path d="M8 10l14 10H8zM56 10L42 20h14z" fill="#3b2a22"/><rect x="9" y="16" width="46" height="42" rx="18" fill="#3b2a22"/><rect x="20" y="38" width="24" height="16" rx="8" fill="#b98a74"/><circle cx="27" cy="46" r="2.5" fill="' + K + '"/><circle cx="37" cy="46" r="2.5" fill="' + K + '"/><path d="M14 52l4-12 4 10zM50 52l-4-12-4 10z" fill="' + W + '"/>' + eyes(30, 9, 3, W) + eyes(30, 9, 1.4)],
-    ['jez', 'Jež', '#c8ff2e', '<path d="M6 44L10 28 6 24l9-2 1-9 8 5 5-9 5 8 7-7 3 9 9 0-4 8 8 5-7 5 4 9z" fill="#4a3728"/><path d="M14 44c0-12 8-20 18-20s18 8 18 20c0 8-8 14-18 14s-18-6-18-14z" fill="#e7cfa8"/>' + eyes(40, 8, 3) + '<circle cx="32" cy="48" r="3.5" fill="' + K + '"/>'],
-    ['macka', 'Mačka', '#f4f4f0', '<path d="M9 6l16 14H9zM55 6L39 20h16z" fill="' + K + '"/><rect x="9" y="16" width="46" height="42" rx="18" fill="' + K + '"/><ellipse cx="22" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><ellipse cx="42" cy="34" rx="5.5" ry="6.5" fill="#c8ff2e"/><rect x="20.8" y="28" width="2.4" height="12" fill="' + K + '"/><rect x="40.8" y="28" width="2.4" height="12" fill="' + K + '"/><path d="M29 44h6l-3 4z" fill="#ff7bb5"/><path d="M8 44h10M8 49h10M46 44h10M46 49h10" stroke="' + W + '" stroke-width="1.5"/>']
-  ];
-  var GUEST = ['gost', 'Gost', '#26262a', '<circle cx="32" cy="25" r="11" fill="#6f6f78"/><path d="M10 60c2-14 10-21 22-21s20 7 22 21z" fill="#6f6f78"/>'];
+  var WR0 = window.ULOV_WEAR || {}, AV = WR0.AV || [['lisica', 'Lisica', '#c8ff2e', '']], GUEST = WR0.GUEST || ['gost', 'Gost', '#26262a', ''];   // crtezi likova su u wear.js (deli ih i igra)
   var WR = window.ULOV_WEAR || null;
   function avatar(id, size, wear) {
-    var a = id === 'gost' ? GUEST : AV[0]; for (var i = 0; i < AV.length; i++) if (AV[i][0] === id) a = AV[i];
-    var l = wear && WR && id !== 'gost' ? WR.layers(a[0], wear) : null;
-    return '<svg class="av" viewBox="0 0 64 64" width="' + (size || 64) + '" height="' + (size || 64) + '" role="img" aria-label="' + a[1] + '"><rect width="64" height="64" fill="' + a[2] + '"/>' + (l ? l.bg : '') + a[3] + (l ? l.over : '') + '</svg>';
+    return WR ? WR.svg(id, size, wear) : '';
   }
   /* garderoba: komadi se kupuju poenima (kupovinu i cenu proverava server), nose se na avataru svuda u portalu */
   var OWN = store.get('own', []), WSEL = null, WBUSY = false, LOOKS = {};
   function myWear() { return guest() || !WR ? null : WR.clean(P.wear); }
   function meAv(size) { return avatar(myAv(), size, myWear()); }
   function owns(id) { return OWN.indexOf(id) >= 0; }
+  function rwPending() { try { var q = JSON.parse(localStorage.getItem('ulov.rwq') || 'null'); if (q && q.length) { localStorage.removeItem('ulov.rwq'); OWN = store.get('own', OWN); rwShow(q, 'OSVOJIO SI U IGRI'); } } catch (e) {} }
   function loadOwn() {
     if (!A.sb || !A.user || !WR) return;
     A.sb.from('wardrobe').select('item').eq('user_id', A.user.id).then(function (r) {
@@ -867,31 +850,74 @@
     }, function () {});
   }
   function pubLook() { if (A.sb && A.user && WR) A.sb.rpc('set_look', { p_wear: WR.clean(P.wear) }).then(function () {}, function () {}); }
+  var DAILY = [5, 10, 15, 20, 25, 30, 50];
+  // nagrade sa servera: poeni za nove nivoe, dnevna nagrada niza i komadi koji se osvajaju
+  function claimRewards() {
+    if (!A.sb || !A.user) return;
+    A.sb.rpc('claim_rewards').then(function (r) {
+      var d = r && !r.error && r.data; if (Array.isArray(d)) d = d[0]; if (!d || typeof d !== 'object' || d.points == null) return;
+      W = { points: d.points || 0, earned: d.earned || 0, streak: d.streak || 0 }; applying = true; store.set('wallet', W); applying = false;
+      if (Array.isArray(d.own)) { OWN = d.own.filter(function (x) { return WR && WR.BY[x]; }); store.set('own', OWN); }
+      var msg = []; if (d.daily) msg.push('+' + d.daily + ' dnevna nagrada · dan ' + (d.streak || 1)); if (d.levels) msg.push('+' + d.levels + ' za nove nivoe');
+      if (msg.length) toast(msg.join(' · '));
+      if (d.items && d.items.length) rwShow(d.items, 'OSVOJIO SI');
+      rerender();
+    }, function () {});
+  }
+  // trenutak nagrade: kutija se otvori i pokaze komad na tvom liku
+  var RWQ = [];
+  function rwShow(ids, kick) {
+    if (!WR) return; (ids || []).forEach(function (id) { if (WR.BY[id]) RWQ.push([id, kick]); });
+    if (!document.getElementById('rw')) rwNext();
+  }
+  function rwNext() {
+    var old = document.getElementById('rw'); if (old) old.remove();
+    var q = RWQ.shift(); if (!q) { document.documentElement.classList.remove('fs-lock'); return; }
+    var it = WR.BY[q[0]], rr = WR.rarity(it[0]), one = WR.clean(P.wear); one[it[1]] = it[0];
+    var el = document.createElement('div'); el.id = 'rw'; el.className = 'r' + rr;
+    el.innerHTML = '<div class="rw-bg"></div><div class="rw-c" role="dialog" aria-modal="true" aria-label="Novi komad"><div class="rw-k">' + esc(q[1] || 'NOVI KOMAD') + '</div><div class="rw-box"><i class="rw-lid" aria-hidden="true"></i><i class="rw-ray" aria-hidden="true"></i><div class="rw-av">' + avatar(guest() ? 'lisica' : myAv(), 200, one) + '</div></div>' +
+      '<span class="rar r' + rr + '">' + WR.RAR[rr] + '</span><b class="rw-n">' + esc(it[2]) + '</b><p>' + (it[5] ? 'Ovaj komad se ne kupuje, osvaja se: ' + esc(WR.source(it[0])) + '.' : 'Komad je u tvojoj garderobi.') + '</p>' +
+      '<div class="rw-a"><button class="btn" data-act="rwclose">' + (RWQ.length ? 'SLEDEĆI' : 'ZATVORI') + '</button><button class="cta" data-act="rwwear" data-id="' + it[0] + '">' + (WR.clean(P.wear)[it[1]] === it[0] ? 'NOSIŠ GA' : 'OBUCI') + '</button></div></div>';
+    document.body.appendChild(el); document.documentElement.classList.add('fs-lock'); el.offsetWidth; el.classList.add('on');
+  }
+  function streakStrip() {
+    var st = guest() ? 0 : (W.streak || 0), pos = st ? ((st - 1) % 7) : -1;
+    return '<div class="grp">DNEVNI NIZ' + (st ? ' · ' + st + (st === 1 ? ' dan' : ' dana') + ' zaredom' : '') + '</div><div class="strk" role="img" aria-label="Dnevna nagrada raste sedam dana">' + DAILY.map(function (v, k) {
+      return '<div class="' + (k < pos ? 'done' : k === pos ? 'cur' : '') + (k === 6 ? ' big' : '') + '"><small>DAN ' + (k + 1) + '</small><b>+' + v + '</b></div>';
+    }).join('') + '</div><p class="mute strkp">' + (guest() ? 'Uz nalog: nagrada raste svaki dan koji dođeš, a sedmi dan zaredom donosi značku Plamen.' : 'Dođi svaki dan i nagrada raste. Sedam dana zaredom donosi značku Plamen, trideset pozadinu Vatra.') + '</p>';
+  }
+  function wtile(i, av, wear) {
+    var one = {}; one[i[1]] = i[0]; var on = wear[i[1]] === i[0], mine = owns(i[0]), rr = WR.rarity(i[0]), earn = !!i[5];
+    return '<button class="wdi r' + rr + (WSEL === i[0] ? ' sel' : '') + (on ? ' on' : '') + (earn && !mine ? ' lock' : '') + '" data-act="wsel" data-id="' + i[0] + '" aria-pressed="' + (WSEL === i[0]) + '"><span class="wdv">' + avatar(av, 72, one) + '</span><b>' + esc(i[2]) + '</b><small>' + (on ? 'NOSIŠ' : mine ? 'IMAŠ' : earn ? esc(WR.source(i[0])) : i[3] + ' poena') + '</small></button>';
+  }
   function wardrobe() {
     if (!WR) return top('GARDEROBA', '', 'account') + empty('SAMO TREN', 'Garderoba se učitava. Osveži stranu.');
-    var p = A.prof || { avatar: 'lisica' }, av = guest() ? 'lisica' : p.avatar, wear = WR.clean(P.wear), g = guest();
+    var p = A.prof || { avatar: 'lisica' }, g = guest(), av = g ? 'lisica' : p.avatar, wear = g ? {} : WR.clean(P.wear);
     var sel = WSEL && WR.BY[WSEL] ? WR.BY[WSEL] : null, look = {}; for (var k in wear) look[k] = wear[k];
     if (sel) look[sel[1]] = sel[0];
-    var nOwn = WR.ITEMS.filter(function (i) { return owns(i[0]); }).length;
-    var h = top('GARDEROBA', 'komadi za tvog lika · kupuju se poenima', 'account');
+    var nOwn = WR.ITEMS.filter(function (i) { return owns(i[0]); }).length, rr = sel ? WR.rarity(sel[0]) : -1;
+    var h = top('GARDEROBA', 'komadi za tvog lika · kupuju se poenima ili osvajaju', 'account');
     var cta;
     if (!sel) cta = '<button class="cta" disabled>IZABERI KOMAD</button>';
+    else if (!g && owns(sel[0])) cta = '<button class="cta" data-act="wtoggle" data-id="' + sel[0] + '">' + (wear[sel[1]] === sel[0] ? 'SKINI' : 'OBUCI') + '</button>';
+    else if (sel[5]) cta = '<button class="cta" disabled>OSVAJA SE: ' + esc(WR.source(sel[0]).toUpperCase()) + '</button>';
     else if (g) cta = '<a class="cta" href="#account">NAPRAVI NALOG DA KUPIŠ</a>';
-    else if (owns(sel[0])) cta = '<button class="cta" data-act="wtoggle" data-id="' + sel[0] + '">' + (wear[sel[1]] === sel[0] ? 'SKINI' : 'OBUCI') + '</button>';
     else if ((W.points || 0) < sel[3]) cta = '<button class="cta" disabled>FALI ' + (sel[3] - (W.points || 0)) + ' POENA</button>';
     else cta = '<button class="cta' + (WBUSY ? ' busy' : '') + '" data-act="wbuy" data-id="' + sel[0] + '">' + (WBUSY ? 'SAMO TREN…' : 'KUPI ZA ' + sel[3] + ' POENA') + '</button>';
-    h += '<div class="cols wd"><div><div class="wdp"><div class="wdav">' + avatar(av, 200, look) + '</div><div class="wdin"><small>' + (sel ? 'PROBAŠ' : 'TVOJ LIK') + '</small><b>' + esc(sel ? sel[2] : (p.nick || (g ? 'Gost' : 'Lovac'))) + '</b>' +
-      '<div class="sum3"><div class="on"><small>POENI</small><b>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</b></div><div><small>IMAŠ</small><b>' + nOwn + '<em> / ' + WR.ITEMS.length + '</em></b></div><div><small>CENA</small><b>' + (sel ? sel[3] : '—') + '</b></div></div>' + cta +
-      '<p class="mute">Poene dobijaš za dolazak, igru i sačuvane artikle. Komadi su izmišljeni i ne mogu se kupiti novcem.</p></div></div></div><div>';
+    h += '<div class="cols wd"><div><div class="wdp' + (sel ? ' r' + rr : '') + '"><div class="wdav">' + avatar(av, 200, look) + '</div><div class="wdin"><small>' + (sel ? 'PROBAŠ' : 'TVOJ LIK') + '</small><b>' + esc(sel ? sel[2] : (p.nick || (g ? 'Gost' : 'Lovac'))) + '</b>' +
+      '<span class="rar' + (sel ? ' r' + rr : ' none') + '">' + (sel ? WR.RAR[rr] : 'BEZ IZBORA') + '</span>' +
+      '<div class="sum3"><div class="on"><small>POENI</small><b>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</b></div><div><small>IMAŠ</small><b>' + nOwn + '<em> / ' + WR.ITEMS.length + '</em></b></div><div><small>CENA</small><b>' + (sel && !sel[5] ? sel[3] : '—') + '</b></div></div>' + cta +
+      '<p class="mute">Poene dobijaš za dolazak, svaki nov nivo u igri i sačuvane artikle. Komadi su izmišljeni i ne mogu se kupiti novcem.</p></div></div>' + streakStrip() + '</div><div>';
     WR.SLOTS.forEach(function (sl, si) {
-      h += '<div class="grp"' + (si ? '' : ' style="margin-top:0"') + '>' + sl[1] + '</div><div class="wdg">' + WR.ITEMS.filter(function (i) { return i[1] === sl[0]; }).map(function (i) {
-        var one = {}; one[i[1]] = i[0]; var on = wear[i[1]] === i[0], mine = owns(i[0]);
-        return '<button class="wdi' + (WSEL === i[0] ? ' sel' : '') + (on ? ' on' : '') + '" data-act="wsel" data-id="' + i[0] + '" aria-pressed="' + (WSEL === i[0]) + '">' + avatar(av, 72, one) + '<b>' + esc(i[2]) + '</b><small>' + (on ? 'NOSIŠ' : mine ? 'IMAŠ' : i[3] + ' poena') + '</small></button>';
-      }).join('') + '</div>';
+      h += '<div class="grp"' + (si ? '' : ' style="margin-top:0"') + '>' + sl[1] + '</div><div class="wdg">' + WR.ITEMS.filter(function (i) { return i[1] === sl[0] && !i[5]; }).map(function (i) { return wtile(i, av, wear); }).join('') + '</div>';
     });
+    var nE = WR.EARN.filter(function (i) { return owns(i[0]); }).length;
+    h += '<div class="grp">OSVAJA SE · ' + nE + ' / ' + WR.EARN.length + '</div><div class="wdg">' + WR.EARN.map(function (i) { return wtile(i, av, wear); }).join('') + '</div><p class="mute" style="font-size:12px;margin:10px 0 0">Ovi komadi se ne kupuju: daju ih zone u igri Čopor, dani zaredom i rang. Po njima se vidi dokle je ko stigao.</p>';
     return h + '</div></div>';
   }
   function wearAct(act, id) {
+    if (act === 'rwclose') { rwNext(); return true; }
+    if (act === 'rwwear') { var ri = WR && WR.BY[id]; if (ri && owns(id)) { P.wear = WR.clean(P.wear); P.wear[ri[1]] = id; savePrefs(); pubLook(); } rwNext(); return true; }
     if (act === 'wsel') { WSEL = WSEL === id ? null : id; return true; }
     if (act === 'wtoggle') { var it = WR && WR.BY[id]; if (!it || !owns(id)) return true; P.wear = WR.clean(P.wear); if (P.wear[it[1]] === id) delete P.wear[it[1]]; else P.wear[it[1]] = id; savePrefs(); pubLook(); return true; }
     if (act === 'wbuy') {
@@ -903,7 +929,7 @@
         var row = Array.isArray(r.data) ? r.data[0] : r.data;
         W = { points: row.points || 0, earned: row.earned || 0, streak: row.streak || 0 }; applying = true; store.set('wallet', W); applying = false;
         if (!owns(id)) { OWN.push(id); store.set('own', OWN); }
-        P.wear = WR.clean(P.wear); P.wear[bi[1]] = id; savePrefs(); pubLook(); toast('Kupljeno: ' + bi[2] + ' · −' + bi[3] + ' poena'); rerender();
+        WSEL = id; rerender(); rwShow([id], 'KUPLJENO · −' + bi[3] + ' POENA');
       }, function () { WBUSY = false; toast('Nema veze sa serverom'); rerender(); });
       return true;
     }
@@ -1045,10 +1071,10 @@
         var g = pr.g || {};
         G.best = Math.max(G.best || 0, g.best || 0); G.xp = Math.max(G.xp || 0, g.xp || 0); G.days = Math.max(G.days || 0, g.days || 0); store.set('game', G);
         applying = false;
-        loadGender(P.gender).then(function () { push(true); claim(); loadOwn(); award('visit'); rerender(); });
+        loadGender(P.gender).then(function () { push(true); claim(); loadOwn(); award('visit'); rwPending(); rerender(); });
       } else {
         if (!A.prof) { A.prof = { nick: '', avatar: 'lisica' }; }
-        push(true); claim(); loadOwn(); award('visit'); rerender();
+        push(true); claim(); loadOwn(); award('visit'); rwPending(); rerender();
       }
     }, function (e) { A.msg = errText(e); rerender(); });
   }
@@ -1131,6 +1157,7 @@
       var gain = (row.points || 0) - (W.points || 0);
       W = { points: row.points || 0, earned: row.earned || 0, streak: row.streak || 0 }; applying = true; store.set('wallet', W); applying = false;
       if (gain > 0) { toast('+' + gain + ' poena'); rerender(); }
+      if (kind === 'visit') claimRewards();
     }, function () {});
   }
 
@@ -1207,13 +1234,14 @@
     var GZ = [['ŠUMARAK', '#c8ff2e'], ['PROPLANAK', '#ffd23f'], ['POTOK', '#39d0ff'], ['KLISURA', '#ff7a3d'], ['BRDO', '#b48cff'], ['MAGLA', '#bfe9ff'], ['GREBEN', '#ff7ab8'], ['VRH', '#f4f4f0']];
     var zi = Math.min(GZ.length - 1, Math.floor((Math.min(MAX, m.lvl) - 1) / 10)), zn = Math.min(10, Math.max(0, m.lvl - 1 - zi * 10));
     var L = m.lives || { n: 5, t: 0 }, ln = L.n; if (ln < 5 && L.t) ln = Math.min(5, ln + Math.floor((Date.now() - L.t) / 1200000)); ln = Math.max(0, Math.min(5, ln || 0));
+    var zit = WR && !(m.chest && m.chest[(zi + 1) * 10]) ? WR.zoneItem(zi + 1) : null;
     var hearts = ''; for (var hi = 0; hi < 5; hi++) hearts += '<svg viewBox="0 0 24 24" class="' + (hi < ln ? 'on' : '') + '" aria-hidden="true"><path d="M12 20s-7-4.400-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.600 12 20 12 20z"/></svg>';
     var h = top('ČOPOR', 'igra u ULOV-u · spoji tri · ' + MAX + ' nivoa');
     h += '<div class="ghero" style="--zc:' + GZ[zi][1] + '"><div class="ghz"><span>ZONA ' + (zi + 1) + ' OD ' + GZ.length + '</span><b>' + GZ[zi][0] + '</b><span class="ghl" role="img" aria-label="Životi: ' + ln + ' od 5">' + hearts + '</span></div>' +
       '<div class="ghtop"><div class="ghlvl"><small>SLEDEĆI NIVO</small><b>' + m.lvl + '</b></div>' +
       '<div class="ghav" aria-hidden="true">' + avatar('lisica', 56) + avatar('vuk', 56) + avatar('sova', 56) + avatar('zec', 56) + '</div></div>' +
       '<div class="ghpath" aria-hidden="true">' + nodes + '</div>' +
-      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>nagrada zone: +500 bodova i pojačanja</span></p></div>' +
+      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>' + (zit ? 'nagrada zone: ' + esc(zit[2]) : 'nagrada zone: +500 bodova i pojačanja') + '</span></p></div>' +
       '<div class="ghst"><div><small>BODOVI</small><b>' + rsd(tot) + '</b></div><div><small>ZVEZDICE</small><b>' + st + '<em> / ' + (MAX * 3) + '</em></b></div><div><small>PREĐENO</small><b>' + (m.lvl - 1) + '<em> / ' + MAX + '</em></b></div></div>' +
       '<a class="cta" href="igra/">IGRAJ NIVO ' + m.lvl + ' →</a></div>';
     var rows = (GB || []).slice(0, A.user ? 4 : 3).map(function (r, i) {
@@ -1223,6 +1251,7 @@
     while (rows.length < want) rows.push('<div class="row brow free"><span class="bn">' + (rows.length + 1) + '</span><span class="ghfree"></span><div class="bnick"><span class="clip">' + (GB ? 'Slobodno mesto' : 'Učitavam…') + '</span><small>' + (GB ? 'pređi nivo i zauzmi ga' : 'treba internet veza') + '</small></div><b>—</b></div>');
     if (!A.user) rows.push('<a class="row lock" href="#account"><div>Uđi na rang listu<small>bez naloga napredak ostaje na ovom uređaju</small></div><span class="pill">NALOG</span></a>');
     var ic = function (p) { return '<span class="ghic"><svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg></span>'; };
+    h += '<div class="ghs">' + streakStrip() + '<a class="row wdlink" href="#wardrobe"><div>Garderoba<small>' + (guest() ? 'komadi za tvog lika · kupuju se poenima uz nalog' : 'imaš ' + (W.points || 0) + ' poena · potroši ih na komade za lika') + '</small></div><span class="pill">OTVORI</span></a></div>';
     h += '<div class="cols gh"><div><div class="grp">RANG LISTA</div><div class="list">' + rows.join('') + '</div></div>' +
       '<div><div class="grp">KAKO SE IGRA</div><div class="list">' +
       '<div class="row">' + ic('<rect x="3" y="9" width="5" height="6"/><rect x="9.500" y="9" width="5" height="6"/><rect x="16" y="9" width="5" height="6"/>') + '<div>Spoji tri iste<small>prevuci figuru na susedno polje</small></div></div>' +

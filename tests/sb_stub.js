@@ -48,11 +48,12 @@
       rpc: function (name, args) {
         window.__sbCalls.push('rpc:' + name);
         if (name === 'buy_item') {   // kao server: cena sa strane servera, jednom po komadu, skida poene
-          var PR = { hat_kapa: 150, bdg_zvezda: 50, hat_kruna: 600 }, c = cloud(); c.pts = c.pts == null ? 110 : c.pts; c.own = c.own || [];
+          var PR = { hat_kapa: 150, bdg_zvezda: 50, hat_kruna: 600, bg_zalazak: 200 }, c = cloud(); c.pts = c.pts == null ? 110 : c.pts; c.own = c.own || [];
           var pr = PR[args.p_item]; if (!pr) return Promise.resolve({ data: null, error: { message: 'nepoznat komad' } });
           if (c.own.indexOf(args.p_item) < 0) { if (c.pts < pr) return Promise.resolve({ data: null, error: { message: 'nema dovoljno poena' } }); c.pts -= pr; c.own.push(args.p_item); saveCloud(c); }
           return ok([{ points: c.pts, earned: 110, streak: 1 }]);
         }
+        if (name === 'claim_rewards') { var c3 = cloud(); return ok({ points: c3.pts == null ? 110 : c3.pts, earned: 110, streak: 3, levels: 0, daily: 0, items: c3.gift || [], own: (c3.own || []).concat(c3.gift || []) }); }
         if (name === 'set_look') { var c2 = cloud(); c2.look = args.p_wear; saveCloud(c2); return ok(null); }
         return ok([{ points: 110, earned: 110, streak: 1 }]);
       }

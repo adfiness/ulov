@@ -81,6 +81,12 @@ a{color:inherit;text-decoration:none}
 .brow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .brow .bn{flex:none;width:24px;font-family:var(--disp);font-size:18px;color:var(--mute);text-align:center}
 .brow canvas{flex:none;width:36px;height:36px}
+.brow .bav{flex:none;width:36px;height:36px;line-height:0}.brow .bav svg{display:block;width:100%;height:100%}
+.me svg{display:block;width:100%;height:100%;border:3px solid #f4f4f0;box-shadow:3px 4px 0 rgba(0,0,0,.6);box-sizing:border-box}
+.ptsl{font-size:13px;font-weight:600;color:#f4f4f0 !important}.ptsl b{display:inline-block;margin-right:6px;padding:2px 7px;font:400 16px/1.2 Anton,Impact,sans-serif;letter-spacing:.04em;background:#c8ff2e;color:#0b0b0c}
+@media (max-height:700px){.card:has(.chest) .rv:not(.ptsl),.card:has(.chest) .loot{display:none}.card:has(.chest) .stars{transform:scale(.8);margin-top:-8px;margin-bottom:-8px}}
+#card{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
+.zitem{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px;background:#0b0b0c;color:#f4f4f0;text-align:left}.zitem svg{flex:none;width:56px;height:56px;display:block}.zitem>span{min-width:0}.zitem small{display:block;font-size:9px;font-weight:700;letter-spacing:.12em;color:#c8ff2e}.zitem b{font-size:18px !important;margin:2px 0 0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .nm small{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-top:2px}
 .brow>b{flex:none;font-family:var(--disp);font-weight:400;font-size:22px}
@@ -305,6 +311,7 @@ body:before{height:100lvh;bottom:auto}
 </section>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Poruka igre"><div class="card" id="card"></div></div>
 </main>
+<script src="../wear.js"></script>
 <script src="igra.js"></script>
 </body>
 </html>
