@@ -157,6 +157,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
   #s-game>#sub b{display:block;font:400 44px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em;margin-top:4px}
   #s-game>#sub span:last-child b{color:var(--zc)}
 }
+.zbg{overflow:hidden}.zbg svg{display:block;position:absolute;inset:0}
+.zone{left:14px;background:rgba(11,11,12,.82);padding:9px 12px 8px;border-left:5px solid currentColor;font-size:26px;line-height:1.05;text-shadow:none;z-index:3}
+.zone small{margin-bottom:6px}.zone i{margin-top:6px}
+.zbg .fog{animation:fog 14s ease-in-out infinite alternate}.zbg .fog.f1{animation-duration:19s;animation-direction:alternate-reverse}.zbg .fog.f2{animation-duration:24s}
+@keyframes fog{from{transform:translateX(-36px)}to{transform:translateX(36px)}}
+.zbg .flow{animation:flow 2.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-64}}
+@media (prefers-reduced-motion:reduce){.zbg .fog,.zbg .flow{animation:none}}
+@media (min-width:980px) and (min-height:560px){.zone{font-size:34px;left:18px}}
 </style>
 </head>
 <body>
@@ -696,9 +704,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     inn.style.height = h + 'px';
     [].slice.call(inn.querySelectorAll('.nd,.zone,.zbg,.me,.dec')).forEach(function (e) { e.remove(); });
     ZONES.forEach(function (z, zi) {
-      var top = h - 60 - (zi * 10 + 9) * step - step / 2, bg = document.createElement('div'); bg.className = 'zbg'; bg.style.top = top + 'px'; bg.style.height = (10 * step) + 'px'; bg.style.background = 'linear-gradient(180deg,' + z[1] + '3d,' + z[1] + '12)'; bg.style.borderTop = '3px solid ' + z[1] + 'aa';
-      var dr = rng(zi * 97 + 11); for (var di = 0; di < 22; di++) { var de = document.createElement('i'), dsz = 10 + Math.floor(dr() * 22), dk = Math.floor(dr() * 3); de.className = 'dec d' + dk; de.style.left = (dr() * 100).toFixed(1) + '%'; de.style.top = (top + 20 + dr() * (10 * step - 60)).toFixed(0) + 'px'; de.style.width = de.style.height = dsz + 'px'; de.style.background = z[1]; de.style.opacity = (0.14 + dr() * 0.22).toFixed(2); de.style.animationDelay = (-dr() * 6).toFixed(1) + 's'; inn.appendChild(de); } inn.appendChild(bg);
-      var lb = document.createElement('div'); lb.className = 'zone'; lb.style.top = (h - 60 - zi * 10 * step + step / 2 - 30) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (SAVE.lvl > zi * 10 + 10 ? '<i>OSVOJENA</i>' : SAVE.lvl > zi * 10 ? '<i>' + (SAVE.lvl - 1 - zi * 10) + ' / 10</i>' : ''); inn.appendChild(lb);
+      var top = h - 60 - (zi * 10 + 9) * step - step / 2, bg = document.createElement('div'); bg.className = 'zbg'; bg.style.top = (zi === ZONES.length - 1 ? 0 : top) + 'px'; bg.style.height = (10 * step + (zi === ZONES.length - 1 ? top : 0)) + 'px'; bg.style.background = 'linear-gradient(180deg,' + z[1] + '3d,' + z[1] + '12)'; bg.style.borderTop = '3px solid ' + z[1] + 'aa';
+      bg.innerHTML = zoneArt(zi, w, 10 * step + (zi === ZONES.length - 1 ? top : 0), z[1], rng(zi * 97 + 11)); inn.appendChild(bg);
+      // naziv zone stoji ceo unutar svoje zone, tik iznad njene donje granice
+      var lb = document.createElement('div'); lb.className = 'zone'; lb.style.top = (top + 10 * step - 92) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (SAVE.lvl > zi * 10 + 10 ? '<i>OSVOJENA</i>' : SAVE.lvl > zi * 10 ? '<i>' + (SAVE.lvl - 1 - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
     });
     var pts = [];
     for (var i = 1; i <= n; i++) {
@@ -717,6 +726,39 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rep
     var zc = setZone(SAVE.lvl), zi0 = zoneOf(SAVE.lvl), zdone = Math.min(10, SAVE.lvl - 1 - zi0 * 10); $('zi-k').textContent = 'ZONA ' + (zi0 + 1) + ' OD ' + ZONES.length; $('zi-n').textContent = zc[0]; $('zi-p').style.width = (zdone * 10) + '%'; $('zi-t').textContent = zdone + ' / 10 nivoa · na kraju zone čeka nagrada: +' + CHEST + ' bodova, čekić, mešanje i +5 poteza';
     $('st-total').textContent = total(); $('st-stars').textContent = starSum(); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + SAVE.lvl;
     var cy = h - 60 - (SAVE.lvl - 1) * step; wrap.scrollTop = Math.max(0, cy - wrap.clientHeight * 0.6);
+  }
+  // crtez predela za svaku zonu: sumarak ima drvece, potok vodu, klisura litice, brdo brda i tako redom
+  function zoneArt(zi, w, zh, col, r) {
+    var o = '', k, x, y, sz, dk = shade(col, -0.45), lt = shade(col, 0.35), P = function (pts, fill, op) { return '<polygon points="' + pts + '" fill="' + fill + '" opacity="' + op + '"/>'; };
+    if (zi === 0) {                                                                    // sumarak: jelke
+      for (k = 0; k < 34; k++) { x = r() * w; y = 30 + r() * (zh - 60); sz = 16 + r() * 26; o += '<rect x="' + (x - sz * 0.09) + '" y="' + y + '" width="' + sz * 0.18 + '" height="' + sz * 0.5 + '" fill="#3b2a17" opacity=".7"/>' + P((x - sz * 0.55) + ',' + y + ' ' + x + ',' + (y - sz) + ' ' + (x + sz * 0.55) + ',' + y, k % 3 ? dk : col, k % 3 ? 0.75 : 0.5) + P((x - sz * 0.42) + ',' + (y - sz * 0.5) + ' ' + x + ',' + (y - sz * 1.35) + ' ' + (x + sz * 0.42) + ',' + (y - sz * 0.5), k % 3 ? dk : col, k % 3 ? 0.75 : 0.5); }
+    } else if (zi === 1) {                                                             // proplanak: trava, cvece i sunce
+      o += '<circle cx="' + (w * 0.84) + '" cy="110" r="46" fill="' + col + '" opacity=".5"/><circle cx="' + (w * 0.84) + '" cy="110" r="70" fill="none" stroke="' + col + '" stroke-width="5" stroke-dasharray="6 16" opacity=".4"/>';
+      for (k = 0; k < 70; k++) { x = r() * w; y = 20 + r() * (zh - 40); o += '<path d="M' + x + ' ' + y + 'l-5 -14M' + x + ' ' + y + 'l0 -18M' + x + ' ' + y + 'l6 -13" stroke="#7fbf3f" stroke-width="2.500" opacity=".55"/>'; }
+      for (k = 0; k < 26; k++) { x = r() * w; y = 20 + r() * (zh - 40); o += '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + (k % 2 ? '#f4f4f0' : col) + '" opacity=".75"/><circle cx="' + x + '" cy="' + y + '" r="2.500" fill="#ff7a3d"/>'; }
+    } else if (zi === 2) {                                                             // potok: voda koja vijuga, kamenje, trska
+      var d = '', d2 = ''; for (k = 0; k <= 24; k++) { y = zh * k / 24; x = w * 0.5 + Math.sin(k * 0.62 + 1) * w * 0.26; d += (k ? ' L' : 'M') + x.toFixed(0) + ' ' + y.toFixed(0); }
+      o += '<path d="' + d + '" fill="none" stroke="#0e5a78" stroke-width="' + Math.max(90, w * 0.2) + '" stroke-linejoin="round" opacity=".75"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + Math.max(56, w * 0.13) + '" stroke-linejoin="round" opacity=".45"/><path class="flow" d="' + d + '" fill="none" stroke="#f4f4f0" stroke-width="4" stroke-dasharray="18 46" opacity=".55"/>';
+      for (k = 0; k < 22; k++) { x = r() * w; y = r() * zh; sz = 8 + r() * 14; o += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + sz + '" ry="' + sz * 0.62 + '" fill="#6b7480" opacity=".6"/>'; }
+    } else if (zi === 3) {                                                             // klisura: litice sa obe strane
+      var L = '0,0', R = w + ',0'; for (k = 0; k <= 20; k++) { y = zh * k / 20; L += ' ' + (w * (0.10 + r() * 0.14)).toFixed(0) + ',' + y.toFixed(0); R += ' ' + (w * (0.90 - r() * 0.14)).toFixed(0) + ',' + y.toFixed(0); }
+      o += P(L + ' 0,' + zh, '#5a2d14', 0.9) + P(R + ' ' + w + ',' + zh, '#5a2d14', 0.9);
+      for (k = 0; k < 26; k++) { y = r() * zh; x = k % 2 ? r() * w * 0.1 : w - r() * w * 0.1; o += '<path d="M' + x + ' ' + y + 'l' + (k % 2 ? 26 : -26) + ' 14l' + (k % 2 ? -10 : 10) + ' 22" fill="none" stroke="' + col + '" stroke-width="3" opacity=".55"/>'; }
+      for (k = 0; k < 14; k++) { x = w * 0.3 + r() * w * 0.4; y = r() * zh; o += P(x + ',' + y + ' ' + (x + 14) + ',' + (y - 9) + ' ' + (x + 26) + ',' + y + ' ' + (x + 12) + ',' + (y + 7), '#8a4a22', 0.5); }
+    } else if (zi === 4) {                                                             // brdo: talasi brda jedan iza drugog
+      for (k = 0; k < 9; k++) { y = zh - k * zh / 9; x = (k % 2 ? 0.28 : 0.72) * w + (r() - 0.5) * w * 0.2; o += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + w * 0.62 + '" ry="' + zh / 11 + '" fill="' + (k % 2 ? col : dk) + '" opacity="' + (k % 2 ? 0.34 : 0.6) + '"/>'; }
+      for (k = 0; k < 16; k++) { x = r() * w; y = r() * zh; o += P((x - 9) + ',' + y + ' ' + x + ',' + (y - 20) + ' ' + (x + 9) + ',' + y, lt, 0.4); }
+    } else if (zi === 5) {                                                             // magla: trake koje plove, drvece koje se nazire
+      for (k = 0; k < 16; k++) { x = r() * w; y = 30 + r() * (zh - 60); sz = 20 + r() * 22; o += P((x - sz * 0.5) + ',' + y + ' ' + x + ',' + (y - sz * 1.3) + ' ' + (x + sz * 0.5) + ',' + y, '#55707e', 0.45); }
+      for (k = 0; k < 13; k++) { y = zh * (k + 0.3) / 13; sz = w * (0.45 + r() * 0.5); o += '<rect class="fog f' + (k % 3) + '" x="' + (r() * (w - sz * 0.6) - sz * 0.2) + '" y="' + y + '" width="' + sz + '" height="' + (22 + r() * 26) + '" fill="' + col + '" opacity=".22"/>'; }
+    } else if (zi === 6) {                                                             // greben: ostri vrhovi sa snegom
+      for (var c = 0; c < 5; c++) { var by = zh - c * zh / 5 - 20, pts = '0,' + by, caps = ''; for (k = 0; k <= 7; k++) { x = w * k / 7 + (r() - 0.5) * w * 0.06; var ph = 70 + r() * 80; pts += ' ' + x + ',' + (by - ph); caps += P((x - 16) + ',' + (by - ph + 26) + ' ' + x + ',' + (by - ph) + ' ' + (x + 16) + ',' + (by - ph + 26), '#f4f4f0', 0.75); if (k < 7) pts += ' ' + (x + w / 14) + ',' + (by - 16 - r() * 20); } o += P(pts + ' ' + w + ',' + by, c % 2 ? dk : '#6a2a48', 0.8) + caps; }
+    } else {                                                                           // vrh: jedna velika planina, sneg, zastava i zvezde
+      for (k = 0; k < 60; k++) o += '<rect x="' + (r() * w) + '" y="' + (r() * zh * 0.55) + '" width="3" height="3" fill="#f4f4f0" opacity="' + (0.3 + r() * 0.6).toFixed(2) + '"/>';
+      var mx = w * 0.5, ty = 120; o += P('0,' + zh + ' ' + mx + ',' + ty + ' ' + w + ',' + zh, '#3a3d4a', 0.95) + P((mx - w * 0.5 * 0.42) + ',' + (ty + (zh - ty) * 0.42) + ' ' + mx + ',' + ty + ' ' + (mx + w * 0.5 * 0.42) + ',' + (ty + (zh - ty) * 0.42) + ' ' + (mx + w * 0.1) + ',' + (ty + (zh - ty) * 0.34) + ' ' + mx + ',' + (ty + (zh - ty) * 0.46) + ' ' + (mx - w * 0.12) + ',' + (ty + (zh - ty) * 0.35), '#f4f4f0', 0.9);
+      o += '<rect x="' + (mx - 2) + '" y="' + (ty - 64) + '" width="4" height="66" fill="#f4f4f0"/>' + P((mx + 2) + ',' + (ty - 64) + ' ' + (mx + 46) + ',' + (ty - 50) + ' ' + (mx + 2) + ',' + (ty - 36), '#c8ff2e', 1);
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + zh + '" width="' + w + '" height="' + zh + '" preserveAspectRatio="none" aria-hidden="true">' + o + '</svg>';
   }
   function goMap() { closeCard(); G = null; show('s-map'); drawMap(); paintLives(); }
   function noLives() {
