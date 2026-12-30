@@ -402,27 +402,36 @@ def test_journal(t):
     saved = {i['id']: sv('sportvision', 'm', i) for i in five}
     c = t.ctx({'prefs': prefs('m'), 'saved': saved, 'watch': {five[0]['id']: five[0]['price'] + 100}}, w=1440, h=900); pg = t.page(c, 'journal')
     tx = txt(pg); ok('DNEVNIK LOVA' in tx, 'ekran dnevnika')
-    want = sum(i['old'] - i['price'] for i in five)
-    got = int(pg.inner_text('.sum3 .on b').replace(' ', '')); ok(got == want, 'usteda %d, treba %d' % (got, want))
-    ok(pg.inner_text('.sum3 div:nth-child(3) b') == '5', 'stari korisnik: pet sacuvanih treba da budu pet trofeja')
+    # sacuvano nije usteda: nista nije potvrdjeno, pa je usteda 0 i nema zvanja za ulov
+    b = [x.replace(' ', '') for x in pg.eval_on_selector_all('.sum3 b', 'e=>e.map(x=>x.textContent)')]; ok(b == ['0', '0', '5'], 'usteda/ulovljeno/na nisanu: %s' % b)
     j = ls(pg, 'prefs')['jr']; kinds = sorted(e['k'] for e in j['l']); ok(kinds == ['c', 's', 's', 's', 's', 's'], 'tragovi: %s' % kinds)
-    for tid in ('prvi', 'patike', 'strpljiv', 'nisan'): ok(tid in j['u'], 'zvanje %s treba da bude osvojeno: %s' % (tid, j['u']))
-    ok('zbirka' not in j['u'] and 'radnja' not in j['u'], 'zvanja koja nisu zasluzena ne smeju da budu osvojena')
-    ok(len(pg.query_selector_all('.ttg .tt')) == 16 and len(pg.query_selector_all('.ttg .tt.got')) >= 4, 'mreza zvanja')
-    # izabrano zvanje stoji pored nadimka (navigacija na racunaru i profil)
-    pg.click('.tt.got[data-id=patike]'); t.settle(pg)
-    ok('LOVAC NA PATIKE' in pg.inner_text('#nav .nfoot'), 'zvanje se ne vidi pored nadimka u navigaciji')
-    t.nav(pg, 'account'); ok('LOVAC NA PATIKE' in pg.inner_text('.pf .pftg'), 'zvanje se ne vidi na profilu')
-    # nov trag: srce na listi i odlazak u radnju
+    for tid in ('prvi', 'strpljiv', 'nisan'): ok(tid in j['u'], 'zvanje %s treba da bude osvojeno: %s' % (tid, j['u']))
+    for tid in ('patike', 'ulov1', 'u50', 'u10k', 'zbirka', 'radnja'): ok(tid not in j['u'], 'zvanje %s ne sme da se osvoji bez potvrdjenog ulova' % tid)
+    ok(len(pg.query_selector_all('.ttg .tt')) == 16 and len(pg.query_selector_all('.ttg .tt.got')) == 3, 'mreza zvanja')
+    pg.click('.tt.got[data-id=strpljiv]'); t.settle(pg)
+    ok('STRPLJIV LOVAC' in pg.inner_text('#nav .nfoot'), 'zvanje se ne vidi pored nadimka u navigaciji')
+    t.nav(pg, 'account'); ok('STRPLJIV LOVAC' in pg.inner_text('.pf .pftg'), 'zvanje se ne vidi na profilu')
+    # odlazak u radnju: trag + pitanje; tek odgovor DA pravi ulov i ustedu
     t.nav(pg, 'i-' + extra['id']); pg.click('.three [data-act=save]'); t.settle(pg)
     ok(len([e for e in ls(pg, 'prefs')['jr']['l'] if e['k'] == 's']) == 6, 'srce nije ostavilo trag')
     pg.evaluate("document.querySelector('a[data-go]').addEventListener('click', e => e.preventDefault())"); pg.click('a[data-go]'); t.settle(pg)
-    j = ls(pg, 'prefs')['jr']; ok(any(e['k'] == 'g' and e['i'] == extra['id'] for e in j['l']) and 'radnja' in j['u'], 'odlazak u radnju nije ostavio trag ni zvanje')
-    pg.reload(); t.settle(pg); t.nav(pg, 'journal'); tx = txt(pg)
-    ok('U RADNJI' in tx and pg.inner_text('.sum3 div:nth-child(3) b') == '6', 'dnevnik posle reload-a')
-    # obe kolone zavrsavaju na istoj liniji
+    j = ls(pg, 'prefs')['jr']; ok(any(e['k'] == 'g' and e['i'] == extra['id'] for e in j['l']) and 'radnja' in j['u'] and extra['id'] in j['q'], 'odlazak u radnju: trag, zvanje U LOV i pitanje')
+    ok('rpc:kupi_klik' in pg.evaluate('window.__sbCalls || []'), 'klik na KUPI treba da pozove zbirni brojac')
+    pg.reload(); t.settle(pg); ok('Jesi li uzeo?' in txt(pg), 'pitanje na artiklu posle povratka')
+    t.nav(pg, ''); ok('Jesi li uzeo' in pg.inner_text('#bud'), 'pitanje u traci ZA TEBE')
+    t.nav(pg, 'journal'); ok('OTVORIO SI U RADNJI' in txt(pg) and pg.inner_text('.sum3 .on b') == '0', 'pre potvrde usteda ostaje 0')
+    pg.click('[data-act=jyes]'); t.settle(pg)
+    want = extra['old'] - extra['price']; got = int(pg.inner_text('.sum3 .on b').replace(' ', '')); ok(got == want, 'usteda %d, treba %d' % (got, want))
+    j = ls(pg, 'prefs')['jr']; ok('ulov1' in j['u'] and j['q'] == {} and pg.inner_text('.sum3 div:nth-child(2) b') == '1', 'potvrdjen ulov: %s' % j['u'])
     ends = pg.evaluate("[...document.querySelectorAll('.cols.jr>div')].map(d=>Math.round(d.lastElementChild.getBoundingClientRect().bottom))")
-    ok(abs(ends[0] - ends[1]) <= 2, 'kolone dnevnika ne zavrsavaju isto: %s' % ends); ok(not pg.errs, pg.errs)
+    ok(abs(ends[0] - ends[1]) <= 2, 'kolone dnevnika ne zavrsavaju isto: %s' % ends)
+    pg.click('[data-act=jundo]'); t.settle(pg); ok(pg.inner_text('.sum3 .on b') == '0', 'UKLONI vraca ustedu'); ok(not pg.errs, pg.errs)
+
+def test_share_uses_ulov_link(t):
+    it = shoes(1)[0]; c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'i-' + it['id'])
+    pg.evaluate("navigator.share = undefined"); pg.click('[data-act=share]'); pg.wait_for_timeout(300)
+    s = pg.evaluate('navigator.clipboard.readText()'); ok('localhost' in s and '#i-' in s and it['url'] not in s and 'RSD' in s and '%' in s, 'PODELI treba da deli link ULOV-a sa procentom i cenom: %s' % s)
+    ok(it['url'].split('?')[0] in pg.get_attribute('a[data-go]', 'href'), 'KUPI i dalje vodi u radnju')
 
 def test_journal_unsave_misclick(t):
     c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'best')
@@ -502,7 +511,7 @@ def test_old_user_keeps_everything(t):
     ok(len(ls(pg, 'saved')) == 3 and ls(pg, 'watch') == {sh[0]['id']: 100}, 'sacuvano i pracenje moraju da ostanu')
     ok(not ls(pg, 'mod'), 'samo otvaranje aplikacije ne sme da pomeri vreme izmene (pregazilo bi novije stanje naloga)')
     t.nav(pg, 'saved'); ok(len(pg.query_selector_all('.card')) == 3, 'sacuvano se vidi')
-    t.nav(pg, 'journal'); ok(pg.inner_text('.sum3 div:nth-child(3) b') == '3' and 'ranije' in txt(pg), 'dnevnik starog korisnika se puni onim sto vec ima'); ok(not pg.errs, pg.errs)
+    t.nav(pg, 'journal'); ok(pg.inner_text('.sum3 div:nth-child(3) b') == '3' and pg.inner_text('.sum3 .on b') == '0' and 'ranije' in txt(pg), 'dnevnik starog korisnika: sacuvano je na nisanu, usteda 0'); ok(not pg.errs, pg.errs)
 
 def test_profile(t):
     for st in ({'prefs': prefs('m')}, {'prefs': prefs('m'), '!sb-qa-auth-token': {'user': {'id': 'u-p@x.rs', 'email': 'p@x.rs'}}}):
@@ -551,6 +560,14 @@ def test_item_similar_and_wish_meta(t):
     ok('ŽELJE: NIDŽA' in tx and 'S · 29 · 43' in tx and 'Šta je ULOV' in tx and len(p2.query_selector_all('.card')) == 1, 'lista zelja linkom: cija je, velicine, objasnjenje: %r' % tx[:200])
     old = t.page(c2, 'w=m.' + sh['id']); wait_text(old, 'LISTA ŽELJA'); ok(len(old.query_selector_all('.card')) == 1, 'stari link liste zelja mora da radi')
 
+def test_wardrobe_select_no_full_redraw(t):
+    c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'wardrobe')
+    pg.evaluate("document.querySelector('.wdg').__qa = 1"); first = pg.get_attribute('.wdi[data-act=wsel]', 'data-id'); nm = pg.inner_text('.wdi[data-act=wsel] b')
+    pg.click('.wdi[data-act=wsel]'); t.settle(pg)
+    ok(pg.evaluate("document.querySelector('.wdg').__qa === 1"), 'izbor komada je nacrtao celu garderobu iznova')
+    ok(pg.query_selector('.wdi.sel[data-id="%s"]' % first) and 'PROBAŠ' in pg.inner_text('.wf') and len(pg.query_selector_all('.wdi.sel')) == 1, 'panel i oznaka izabranog komada')
+    pg.click('.wdi[data-act=wsel]'); t.settle(pg); ok(not pg.query_selector('.wdi.sel') and 'TVOJ LIK' in pg.inner_text('.wf'), 'drugi tap skida izbor'); ok(not pg.errs, pg.errs)
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':
     want = sys.argv[1:]
@@ -566,7 +583,7 @@ if __name__ == '__main__':
             t = T(b)
             try: fn(t); print('PASS', fn.__name__)
             except AssertionError as e: fails += 1; print('FAIL', fn.__name__, '::', str(e)[:300])
-            except Exception as e: fails += 1; print('ERR ', fn.__name__, '::', (str(e).split('\n')[0])[:300])
+            except Exception as e: fails += 1; print('ERR ', fn.__name__, '::', str(e)[:600].replace('\n',' | '))
             finally: t.close()
         b.close()
     srv.shutdown(); print('neuspelih:', fails); sys.exit(1 if fails else 0)

@@ -1204,3 +1204,8 @@ a.wdi b{letter-spacing:.02em}
 @media (max-width:699px){.hero .n.d1,.hero .n.d2{font-size:96px}}
 .item .grid.sim .off{font-size:22px;padding:6px 8px 5px}
 @media (min-width:1200px){.item .grid.sim .off{font-size:26px;padding:6px 8px 5px}}
+/* noc-portal (krug 3): pitanje "jesi li uzeo" i zvanja kao linkovi */
+.row.ask{border-left:4px solid var(--lime)}.row.ask>div{flex:1;min-width:0}
+.askb{flex:none;display:flex;gap:6px}.askb .btn{min-width:52px;padding:0 12px}
+a.tt{color:var(--ink)}
+.jrow .btn.sm{align-self:center}
