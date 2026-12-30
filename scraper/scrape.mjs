@@ -85,6 +85,7 @@ async function finish(ctx, id, store, res) {
     if (old) { hadProfile.add(p); for (const i of old.items) prev.set(i.id, i); }
   }
   for (const it of res.items) {
+    const seenBefore = !!history[it.id];
     const h = history[it.id] || { first: now, min: it.price, max: it.price, pts: [] };
     const last = h.pts[h.pts.length - 1];
     if (!last || last[1] !== it.price) h.pts.push([now, it.price]);
@@ -93,7 +94,8 @@ async function finish(ctx, id, store, res) {
     const p = prev.get(it.id);
     if (!it.img && p && p.img) it.img = p.img; // slika se ponekad ne ucita: zadrzi staru
     // pri prvoj proveri nista nije "novo", inace bi sve bilo oznaceno
-    it.changedAt = !p ? (hadProfile.has(it.profile) ? now : 0) : it.price < p.price ? now : p.changedAt || 0;
+    // artikal koji je izostao jednu proveru pa se vratio nije "nov": nov je samo prvi put, ili kad mu je cena niza nego poslednji put
+    it.changedAt = !p ? (seenBefore ? (last && it.price < last[1] ? now : 0) : hadProfile.has(it.profile) ? now : 0) : it.price < p.price ? now : p.changedAt || 0;
     history[it.id] = h;
   }
   scoreItems(res.items, history);

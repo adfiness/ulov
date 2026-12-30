@@ -253,7 +253,7 @@ def test_account_sync(t):
     cl = pg.evaluate("JSON.parse(localStorage.getItem('qa.cloud')).profiles['u-a@b.rs']")
     ok(cl['watch'].get(its[1]['id']) == 500 and its[0]['id'] in cl['saved'] and its[3]['id'] in cl['saved'], 'stanje na nalogu posle prijave je osiromaseno: %s' % cl['watch'])
     ok(ls(pg, 'prefs')['minOff'] == 40, 'pri prvoj prijavi na uredjaju treba da vaze podesavanja sa naloga')
-    t.nav(pg, 'account'); pg.click('[data-act=signout]'); pg.wait_for_timeout(500); t.settle(pg); ok('BEZ NALOGA' in txt(pg), 'odjava'); ok(ls(pg, 'saved'), 'podaci ostaju na uredjaju posle odjave'); ok(not pg.errs, pg.errs)
+    t.nav(pg, 'account'); pg.click('[data-act=signout]'); pg.wait_for_timeout(1800); t.settle(pg); t.nav(pg, 'account'); ok('BEZ NALOGA' in txt(pg), 'odjava'); ok(not ls(pg, 'saved') and not ls(pg, 'watch') and ls(pg, 'prefs')['done'], 'posle odjave na uredjaju ne ostaju podaci naloga, a velicine ostaju'); ok(not pg.errs, pg.errs)
 
 def test_login_reads_autofilled_email(t):
     c = t.ctx({'prefs': prefs('m')}); pg = t.page(c, 'account')
