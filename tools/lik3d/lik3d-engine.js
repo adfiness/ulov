@@ -191,6 +191,8 @@
     var keep = function (arr, f) { for (var i = arr.length - 1; i >= 0; i--) if (!f(arr[i])) arr.splice(i, 1); };
     keep(WR.ITEMS, function (i) { return HAS[i[0]]; }); keep(WR.EARN, function (i) { return HAS[i[0]]; }); keep(WR.AV, function (a) { return SPMAP[a[0]]; }); keep(WR.AVP, function () { return false; });
     WR.ITEMS.forEach(function (i) { if (NAMES[i[0]]) i[2] = NAMES[i[0]]; });
+    // komadi i kompleti bez 3D oblika ne postoje za aplikaciju: server moze da ih dodeli, ali se ne prikazuju ni kao nagrada
+    var bk; for (bk in WR.BY) if (!HAS[bk]) delete WR.BY[bk]; if (WR.LINES) for (bk in WR.LINES) delete WR.LINES[bk];
     var kindOf = { hat: 'head', eye: 'head', neck: 'torso', bdg: 'torso', top: 'torso', jkt: 'torso', bot: 'legs', shoe: 'feet' };
     function attrs(av, wear) { return ' data-av="' + esc(av === 'gost' ? 'lisica' : av) + '" data-w="' + esc(JSON.stringify(WR.clean(wear))) + '"'; }
     WR.svg = function (id, size, wear, cls) { size = size || 64; var l = lookOf(id, WR.clean(wear)), c = cached(keyOf(l) + '|head|' + Math.max(48, Math.min(256, size)) + '|0');
@@ -210,6 +212,9 @@
         '<path d="M24 608H336" stroke="' + W2 + '" stroke-opacity=".25"/>' + tx(String(d.url || '').replace(/^https?:\/\//, ''), 24, 626, 10, W2, 0) + tx('NAĐI SVOJ ULOV ↘', 336, 626, 10, L, 0, 1) + '</svg>'; };
   }
   var api = { lookOf: lookOf, mount: mount, snap: snap, hydrate: hydrate, has: function (id) { return !!HAS[id]; }, cached: cached, keyOf: keyOf };
+  // bez WebGL-a ostaje stari 2D lik (wear.js): portal i igra rade, samo bez 3D
+  var GLOK = (function () { try { var c = doc.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  if (!GLOK) return;
   root.ULOV_3D = api;
   if (root.ULOV_WEAR) patch(root.ULOV_WEAR);
   if (doc && root.MutationObserver) { new MutationObserver(hydSoon).observe(doc.documentElement, { childList: true, subtree: true }); if (doc.readyState !== 'loading') hydSoon(); else doc.addEventListener('DOMContentLoaded', hydSoon); }

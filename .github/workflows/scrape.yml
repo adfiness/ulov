@@ -36,12 +36,9 @@ jobs:
           node -e "
           const c=require('./scraper/config.json'); const w=process.env.WANT||'';
           let ids=Object.keys(c.stores).filter(k=>w?w===k:c.stores[k].enabled);
-          // rezervni termin: ako su podaci mladji od 2,5 sata, redovna provera je prosla i nema posla
-          if((process.env.SCHED||'').startsWith('47 ')){ let u=0; try{u=require('./docs/data/index.json').updated||0}catch(e){} const age=(Date.now()-u)/3600e3; console.log('rezervni termin, podaci stari '+age.toFixed(1)+' h'); if(age<2.5) ids=[]; }
           require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'stores='+JSON.stringify(ids)+'\n');"
         env:
           WANT: ${{ github.event.inputs.store }}
-          SCHED: ${{ github.event.schedule }}
 
   scrape:
     needs: list

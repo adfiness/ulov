@@ -54,10 +54,12 @@ const BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
 // brendovi od vise reci (isti spisak kao u docs/app.js); stara pravila sacuvana pod prvom reci i dalje vaze
 const BRAND_MULTI = ['NEW BALANCE', 'UNDER ARMOUR', 'THE NORTH FACE', 'SERGIO TACCHINI', 'JUICY COUTURE', 'CALVIN KLEIN', 'TOMMY HILFIGER', 'TOMMY JEANS', 'HELLY HANSEN', 'LE COQ SPORTIF', 'ALPHA INDUSTRIES', 'JACK WOLFSKIN', 'JACK & JONES', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'KARL KANI', 'ICE PEAK'];
 export const BRAND_ALIAS = { NEW: 'NEW BALANCE', UNDER: 'UNDER ARMOUR', THE: 'THE NORTH FACE', SERGIO: 'SERGIO TACCHINI', JUICY: 'JUICY COUTURE' };
+// isto kao u aplikaciji (docs/app.js BRAND_FIX): pravilo po brendu mora da pogodi isto ime na oba mesta
+export const BRAND_FIX = { ACCCESSORIES: '', ACCESSOIRES: '', ACCESSORIES: '', BHPC: 'BEVERLY HILLS POLO CLUB', ONCLOUD: 'ON', 'ON RUNNING': 'ON', 'DR MARTENS': 'DR. MARTENS' };
 export function brandOf(it) {
   let b = it.brand;
   if (!b && BRAND_FIRST[it.store]) { const up = String(it.name || '').toUpperCase(); b = up.split(' ')[0]; for (const m of BRAND_MULTI) if (up.startsWith(m + ' ') || up === m) { b = m; break; } }
-  b = String(b || '').trim(); return b.length > 1 ? b.toUpperCase() : '';
+  b = String(b || '').trim().toUpperCase(); if (BRAND_FIX[b] != null) b = BRAND_FIX[b]; return b.length > 1 ? b : '';
 }
 export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
   const P = (profile.prefs && profile.prefs.p) || {}, hidden = new Set((profile.prefs && profile.prefs.h) || []);
@@ -100,9 +102,9 @@ export function alertsFor(profile, items, sent, now, digestAt, hour = 12) {
       if ((it.changedAt || 0) > since && fits(it, P)) fresh++;
     }
   }
-  // nedeljni pregled: jednom u sedam dana, predvece
+  // nedeljni pregled: jednom u sedam dana, u bilo kojoj dnevnoj proveri (provere su oko 13 i 21 h)
   let weekly = 0;
-  if (P.gender && P.weekly !== false && now - (sent.wk || 0) > 6.5 * 86400e3 && hour >= 17 && hour < 21) {
+  if (P.gender && P.weekly !== false && now - (sent.wk || 0) > 6.5 * 86400e3 && hour >= 12 && hour < 22) {
     for (const it of items.values()) if (inView(P, it.profile) && it.ulov && !hidden.has(it.id) && !(P.storesOff || {})[it.store] && fits(it, P)) weekly++;
   }
   return { list: out, mark, fresh, rules, weekly };
