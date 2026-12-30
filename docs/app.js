@@ -1388,7 +1388,7 @@
       '<div class="ghtop"><div class="ghlvl"><small>SLEDEĆI NIVO</small><b>' + m.lvl + '</b></div>' +
       '<div class="ghav" aria-hidden="true">' + avatar('lisica', 56) + avatar('vuk', 56) + avatar('sova', 56) + avatar('zec', 56) + '</div></div>' +
       '<div class="ghpath" aria-hidden="true">' + nodes + '</div>' +
-      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>' + (zit ? 'nagrada zone: ' + esc(zit[2]) : 'nagrada zone: +500 bodova i pojačanja') + '</span></p>' + (m.ws >= 1 ? '<p class="ghws"><span>niz pobeda: ' + m.ws + '</span><span>' + (m.ws < 3 ? 'još ' + (3 - m.ws) + ' do strele na startu' : m.ws < 5 ? 'strela na startu · još ' + (5 - m.ws) + ' do bombe' : 'strela i bomba na startu') + '</span></p>' : '') + '</div>' +
+      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>' + (zit ? 'nagrada zone: ' + esc(zit[2]) : 'nagrada zone: +500 bodova i pojačanja') + '</span></p>' + (m.ws >= 1 ? '<p class="ghws"><span>niz pobeda: ' + m.ws + '</span><span>' + (m.ws < 3 ? 'još ' + (3 - m.ws) + ' do strele na startu' : m.ws < 5 ? 'strela na startu · još ' + (5 - m.ws) + ' do bombe' : 'strela i bomba na startu') + '</span></p>' : '') + (function () { var d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); return m.lvl >= 4 ? '<p class="ghws"><span>dnevni lov' + ((m.dd === k) && m.dn ? ' · niz ' + m.dn : '') + '</span><span>' + (m.dd === k ? 'ulovljen · novi sutra' : 'čeka te · nagrada za pobedu') + '</span></p>' : ''; })() + '</div>' +
       '<div class="ghst"><div><small>BODOVI</small><b>' + rsd(tot) + '</b></div><div><small>ZVEZDICE</small><b>' + st + '<em> / ' + (MAX * 3) + '</em></b></div><div><small>PREĐENO</small><b>' + (m.lvl - 1) + '<em> / ' + MAX + '</em></b></div></div>' +
       '<a class="cta" href="igra/">IGRAJ NIVO ' + m.lvl + ' →</a></div>';
     var rows = (GB || []).slice(0, A.user ? 4 : 3).map(function (r, i) {
@@ -1741,6 +1741,8 @@
     var st = streakN(), wl = wantLine();
     out.push({ t: n === 3 ? 'Sva tri zadatka su gotova · novi stižu sutra' : n === 2 ? 'Još jedan zadatak do nagrade' : n === 1 ? 'Još dva zadatka do nagrade' : 'Tri zadatka za danas · nagrada +' + QB + ' ' + poenW(QB) + '', h: '#game', c: '' });
     if (wl) out.push({ t: wl, h: '#wardrobe', c: wl.indexOf('Imaš') === 0 ? 'hot' : '' });
+    // dnevni lov iz igre: ako danas nije odigran, lik ga pomene i ovde (isti kljuc dana kao u igri)
+    try { var m3 = JSON.parse(localStorage.getItem('ulov.m3') || 'null'), dd = new Date(), dk = dd.getFullYear() + '-' + (dd.getMonth() + 1) + '-' + dd.getDate(); if (m3 && (m3.lvl || 1) >= 4 && m3.dd !== dk) out.push({ t: 'Dnevni lov u igri čeka · nagrada za pobedu', h: 'igra/', c: '' }); } catch (e) {}
     // od brojaca ovde stoje samo niz i poeni (zvanje je pored nadimka); ostali su na svojim ekranima
     if (!g) out.push({ t: 'Niz ' + st + ' ' + danW(st) + ' · ' + rsd(W.points || 0) + ' ' + poenW((W.points || 0)) + '', h: '#account', c: '' });
     else if (PEND.total && earned()) out.push({ t: PEND.total + ' ' + poenW(PEND.total) + ' te čeka · uz nalog još 100', h: '#account', c: '' });
