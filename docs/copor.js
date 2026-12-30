@@ -69,11 +69,11 @@
     return '<div class="grp">' + sn.s.name + ' · još ' + sn.left + (sn.left === 1 ? ' dan' : ' dana') + '</div><div class="pk-season">' + tiers + '</div><p class="mute pk-p">' + (c.guest ? 'Dani se broje i sada. Komad ulazi u garderobu kad napraviš nalog; posle sezone ne može ni da se kupi ni da se osvoji.' : 'Svaki dan kad dođeš u sezoni se broji. Ovi komadi ne mogu da se kupe, a posle sezone ni da se osvoje.') + '</p>';
   }
   function hubHtml(c) {
-    var d = ST.data, sub = c.guest ? 'grupa od 2 do 5 članova: zajednički niz i želje' : ST.off ? 'još nije uključen na serveru' : d ? d.members.length + ' članova · niz ' + d.streak + (d.streak === 1 ? ' dan' : ' dana') + ' · ' + c.rsd(d.total) + ' bodova' : 'napravi ga ili uđi kodom: zajednički niz i zajedničke želje';
+    var d = ST.data, sub = c.guest ? 'grupa od 2 do 5 članova: zajednički niz i želje' : ST.off ? 'još nije uključen na serveru' : d ? 'danas ' + d.members.filter(function (m) { return m.today; }).length + ' od ' + d.members.length + ' · niz ' + d.streak + (d.streak === 1 ? ' dan' : ' dana') + (function () { var x = d.members.filter(function (m) { return !m.today && !m.me; })[0]; return x ? ' · podseti: ' + c.esc(x.nick) : ' · svi su tu'; })() : 'napravi ga ili uđi kodom: zajednički niz i zajedničke želje';
     return seasonHtml(c) + '<a class="row pk-link" href="#pack"><div>' + (d ? c.esc(d.name) : 'Moj čopor') + '<small>' + sub + '</small></div><span class="pill">' + (d ? 'OTVORI' : 'POGLEDAJ') + '</span></a>';
   }
   function member(c, m) {
-    return '<div class="pk-m' + (m.me ? ' mine' : '') + '"><span class="pk-f">' + (c.WR && c.WR.fig ? c.WR.fig(m.avatar, m.fig, m.wear, { cls: 'st', still: 1, w: 96 }) : c.avatar(m.avatar, 64, m.wear)) + '</span><b>' + c.esc(m.nick) + '</b><small>nivo ' + m.level + ' · ' + c.rsd(m.best) + '</small><em class="' + (m.today ? 'on' : '') + '">' + (m.today ? 'DANAS TU' : 'NIJE DANAS') + '</em></div>';
+    return '<div class="pk-m' + (m.me ? ' mine' : '') + '"><span class="pk-f">' + (c.WR && c.WR.fig ? c.WR.fig(m.avatar, m.fig, m.wear, { cls: 'st', still: 1, w: 96 }) : c.avatar(m.avatar, 64, m.wear)) + '</span><b>' + c.esc(m.nick) + '</b><small>nivo ' + m.level + ' · ' + c.rsd(m.best) + '</small>' + (m.today || m.me ? '<em class="' + (m.today ? 'on' : '') + '">' + (m.today ? 'DANAS TU' : 'NIJE DANAS') + '</em>' : '<button class="pk-rem" data-act="pkremind" data-id="' + c.esc(m.nick) + '" aria-label="Podseti člana ' + c.esc(m.nick) + ' da dođe danas">PODSETI</button>') + '</div>';
   }
   function screen(c) {
     var h = c.top('MOJ ČOPOR', 'tvoja grupa: zajednički niz, bodovi i želje', 'game'), inv = inviteHtml(c);
@@ -133,6 +133,14 @@
     if (a === 'pkjoin') { var k = document.getElementById('pkcode'); if (k && k.value.trim()) ST.code = k.value.trim().toUpperCase(); run(c, 'pack_join', { p_code: ST.code }); return true; }
     if (a === 'pkskip') { ST.code = ''; ST.peek = null; ST.peekFor = ''; try { localStorage.removeItem('ulov.inv'); } catch (e) {} c.rerender(); return true; }
     if (a === 'pkleave') { if (!ST.leave) { ST.leave = true; c.rerender(); return true; } run(c, 'pack_leave', {}); return true; }
+    if (a === 'pkremind') {
+      var dd = ST.data; if (!dd) return true;
+      var ru = location.origin + location.pathname, rt = (id ? id + ', f' : 'F') + 'ališ danas za naš niz' + (dd.streak > 1 ? ' od ' + dd.streak : '') + ' u čoporu ' + dd.name + ' na ULOV-u.';
+      if (navigator.share) navigator.share({ title: 'ULOV · čopor', text: rt, url: ru }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(rt + ' ' + ru).then(function () { c.toast('Poruka je kopirana, pošalji je'); }, function () { c.toast('Javi članu da dođe danas'); });
+      else c.toast('Javi članu da dođe danas');
+      return true;
+    }
     if (a === 'pkshare') {
       var d = ST.data; if (!d) return true;
       var url = location.origin + location.pathname + '#p=' + d.code, text = 'Uđi u moj čopor na ULOV-u: ' + d.name + ' (kod ' + d.code + ')';
