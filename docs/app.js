@@ -531,7 +531,7 @@
   function saved() {
     var arr = Object.keys(S.saved).map(byId).filter(Boolean);
     var sv = 0, mx = 0; arr.forEach(function (it) { sv += Math.max(0, (it.old || it.price) - it.price); mx = Math.max(mx, it.off || 0); });
-    var sum = arr.length ? '<div class="sum3"><div><small>ARTIKALA</small><b>' + arr.length + '</b></div><div><small>POPUST DO</small><b>−' + mx + '%</b></div><div class="on"><small>UŠTEDA RSD</small><b>' + rsd(sv) + '</b></div></div>' : '';
+    var sum = arr.length ? '<div class="sum3"><div><small>ARTIKALA</small><b>' + arr.length + '</b></div><div><small>POPUST DO</small><b>−' + mx + '%</b></div><div class="on"><small>SNIŽENO RSD</small><b>' + rsd(sv) + '</b></div></div>' : '';
     if (arr.length) return top('SAČUVANO', art(arr.length)) + nudge() + sum + '<button class="btn" style="width:100%;margin:0 0 12px" data-act="sharelist">PODELI LISTU ŽELJA</button>' + grid(arr, true);
     // prazno: odmah ponudi sta da sacuva (cetiri najjaca ulova u njegovoj velicini), srce radi na licu mesta
     var seen = {}, sug = visible(true).filter(function (it) { if (!it.ulov || it.group === 'none' || seen[it.name] || seen['s:' + it.store]) return false; seen[it.name] = 1; seen['s:' + it.store] = 1; return true; }).slice(0, 4);
