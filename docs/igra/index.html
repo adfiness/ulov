@@ -90,12 +90,12 @@ a{color:inherit;text-decoration:none}
 .brow{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .brow .bn{flex:none;width:24px;font-family:var(--disp);font-size:18px;color:var(--mute);text-align:center}
 .brow canvas{flex:none;width:36px;height:36px}
-.brow .bav{flex:none;width:36px;height:36px;line-height:0}.brow .bav svg{display:block;width:100%;height:100%}
+.brow .bav{flex:none;width:36px;height:36px;line-height:0}.brow .bav>*{display:block;width:100%;height:100%}.brow .bav svg{display:block;width:100%;height:100%}
 .me svg{display:block;width:100%;height:100%;border:3px solid #f4f4f0;box-shadow:3px 4px 0 rgba(0,0,0,.6);box-sizing:border-box}
 .ptsl{font-size:13px;font-weight:600;color:#f4f4f0 !important}.ptsl b{display:inline-block;margin-right:6px;padding:2px 7px;font:400 16px/1.2 Anton,Impact,sans-serif;letter-spacing:.04em;background:#c8ff2e;color:#0b0b0c}
 @media (max-height:700px){.card:has(.chest) .rv:not(.ptsl),.card:has(.chest) .loot{display:none}.card:has(.chest) .stars{transform:scale(.8);margin-top:-8px;margin-bottom:-8px}}
 #card{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
-#card{position:relative}.cmas{position:absolute;left:8px;top:8px;width:66px;height:66px;line-height:0;pointer-events:none;animation:cmin .5s .3s cubic-bezier(.2,1.5,.3,1) both}.cmas img{display:block;width:100%;height:100%}.cmas.sad{filter:saturate(.8)}
+#card{position:relative}.cmas{position:absolute;left:8px;top:8px;width:66px;height:66px;line-height:0;pointer-events:none;animation:cmin .5s .3s cubic-bezier(.2,1.5,.3,1) both}.cmas img{display:block;width:100%;height:100%}.cmas.sad{filter:saturate(.8)}.dayl{margin:0 0 10px 62px !important;padding:6px 8px;text-align:left;background:var(--lime);color:#0b0b0c !important;font:700 11px/1.3 Montserrat,system-ui,sans-serif !important;letter-spacing:.08em}
 @keyframes cmin{from{transform:translateY(14px) scale(.6);opacity:0}}@media (prefers-reduced-motion:reduce){.cmas{animation:none}}
 /* ---------- "sok": zraci iza table, sjaj ivica, prsten udara, bljesak, iskre, brojac niza ---------- */
 @media (max-width:699px){#s-game{padding-left:8px;padding-right:8px}}

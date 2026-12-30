@@ -882,7 +882,8 @@
     var def = levelDef(n), hasIce = def.goals.some(function (g) { return g.k === 'ice'; }), hasBox = def.goals.some(function (g) { return g.k === 'box'; }), hasLock = Object.keys(def.locks).length > 0;
     var zi = zoneOf(n), bestSt = SAVE.stars[n] || 0, ms = '', ws = SAVE.ws || 0; setZone(n);
     if (bestSt) { ms = '<div class="ms" aria-hidden="true">'; for (var si = 0; si < 3; si++) ms += '<i class="' + (si < bestSt ? 'on' : '') + '"></i>'; ms += '</div>'; }
-    card('<div class="kick">ZONA ' + (zi + 1) + ' · ' + ZONES[zi][0] + '</div><div class="lvb' + (def.hard ? ' hard' : '') + '"><small>NIVO</small><b>' + n + '</b></div>' + (def.hard ? '<div class="hardb">TEŽAK NIVO</div>' : n % 10 === 0 && !(SAVE.chest && SAVE.chest[n]) ? '<div class="hardb gate">KRAJ ZONE · NAGRADA ČEKA</div>' : '') + ms + (finished() ? '<p class="zpl">LOV NA ZVEZDICE · ' + starSum() + ' / ' + MAXLVL * 3 + '</p>' : '') + '<p class="dsc">' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
+    var dly = DAILY === n && !dailyDone(), ddn = dly ? dailyRun() + 1 : 0;
+    card('<div class="kick">' + (dly ? 'DNEVNI LOV · DAN ' + ddn : 'ZONA ' + (zi + 1) + ' · ' + ZONES[zi][0]) + '</div>' + (dly ? '<p class="dayl">NAGRADA ZA POBEDU: ' + dailyPrize(ddn)[0].toUpperCase() + '</p>' : '') + '<div class="lvb' + (def.hard ? ' hard' : '') + '"><small>NIVO</small><b>' + n + '</b></div>' + (def.hard ? '<div class="hardb">TEŽAK NIVO</div>' : n % 10 === 0 && !(SAVE.chest && SAVE.chest[n]) ? '<div class="hardb gate">KRAJ ZONE · NAGRADA ČEKA</div>' : '') + ms + (finished() ? '<p class="zpl">LOV NA ZVEZDICE · ' + starSum() + ' / ' + MAXLVL * 3 + '</p>' : '') + '<p class="dsc">' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
       '<p class="mvl"><b>' + def.moves + '</b> poteza</p>' + (ws ? '<p class="wsl">' + wsPips(ws) + '<b>NIZ POBEDA ' + ws + '</b>' + wsIcons(ws) + '<span>' + wsText(ws) + '</span></p>' : '') + '<div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
     fillGoals(def);
   }
@@ -1081,7 +1082,7 @@
   function goMap() { closeCard(); G = null; show('s-map'); drawMap(); paintLives(); }
   function noLives() {
     var L = lives(), left = Math.max(0, REGEN - (Date.now() - L.t)), m = Math.ceil(left / 60000), today = new Date().toDateString();
-    card(heartsHtml(0, 'next') + '<h2>NEMA ŽIVOTA</h2><p>Sledeći stiže za oko <b style="color:var(--ink)">' + m + ' min</b>.' + (SAVE.giftDay === today ? '' : ' Pogledaj današnja sniženja u ULOV-u i svi životi se vraćaju odmah, jednom dnevno.') + '</p><div class="acts">' + (SAVE.giftDay === today ? '' : '<a class="cta" href="../#best">POGLEDAJ ULOVE · DOPUNI</a>') + '<button class="btn" data-a="map">MAPA</button></div>', 'warn');
+    card('<div class="kick">ŽIVOTI 0 / ' + MAXL + '</div>' + heartsHtml(0, 'next') + '<h2>NEMA ŽIVOTA</h2><p>Sledeći stiže za oko <b style="color:var(--ink)">' + m + ' min</b>.' + (SAVE.giftDay === today ? '' : ' Pogledaj današnja sniženja u ULOV-u i svi životi se vraćaju odmah, jednom dnevno.') + '</p><div class="acts">' + (SAVE.giftDay === today ? '' : '<a class="cta" href="../#best">POGLEDAJ ULOVE · DOPUNI</a>') + '<button class="btn" data-a="map">MAPA</button></div>', 'warn');
   }
   function moreMoves() { var B = bst(); if (!G || B.m < 1) return; B.m--; persist(); closeCard(); G.over = false; G.lost = false; G.busy = false; G.moves = 5; pal('hop'); G.hintT = performance.now(); hud(); toast('+5 POTEZA'); }
   function paintBst() { var B = bst(); $('n-ham').textContent = B.h; $('n-shf').textContent = B.s; $('b-ham').disabled = B.h < 1; $('b-shf').disabled = B.s < 1; $('b-ham').classList.toggle('on', !!(G && G.hammer)); }
@@ -1155,8 +1156,8 @@
     var a = b.getAttribute('data-a'), n = parseInt(b.getAttribute('data-n'), 10);
     if (a === 'intro') intro(n); else if (a === 'go') { if (lives().n < 1) noLives(); else { closeCard(); start(n); } } else if (a === 'map') goMap(); else if (a === 'quit') { loseLife(); goMap(); } else if (a === 'again') { loseLife(); if (lives().n < 1) { G = null; show('s-map'); drawMap(); noLives(); } else { closeCard(); start(n); } } else if (a === 'more') moreMoves();
   });
-  $('b-play').addEventListener('click', function () { audio(); intro(playLvl()); });
-  if ($('b-day')) $('b-day').addEventListener('click', function () { var n = dailyLvl(); if (!n || dailyDone()) return; audio(); DAILY = n; intro(n); });
+  $('b-play').addEventListener('click', function () { audio(); if (lives().n < 1) noLives(); else intro(playLvl()); });
+  if ($('b-day')) $('b-day').addEventListener('click', function () { var n = dailyLvl(); if (!n || dailyDone()) return; audio(); if (lives().n < 1) { noLives(); return; } DAILY = n; intro(n); });
   $('b-board').addEventListener('click', function () { audio(); board(); });
   $('b-back').addEventListener('click', function () { boardTok++; show('s-map'); drawMap(); });
   $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card(heartsHtml(lives().n, 'lose') + '<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život' + (SAVE.ws ? ' i niz pobeda (' + SAVE.ws + ')' : '') + '.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });

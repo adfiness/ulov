@@ -1255,3 +1255,6 @@ img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canva
 .avgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:700px){.avgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (min-width:1200px){.avgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.avgrid.obav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* kriticar A5/A6: kolone ostaju iste visine, ali se redovi vise ne rastezu u prazne kutije */
+@media (min-width:1200px){.cols.st .sdet.d .catpick{flex:0 0 auto;grid-auto-rows:minmax(44px,auto);align-content:start}.cols.jr .list.grow{background:var(--panel)}.cols.jr .list.grow>.row{flex:0 0 auto}}
