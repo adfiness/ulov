@@ -1235,3 +1235,4 @@ a.tt{color:var(--ink)}
 .card .nm{-webkit-line-clamp:3;height:51px}.rail .nm{-webkit-line-clamp:3;height:42px}
 @media (min-width:1200px){.card .nm{height:55px}.rail .nm{height:50px}}
 .sk .nm{height:14px}
+.ghzp p.ghws{margin-top:4px}.ghzp p.ghws span:first-child{color:var(--lime)}

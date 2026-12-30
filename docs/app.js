@@ -1388,7 +1388,7 @@
       '<div class="ghtop"><div class="ghlvl"><small>SLEDEĆI NIVO</small><b>' + m.lvl + '</b></div>' +
       '<div class="ghav" aria-hidden="true">' + avatar('lisica', 56) + avatar('vuk', 56) + avatar('sova', 56) + avatar('zec', 56) + '</div></div>' +
       '<div class="ghpath" aria-hidden="true">' + nodes + '</div>' +
-      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>' + (zit ? 'nagrada zone: ' + esc(zit[2]) : 'nagrada zone: +500 bodova i pojačanja') + '</span></p></div>' +
+      '<div class="ghzp"><div class="ometer"><i style="width:' + Math.max(2, zn * 10) + '%"></i></div><p><span>' + zn + ' / 10 u zoni</span><span>' + (zit ? 'nagrada zone: ' + esc(zit[2]) : 'nagrada zone: +500 bodova i pojačanja') + '</span></p>' + (m.ws >= 1 ? '<p class="ghws"><span>niz pobeda: ' + m.ws + '</span><span>' + (m.ws < 3 ? 'još ' + (3 - m.ws) + ' do strele na startu' : m.ws < 5 ? 'strela na startu · još ' + (5 - m.ws) + ' do bombe' : 'strela i bomba na startu') + '</span></p>' : '') + '</div>' +
       '<div class="ghst"><div><small>BODOVI</small><b>' + rsd(tot) + '</b></div><div><small>ZVEZDICE</small><b>' + st + '<em> / ' + (MAX * 3) + '</em></b></div><div><small>PREĐENO</small><b>' + (m.lvl - 1) + '<em> / ' + MAX + '</em></b></div></div>' +
       '<a class="cta" href="igra/">IGRAJ NIVO ' + m.lvl + ' →</a></div>';
     var rows = (GB || []).slice(0, A.user ? 4 : 3).map(function (r, i) {
