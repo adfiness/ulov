@@ -52,24 +52,22 @@ def ok(cond, msg):
 def test_setup_first_run(t):
     c = t.ctx(); pg = t.page(c)
     ok('PODESI SVOJ ULOV' in txt(pg), 'nov korisnik treba da vidi podesavanje')
-    # prvi minut: 1) zivotinja, 2) ponuda i velicine (pravi ulovi i zivi broj na dugmetu), 3) prvi ulov. Radnje se biraju kasnije u podesavanjima
-    ok('1 / 3' in txt(pg) and pg.query_selector('.obst .fig'), 'prvi korak treba da pokaze celu figuru lika')
-    pg.click('.obav [data-act=avatar][data-id=sova]'); t.settle(pg); ok(ls(pg, 'profile')['avatar'] == 'sova', 'izbor zivotinje se ne pamti')
-    ok(not pg.query_selector('[data-act=finish]'), 'KRENI U LOV sme da postoji tek na poslednjem koraku')
-    pg.click('[data-act=obnext]'); t.settle(pg); ok('2 / 3' in txt(pg), 'drugi korak'); ok(len(pg.query_selector_all('.ob3 .obc')) == 3, 'drugi korak: tri prava ulova iznad izbora')
+    # prvi minut: 1) sta lovis (pravi ulovi iznad izbora, zivi broj na dugmetu zalepljenom za dno), 2) lovac (cela figura); pa pravo na pocetnu
+    ok('1 / 2' in txt(pg) and len(pg.query_selector_all('.ob3 .obc')) == 3, 'prvi korak: velicine i tri prava ulova iznad izbora')
+    ok(not pg.query_selector('[data-act=finish]') and not pg.query_selector('[data-act=pickst]'), 'KRENI tek na kraju; izbor radnji nije u prvom prolazu')
     b0 = pg.inner_text('.obf .cta'); ok(re.search(r'VIDI [\d ]+ ARTIK', b0), 'dugme treba da nosi zivi broj: %r' % b0)
     pg.click('[data-act=gender][data-id=z]'); t.settle(pg)
     for s in ('top|XS', 'top|S', 'bottom|34', 'shoes|38'): pg.click('button.sz[data-id="%s"]' % s); pg.wait_for_timeout(60)
     b1 = pg.inner_text('.obf .cta'); ok(b1 != b0, 'broj na dugmetu se ne menja sa izborom velicina: %r' % b1)
     f = pg.evaluate("(()=>{const r=document.querySelector('.obf .cta').getBoundingClientRect();return [r.top,r.bottom,innerHeight]})()"); ok(f[1] <= f[2] and f[0] > f[2] - 140, 'dugme za dalje mora da bude zalepljeno za dno ekrana: %s' % f)
-    ok(not pg.query_selector('[data-act=pickst]'), 'izbor radnji ne sme da bude u prvom prolazu')
-    pg.click('[data-act=obnext]'); t.settle(pg); ok('3 / 3' in txt(pg) and 'PRVI ULOV' in txt(pg), 'treci korak')
-    pg.click('[data-act=obback]'); t.settle(pg); ok('2 / 3' in txt(pg) and pg.query_selector('button.sz.on[data-id="top|XS"]'), 'NAZAD cuva izabrano')
+    pg.click('[data-act=obnext]'); t.settle(pg); ok('2 / 2' in txt(pg) and pg.query_selector('.obst .fig'), 'drugi korak: cela figura lika')
+    pg.click('.obav [data-act=avatar][data-id=sova]'); t.settle(pg); ok(ls(pg, 'profile')['avatar'] == 'sova', 'izbor zivotinje se ne pamti')
+    pg.click('[data-act=obback]'); t.settle(pg); ok('1 / 2' in txt(pg) and pg.query_selector('button.sz.on[data-id="top|XS"]'), 'NAZAD cuva izabrano')
     pg.click('[data-act=obnext]'); t.settle(pg)
-    n = int(pg.inner_text('.obn').replace(' ', '').replace('\xa0', '')); ok(n > 100, 'prvi ulov treba da pokaze broj artikala u velicini: %s' % n)
-    ok('PRVA NAGRADA' in txt(pg) and pg.query_selector('.obst .fig.jump'), 'prvi ulov: nagrada i lik koji skace')
-    pg.click('[data-act=finish]'); t.settle(pg)
-    ok(int(pg.inner_text('.hero .stats div:nth-child(3) b')) == n, 'broj na prvom ulovu (%d) i na pocetnoj se ne slazu' % n)
+    n = int(re.sub(r'\D', '', pg.inner_text('.obf .cta'))); ok(n > 100, 'dugme na kraju nosi broj artikala u velicini: %s' % n)
+    pg.click('[data-act=finish]'); pg.wait_for_timeout(1500)
+    ok(pg.query_selector('#qpop.on') and 'PRVI ULOV' in pg.inner_text('#qpop') and pg.query_selector('#qpop .fig.jump'), 'pocetna posle podesavanja: lik javi prvi ulov i nagradu')
+    t.settle(pg); ok(int(pg.inner_text('.hero .stats div:nth-child(3) b')) == n, 'broj na dugmetu (%d) i na pocetnoj se ne slazu' % n)
     ok(pg.query_selector('#bud .fig') and pg.query_selector_all('#bud .dqf').__len__() == 3, 'pocetna posle podesavanja: lik i tri zadatka')
     ok('gost' not in pg.inner_html('.avsq') and ls(pg, 'profile')['avatar'] == 'sova', 'izabrana zivotinja se vidi i bez naloga')
     p = ls(pg, 'prefs'); ok(p['done'] and p['gender'] == 'z' and p['sizes'] == {'top': ['XS', 'S'], 'bottom': ['34'], 'shoes': ['38']}, 'prefs nisu sacuvani: %s' % p)
@@ -568,6 +566,16 @@ def test_wardrobe_select_no_full_redraw(t):
     ok(pg.evaluate("document.querySelector('.wdg').__qa === 1"), 'izbor komada je nacrtao celu garderobu iznova')
     ok(pg.query_selector('.wdi.sel[data-id="%s"]' % first) and 'PROBAŠ' in pg.inner_text('.wf') and len(pg.query_selector_all('.wdi.sel')) == 1, 'panel i oznaka izabranog komada')
     pg.click('.wdi[data-act=wsel]'); t.settle(pg); ok(not pg.query_selector('.wdi.sel') and 'TVOJ LIK' in pg.inner_text('.wf'), 'drugi tap skida izbor'); ok(not pg.errs, pg.errs)
+
+def test_away_and_wardrobe_goal(t):
+    sh = shoes(1)[0]
+    c = t.ctx({'prefs': prefs('m'), 'lastVisit': int(time.time() * 1000) - 6 * 86400000, 'saved': {sh['id']: sv('sportvision', 'm', sh, price=sh['price'] + 400)}}); pg = t.page(c)
+    ok(pg.query_selector('.row.away') and 'Dok te nije bilo · 6 dana' in pg.inner_text('.row.away') and 'promena na tvojim artiklima: 1' in pg.inner_text('.row.away'), 'posle pauze od vise dana treba jedna poruka sta se promenilo')
+    t.nav(pg, 'best'); t.nav(pg, ''); ok(not pg.query_selector('.row.away'), 'poruka "dok te nije bilo" se vidi samo jednom')
+    c = t.ctx({'prefs': prefs('m'), '!sb-qa-auth-token': {'user': {'id': 'u-g@x.rs', 'email': 'g@x.rs'}}}); pg = t.page(c, 'wardrobe'); pg.wait_for_timeout(600); t.settle(pg)
+    wpick(t, pg, 'hat_kruna'); t.settle(pg); ok('ŽELIM OVO' in pg.inner_text('.wfi .cta'), 'komad za koji fali poena: %r' % pg.inner_text('.wfi .cta'))
+    pg.click('.wfi .cta'); t.settle(pg); ok(ls(pg, 'prefs').get('want') == 'hat_kruna' and 'još 490 poena' in pg.inner_text('.wgoal') and 'oko 11 dana' in pg.inner_text('.wgoal'), 'cilj u garderobi: %r' % pg.inner_text('.wf'))
+    t.nav(pg, ''); ok('Cilj: Kruna' in pg.inner_text('#bud .bza'), 'cilj iz garderobe u traci ZA TEBE'); ok(not pg.errs, pg.errs)
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith('test_')]
 if __name__ == '__main__':

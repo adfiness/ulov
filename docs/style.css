@@ -1138,7 +1138,7 @@ body.nonav #app{padding-bottom:calc(var(--sb) + 8px)}
   .obwho>b{font-size:56px}.obwho>b.obn{font-size:112px}.obwho>span{font-size:24px}
   .obfs{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}.obfs .btn{height:48px;font-size:12px}
   .avgrid.obav{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .obf{position:static;margin:28px 0 0;padding:0;background:none;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.obf .cta,.obf .btn{height:64px}
+  .obf{margin:20px 0 0;padding:14px 0 20px;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.obf .cta,.obf .btn{height:64px}
   .ob3{gap:16px}.obc .nm{font-size:13px;height:33px}.obc .pr{font-size:16px}.obc .off{font-size:24px}
 }
 /* noc-portal: profil (lik, zvanje, niz, poeni, ulazi) */
@@ -1225,3 +1225,10 @@ a.tt{color:var(--ink)}
 .bal{margin-bottom:12px}.balm.d{display:none}
 @media (max-width:1199px){.bal .balc:nth-child(n+2){display:none}}
 @media (min-width:1200px){.bal{margin-bottom:24px}.balm.m{display:none}.balm.d{display:block}}
+/* noc-portal (krug 5): dok te nije bilo, cilj u garderobi, deljenje */
+.row.away{border-left:4px solid var(--lime);margin-bottom:12px}.row.away>div{flex:1;min-width:0}
+.wgoal{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--lime)}
+.btn.wshare,.btn.jshare{width:100%;margin-top:10px;padding:0 10px;color:var(--ink)}
+.cols.jr .jshare{margin-top:14px}.cols.jr .jshare+.cta.end{margin-top:8px}
+@media (min-width:1200px){.row.away{margin-bottom:24px}}
+@media (max-width:374px){.cat b{font-size:15px;letter-spacing:.02em}}
