@@ -3,8 +3,8 @@
 (function (root) {
   'use strict';
   var doc = root.document, BASE = (function () { var s = doc.currentScript && doc.currentScript.src || ''; return s.slice(0, s.lastIndexOf('/') + 1); })();
-  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v15', LSK = 'ulov.u3c';
-  var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl' }, SPX = { zec: 'rabbit', ris: 'lynx', soko: 'falcon' };   // SPX: za sada samo glave na tabli igre
+  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v16', LSK = 'ulov.u3c';
+  var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl', zec: 'rabbit', ris: 'lynx', soko: 'falcon' }, SPX = {};   // SPX: za sada samo glave na tabli igre
   // koji komadi iz garderobe postoje u 3D i sta znace
   var TOP = { top_bela: 'base', top_crna: 'tee', top_duks: 'hood' }, JKT = { jkt_bomber_crni: 'jkt', jkt_bomber: 'puf' }, BOT = { bot_farmerke: 'jeans', bot_kargo: 'cargo', bot_trenerka: 'sweat' },
     SHOE = { shoe_bele: 'white', shoe_crne: 'black', shoe_visoke: 'lime', shoe_cizme: 'red' }, HAT = { hat_kacket: 'cap', hat_kapa: 'beanie', hat_sumarak: 'wreath', hat_brdo: 'helmet', hat_vrh: 'halo', hat_zima: 'ushanka', hat_jesen: 'fedora' }, EYE = { eye_crne: 'gl', eye_vizir: 'vz', eye_klisura: 'gog', eye_leto: 'sun' },

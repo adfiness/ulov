@@ -55,14 +55,11 @@ Najviše tri živa prikaza u isto vreme.
 
 ## 5a. Stanje vrsta
 
-| Vrsta | Ceo lik u portalu | Glava na tabli igre |
-|---|---|---|
-| Lisica, vuk, sova | da | da |
-| Zec, ris, soko | ne još (telo i odeća rade, čeka pregled izgleda) | da |
+Lisica, vuk, sova, zec, ris i soko imaju ceo 3D lik (izbor u portalu) i glavu na tabli igre. Ostale životinje su sakrivene dok ne dobiju 3D oblik.
 
 ## 6. Poznata ograničenja
 
 - Iz čistog profila ruka uz telo izgleda kao loptica na boku.
 - Pločice komada u garderobi prikazuju telo bez glave.
 - Nagradni komadi po nivoima u igri su isključeni dok ne dobiju 3D oblik.
-- Ostalih 9 životinja i 4 premium životinje su sakrivene dok ne dobiju 3D oblik.
+- Ostalih 6 životinja i 4 premium životinje su sakrivene dok ne dobiju 3D oblik.

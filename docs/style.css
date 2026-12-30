@@ -1249,3 +1249,9 @@ img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canva
 .wfg::before{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,46,.16),rgba(200,255,46,0));box-shadow:0 0 0 1.5px rgba(200,255,46,.35);pointer-events:none}
 .wfg .fig{position:relative}.bhd.jump{animation:bhj .7s cubic-bezier(.3,.7,.4,1)}@keyframes bhj{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.06)}70%{transform:translateY(0) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.bhd.jump{animation:none}}
+
+.obnote{margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--mute)}
+/* sest likova: uvek puni redovi (3+3 na telefonu, 6 u redu na sirem, 3+3 u uskoj koloni na racunaru) */
+.avgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:700px){.avgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:1200px){.avgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.avgrid.obav{grid-template-columns:repeat(6,minmax(0,1fr))}}

@@ -1029,7 +1029,7 @@
     h += '<div class="cols wd"><div><div class="wf' + (sel ? ' r' + rr : '') + '"><div class="wfg">' + figure(av, look, { w: 150 }) + '</div><div class="wfi"><small>' + (sel ? 'PROBAŠ' : 'TVOJ LIK') + '</small><b>' + esc(sel ? sel[2] : (p.nick || (g ? 'Gost' : 'Lovac'))) + '</b>' +
       '<span class="rar' + (sel ? ' r' + rr : setK ? ' r4' : ' none') + '">' + (sel ? WR.RAR[rr] : setK ? 'KOMPLET ' + esc(WR.LINES[setK][0]) : 'BEZ IZBORA') + '</span>' +
       '<dl><div class="on"><dt>POENI</dt><dd>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</dd></div><div><dt>IMAŠ</dt><dd>' + nOwn + '<em> / ' + ALL.length + '</em></dd></div><div><dt>CENA</dt><dd>' + (sel && !sel[5] && sel[3] ? sel[3] : '—') + '</dd></div></dl>' + cta + '</div>' +
-      '<div class="wfs">' + (g ? '<span class="mute">Figura se bira uz nalog.</span>' : '<button class="btn' + (myFig() === 'm' ? ' on' : '') + '" data-act="figset" data-id="m" aria-pressed="' + (myFig() === 'm') + '">MUŠKA FIGURA</button><button class="btn' + (myFig() === 'z' ? ' on' : '') + '" data-act="figset" data-id="z" aria-pressed="' + (myFig() === 'z') + '">ŽENSKA FIGURA</button>') + '</div>' +
+      ''+
       (wantLine() ? '<p class="wgoal">' + esc(wantLine()) + '</p>' : '') + setsHtml() + (g ? '' : '<button class="btn wshare' + (setK && !sel ? ' on' : '') + '" data-act="wshare">' + (setK && !sel ? 'PODELI KOMPLET ' + esc(WR.LINES[setK][0]) : 'PODELI LIKA') + '</button>') +
       '<p class="mute">Poene dobijaš za dolazak, zadatke, svaki nov nivo u igri i sačuvane artikle. Komadi su izmišljeni i ne mogu se kupiti novcem.</p></div>' + streakStrip() + '</div><div>';
     // tri jezicka umesto jedne duge strane: telo, glava, ono sto se osvaja
@@ -1804,7 +1804,7 @@
         '<div class="grp"' + (b3 ? '' : ' style="margin-top:0"') + '>ZA KOGA</div>' + genderPicker() + sizePicker() + '<p class="mute" style="font-size:12px">Možeš izabrati više veličina. Ako u nekoj grupi ne izabereš nijednu, prikazujemo sve. Pratimo sve radnje; koje gledaš biraš kasnije u podešavanjima.</p>';
     } else {
       body = '<div class="obst"><div class="obfig">' + figure(av, {}, { w: 104 }) + '</div><div class="obwho"><small>TVOJ LOVAC</small><b>' + esc(name) + '</b>' +
-        '<div class="obfs"><button class="btn' + (myFig() === 'm' ? ' on' : '') + '" data-act="figset" data-id="m" aria-pressed="' + (myFig() === 'm') + '">MUŠKA FIGURA</button><button class="btn' + (myFig() === 'z' ? ' on' : '') + '" data-act="figset" data-id="z" aria-pressed="' + (myFig() === 'z') + '">ŽENSKA FIGURA</button></div></div></div>' +
+        '<p class="obnote">Nosi ono što kupiš poenima i osvojiš u igri.</p></div></div>' +
         '<div class="grp">ŽIVOTINJA</div><div class="avgrid obav">' + AV.map(function (a) { return '<button class="avb' + (av === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (av === a[0]) + '">' + avatar(a[0], 64) + '</button>'; }).join('') + '</div>';
     }
     var prog = '<div class="obp" role="img" aria-label="Korak ' + (st + 1) + ' od ' + OBN + '">' + OBT.map(function (x, k) { return '<i class="' + (k < st ? 'done' : k === st ? 'cur' : '') + '"></i>'; }).join('') + '</div>';
