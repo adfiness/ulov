@@ -277,10 +277,20 @@
       if (findMove()) return;
     }
   }
+  // dnevni lov: jedan vec predjen nivo dnevno (isti za taj dan), prva pobeda donosi pojacanje; sedmi dan zaredom sva tri
+  var DAILY = 0;
+  function dKey(off) { var d = new Date(Date.now() - (off || 0) * 86400000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailyLvl() { var top = Math.min(MAXLVL, SAVE.lvl) - (finished() ? 0 : 1); if (top < 3) return 0; var k = dKey(), h = 7, i; for (i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 100003; var lo = Math.max(1, Math.ceil(top / 2)); return lo + h % (top - lo + 1); }
+  function dailyDone() { return SAVE.dd === dKey(); }
+  function dailyRun() { return SAVE.dd === dKey() || SAVE.dd === dKey(1) ? (SAVE.dn || 0) : 0; }
+  function dailyPrize(n) { return n % 7 === 0 ? ['čekić, mešanje i +5 poteza', 'hsm'] : [['čekić', 'h'], ['mešanje', 's'], ['+5 poteza', 'm']][(n - 1) % 3]; }
+  function dailyPaint() { var b = $('b-day'); if (!b) return; var n = dailyLvl(), done = dailyDone(), run = dailyRun(); b.hidden = !n; if (!n) return; b.classList.toggle('done', done); b.disabled = done;
+    b.innerHTML = '<span><small>DNEVNI LOV' + (run ? ' · NIZ ' + run : '') + '</small><b>' + (done ? 'ULOVLJEN · NOVI SUTRA' : 'NIVO ' + n + ' · ' + dailyPrize(run + 1)[0].toUpperCase()) + '</b></span><i>' + (done ? '✓' : 'IGRAJ') + '</i>'; }
   function start(n) {
     var def = levelDef(n);
     G = { def: def, g: [], ice: {}, moves: def.moves, score: 0, goals: def.goals.map(function (g) { return { k: g.k, t: g.t, n: g.n, left: g.n }; }), busy: false, sel: null, over: false, parts: [], floats: [], shake: 0, hintT: performance.now() + 1200, hint: null, cascade: 0, dying: [], beams: [], fx: [], dl: {}, idleT: 0 };
     for (var key in def.ice) G.ice[key] = def.ice[key];
+    G.daily = DAILY === n && !dailyDone(); DAILY = 0;
     closeCard(); combo(0); HEAT = 0; var os = stage.querySelector('.tip.say'); if (os) os.remove(); $('goals').innerHTML = ''; G.zc = setZone(n)[1]; fillFresh();
     for (var bk in def.boxes) { var bp = bk.split('_'), bt = G.g[+bp[0]][+bp[1]]; bt.t = -2; bt.sp = 5; bt.hp = def.boxes[bk]; }
     for (var lk in def.locks) { var lp = lk.split('_'); G.g[+lp[0]][+lp[1]].lock = 1; }
@@ -856,7 +866,7 @@
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   var cardTok = 0, HEART = '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>';
-  function card(html, cls) { var c = $('card'), mood = /ULOVLJENO|OSVOJEN|KOVČEG|<h2[^>]*>ZONA/.test(html) ? 'cheer' : /POBEGLO|NEMA ŽIVOTA/.test(html) ? 'sad' : '';
+  function card(html, cls) { var c = $('card'), mood = /ULOVLJENO|OSVOJEN|KOVČEG|<h2[^>]*>ZONA/.test(html) ? 'cheer' : /POBEGLO|NEMA ŽIVOTA/.test(html) ? 'sad' : /class="lvb/.test(html) ? 'wink' : '';
     // lik viri iz ugla kartice: raduje se pobedi, tuzan je kad ulov pobegne
     if (mood && window.ULOV_3D) { var wj = '{}'; try { wj = JSON.stringify(myWear() || {}); } catch (e) {} html = '<span class="cmas ' + mood + '" aria-hidden="true"><img class="u3 ' + mood + '" data-u3="head" data-av="' + (prof().avatar || 'lisica') + '" data-w="' + wj.replace(/"/g, '&quot;') + '" width="72" height="72" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></span>' + html; }
     c.className = 'card' + (cls ? ' ' + cls : ''); c.innerHTML = html; cardTok++; $('ov').classList.add('on'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
@@ -882,6 +892,7 @@
     var gotChest = false, first = !SAVE.stars[n], gift = '';
     if (first) { if (SAVE.wf === n) delete SAVE.wf; else SAVE.ws = (SAVE.ws || 0) + 1; } if (n % 10 === 0) { SAVE.chest = SAVE.chest || {}; if (!SAVE.chest[n]) { SAVE.chest[n] = CHEST; gotChest = true; var Bc = bst(); Bc.h++; Bc.s++; Bc.m++; } }
     if (first && n % 5 === 0 && n % 10 !== 0) { bst().h++; gift = 'Nagrada: jedan čekić.'; }
+    if (G.daily && !dailyDone()) { var dn = dailyRun() + 1, dp = dailyPrize(dn), Bd = bst(); dp[1].split('').forEach(function (c) { Bd[c]++; }); SAVE.dd = dKey(); SAVE.dn = dn; gift = (gift ? gift + ' ' : '') + 'Dnevni lov · dan ' + dn + ': ' + dp[0] + '.'; }
     SAVE.stars[n] = Math.max(SAVE.stars[n] || 0, stars); if (isRec) SAVE.best[n] = score; if (n >= SAVE.lvl) SAVE.lvl = Math.min(MAXLVL, n + 1); persist();
     sync();
     return { n: n, stars: stars, prevBest: prevBest, isRec: isRec, gotChest: gotChest, gift: gift, first: first };
@@ -950,7 +961,7 @@
     for (var i = 1; i <= n; i++) {
       var p = mapXY(i, w), y = h - 100 - (i - 1) * step; pts.push([p.x, y]);
       var b = document.createElement('button'), st = SAVE.stars[i] || 0, cls = i < SAVE.lvl || st ? 'done' : i === SAVE.lvl ? 'cur' : 'lock', gate = i % 10 === 0;
-      b.className = 'nd ' + cls + (gate ? ' gate' : '') + (HARD[i] && !st ? ' hard' : '') + (jump && i === SAVE.lvl ? ' fresh' : '') + (jump && i === SAVE.lvl - 1 ? ' won' : ''); b.style.left = p.x + 'px'; b.style.top = y + 'px'; if (cls === 'done') { b.style.background = ZONES[zoneOf(i)][1]; if (gate) b.style.setProperty('--gc', ZONES[zoneOf(i)][1]); }
+      b.className = 'nd ' + cls + (gate ? ' gate' : '') + (HARD[i] && !st ? ' hard' : '') + (jump && i === SAVE.lvl ? ' fresh' : '') + (jump && i === SAVE.lvl - 1 ? ' won' : ''); b.style.left = p.x + 'px'; b.style.top = y + 'px'; if (cls === 'done') { b.style.backgroundColor = ZONES[zoneOf(i)][1]; if (gate) b.style.setProperty('--gc', ZONES[zoneOf(i)][1]); }
       if (i === SAVE.lvl) curB = b;
       if (cls === 'lock') { b.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'; b.disabled = true; b.setAttribute('aria-label', 'Nivo ' + i + ', zaključan'); }
       else { b.innerHTML = i + '<i>' + (st ? '<u class="on"></u><u class="' + (st > 1 ? 'on' : '') + '"></u><u class="' + (st > 2 ? 'on' : '') + '"></u>' : gate ? '+' + CHEST : '') + '</i>'; b.setAttribute('data-a', 'intro'); b.setAttribute('data-n', i); b.setAttribute('aria-label', 'Nivo ' + i + (st ? ', zvezdica: ' + st : '')); }
@@ -974,7 +985,7 @@
     var zc = setZone(SAVE.lvl), zi0 = zoneOf(SAVE.lvl), zdone = Math.min(10, SAVE.lvl - 1 - zi0 * 10); $('zi-k').textContent = 'ZONA ' + (zi0 + 1) + ' OD ' + ZONES.length; $('zi-n').textContent = zc[0]; $('zi-p').style.width = (zdone * 10) + '%'; $('zi-t').textContent = zdone + ' / 10 nivoa · na kraju zone čeka nagrada: +' + CHEST + ' bodova, čekić, mešanje i +5 poteza';
     // racunar: spisak svih zona sa napretkom; klik vodi mapu do te zone
     var zl = '', zk; for (zk = ZONES.length - 1; zk >= 0; zk--) { var zd = Math.max(0, Math.min(10, doneN - zk * 10)), open = doneN >= zk * 10; zl += '<button class="zr' + (zk === zi0 ? ' cur' : '') + (open ? '' : ' lock') + '" data-z="' + zk + '" style="--c:' + ZONES[zk][1] + '"><i></i><b>' + ZONES[zk][0] + '</b><span>' + (zd >= 10 ? 'OSVOJENA' : open ? zd + ' / 10' : '<svg viewBox="0 0 24 24" aria-label="zaključana"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + '</span><u style="width:' + zd * 10 + '%"></u></button>'; } $('zlist').innerHTML = zl;
-    statUp('st-total', total()); statUp('st-stars', starSum()); starChest(); palWarm(); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + playLvl();
+    statUp('st-total', total()); statUp('st-stars', starSum()); starChest(); palWarm(); dailyPaint(); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + playLvl();
     if (finished()) { var eb = document.createElement('div'); eb.className = 'zone endb'; eb.innerHTML = '<small>SVIH ' + MAXLVL + ' NIVOA</small>VRH OSVOJEN<i>ZVEZDICE ' + starSum() + ' / ' + MAXLVL * 3 + '</i>'; eb.style.top = '14px'; eb.style.color = LIME; inn.appendChild(eb); }
     var cy = h - 100 - (SAVE.lvl - 1) * step; wrap.scrollTop = Math.max(0, cy - wrap.clientHeight * 0.6); liveZones();
   }
@@ -1145,6 +1156,7 @@
     if (a === 'intro') intro(n); else if (a === 'go') { if (lives().n < 1) noLives(); else { closeCard(); start(n); } } else if (a === 'map') goMap(); else if (a === 'quit') { loseLife(); goMap(); } else if (a === 'again') { loseLife(); if (lives().n < 1) { G = null; show('s-map'); drawMap(); noLives(); } else { closeCard(); start(n); } } else if (a === 'more') moreMoves();
   });
   $('b-play').addEventListener('click', function () { audio(); intro(playLvl()); });
+  if ($('b-day')) $('b-day').addEventListener('click', function () { var n = dailyLvl(); if (!n || dailyDone()) return; audio(); DAILY = n; intro(n); });
   $('b-board').addEventListener('click', function () { audio(); board(); });
   $('b-back').addEventListener('click', function () { boardTok++; show('s-map'); drawMap(); });
   $('b-quit').addEventListener('click', function () { if (G && G.lost && G.over) return; if (G && !G.over && G.moves < G.def.moves) card(heartsHtml(lives().n, 'lose') + '<h2>NAPUSTI NIVO?</h2><p>Napredak na ovom nivou se ne čuva.</p><p>Gubiš jedan život' + (SAVE.ws ? ' i niz pobeda (' + SAVE.ws + ')' : '') + '.</p><div class="acts"><button class="cta" id="stay">NASTAVI IGRU</button><button class="btn" data-a="quit">NAPUSTI</button></div>'); else goMap(); });

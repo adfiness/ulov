@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var doc = root.document, BASE = (function () { var s = doc.currentScript && doc.currentScript.src || ''; return s.slice(0, s.lastIndexOf('/') + 1); })();
-  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v14', LSK = 'ulov.u3c';
+  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v15', LSK = 'ulov.u3c';
   var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl' }, SPX = { zec: 'rabbit', ris: 'lynx', soko: 'falcon' };   // SPX: za sada samo glave na tabli igre
   // koji komadi iz garderobe postoje u 3D i sta znace
   var TOP = { top_bela: 'base', top_crna: 'tee', top_duks: 'hood' }, JKT = { jkt_bomber_crni: 'jkt', jkt_bomber: 'puf' }, BOT = { bot_farmerke: 'jeans', bot_kargo: 'cargo', bot_trenerka: 'sweat' },
@@ -100,7 +100,8 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
     var head = new T.Group(); rig.add(head); M.head = head;
     for (var q = 0; q < 11; q++) { var an = (q / 10 - .5) * Math.PI * 1.5, f = sp(CR, 8.5, 6.5, 8, Math.sin(an) * 26, -55.5 + Math.abs(Math.sin(an)) * 3, Math.cos(an) * 20 + 2, rig); f.rotation.set(.5, an, 0); }
     sp(OR, 17, 9, 17, 0, -55, -2, rig);
-    [-1, 1].forEach(function (sg) { var eb = new T.Box3().setFromPoints(shape(P.ear.d).getPoints(20).map(function (p) { return new T.Vector3(p.x, p.y, 0); })), ec = eb.getCenter(new T.Vector3());
+    if (l.sp === 'falcon') { [[-9, 62, -4, -.45, .8], [0, 67, -2, 0, 1], [9, 62, -4, .45, .8]].forEach(function (c) { var t = sp(mat(P.dark), 5.5 * c[4], 13 * c[4], 5 * c[4], c[0], c[1], c[2], head); t.rotation.z = -c[3]; t.rotation.x = -.35; }); }
+    else [-1, 1].forEach(function (sg) { var eb = new T.Box3().setFromPoints(shape(P.ear.d).getPoints(20).map(function (p) { return new T.Vector3(p.x, p.y, 0); })), ec = eb.getCenter(new T.Vector3());
       var e = star(P.ear.d, ec.x, ec.y - 6, owl ? 12 : 19, tm(l.sp + 'ear'), P.ear.vb, owl ? mat(P.dark) : OR, .28), eg = new T.Group(); eg.add(e); eg.scale.x = sg; eg.position.z = -10; eg.rotation.x = -.12; head.add(eg); M.ears.push(eg); });
     M.hm = tm(l.sp + 'h0'); var hv = P.head.vb, hm0 = star(P.head.d, 0, -6, 62, M.hm, hv, tm(l.sp + 'hb')); head.add(hm0); hm0.updateMatrixWorld(true);
     var rc = new T.Raycaster(); function zAt(x, y) { rc.set(new T.Vector3(x, -y, 400), new T.Vector3(0, 0, -1)); var h = rc.intersectObject(hm0); return h.length ? h[0].point.z : 40; }
