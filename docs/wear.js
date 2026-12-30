@@ -518,15 +518,22 @@
     var bg = c.bg ? BY[c.bg][4](AN[d.av] || AN.lisica) : '', look = {}, k, set = setOf(c, g), ac = set ? LINES[set][1] : L; for (k in c) if (k !== 'bg') look[k] = c[k];
     ATTR = true; var f; try { f = fig(d.av, g, look, { w: 222, cls: 'card' }); } finally { ATTR = false; }
     f = f.replace('<svg class=', '<svg x="69" y="58" overflow="visible" class=').replace(/<rect class="f-sw"[^>]*\/>/g, '');
-    var nick = esc(String(d.nick || 'Lovac').slice(0, 20).toUpperCase()), big = esc(String(d.big == null ? '' : d.big).slice(0, 14)), ns = nick.length > 15 ? 20 : nick.length > 11 ? 25 : 30, bs = big.length > 11 ? 32 : big.length > 8 ? 38 : 42;
+    // tekst nikad ne izlazi iz margina (24..336): velicina se smanjuje po proceni sirine, a textLength zakljucava sirinu bez obzira na font uredjaja
+    var tx = function (s, x, y, size, ls, heavy, fill, end, op) {
+      var raw = String(s), len = raw.length, k = heavy ? .8 : .68, est = len * (size * k + ls), fit = '';
+      if (est > 312) { size = Math.floor(size * 312 / est * 10) / 10; est = 312; }
+      if (len * (size * 1.05 + ls) > 312) fit = ' textLength="' + Math.round(est) + '" lengthAdjust="spacingAndGlyphs"';
+      return '<text x="' + x + '" y="' + y + '"' + (end ? ' text-anchor="end"' : '') + ' font-size="' + size + '"' + (ls ? ' letter-spacing="' + ls + '"' : '') + ' fill="' + fill + '"' + (op ? ' opacity="' + op + '"' : '') + fit + (heavy ? F : F2) + '>' + esc(raw) + '</text>';
+    };
+    var nickS = String(d.nick || 'Lovac').slice(0, 20).toUpperCase(), nick = esc(nickS), bigS = String(d.big == null ? '' : d.big).slice(0, 14), ns = nickS.length > 15 ? 20 : nickS.length > 11 ? 25 : 30, bs = bigS.length > 11 ? 32 : bigS.length > 8 ? 38 : 42;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="' + w + '" height="' + Math.round(w * 16 / 9) + '" role="img" aria-label="ULOV kartica: ' + nick + '"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity="0"/><stop offset=".55" stop-color="#0b0b0c" stop-opacity=".88"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient><linearGradient id="' + id + 't" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c" stop-opacity=".8"/><stop offset="1" stop-color="#0b0b0c" stop-opacity="0"/></linearGradient></defs>' +
       (bg ? '<svg width="360" height="640" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid slice">' + bg + '</svg>' : '<rect width="360" height="640" fill="#141716"/><path d="M-40 420L400 150v120L-40 540z" fill="#1d2221"/><path d="M-40 250L400-20v40L-40 290z" fill="' + L + '" opacity=".9"/><path d="M-40 304L400 34v8L-40 312z" fill="' + L + '" opacity=".35"/><path d="M0 80h360M0 160h360M0 240h360M0 320h360M0 400h360M90 0v640M180 0v640M270 0v640" stroke="rgba(255,255,255,.035)" stroke-width="1"/>') +
       '<rect width="360" height="120" fill="url(#' + id + 't)"/><rect y="350" width="360" height="290" fill="url(#' + id + ')"/>' +
       '<rect x="24" y="24" width="34" height="34" fill="' + L + '"/><path d="M33 33l15 15M49.500 35.500V49.500H35.500" fill="none" stroke="' + K + '" stroke-width="5"/><path d="M70 27v18q0 10 9 10t9-10V27M100 27v28h15M126 27h15v28h-15zM150 27l9 28 9-28" fill="none" stroke="' + W + '" stroke-width="6.500"/>' +
       '<text x="336" y="46" text-anchor="end" font-size="9.500" letter-spacing="2" fill="' + W + '" opacity=".8"' + F2 + '>LOVAC NA SNIŽENJA</text>' + f +
       '<rect x="24" y="480" width="44" height="5" fill="' + ac + '"/>' + (set ? '<text x="76" y="485.500" font-size="9.500" letter-spacing="2" fill="' + ac + '"' + F2 + '>KOMPLET ' + LINES[set][0] + '</text>' : '') +
-      '<text x="24" y="' + (494 + ns * .8) + '" font-size="' + ns + '" fill="' + W + '"' + F + '>' + nick + '</text>' + (d.title ? '<text x="24" y="540" font-size="11" letter-spacing="2.500" fill="' + L + '"' + F2 + '>' + esc(String(d.title).slice(0, 34).toUpperCase()) + '</text>' : '') +
-      (big ? (d.small ? '<text x="24" y="562" font-size="10" letter-spacing="2.500" fill="' + W + '" opacity=".8"' + F2 + '>' + esc(String(d.small).slice(0, 30).toUpperCase()) + '</text>' : '') + '<text x="23" y="' + (d.small ? 596 : 590) + '" font-size="' + bs + '" fill="' + L + '"' + F + '>' + big + '</text>' : '') +
+      tx(nickS, 24, 494 + ns * .8, ns, 0, 1, W) + (d.title ? tx(String(d.title).slice(0, 34).toUpperCase(), 24, 540, 11, 2.5, 0, L) : '') +
+      (bigS ? (d.small ? tx(String(d.small).slice(0, 30).toUpperCase(), 24, 562, 10, 2.5, 0, W, 0, .8) : '') + tx(bigS, 24, d.small ? 596 : 590, bs, 0, 1, L) : '') +
       '<rect x="24" y="606" width="312" height="1" fill="rgba(255,255,255,.25)"/><text x="24" y="624" font-size="10.500" letter-spacing="1.500" fill="' + W + '" opacity=".85"' + F2 + '>' + esc(d.url || 'adfiness.github.io/ulov') + '</text><text x="336" y="624" text-anchor="end" font-size="10.500" letter-spacing="1.500" fill="' + L + '"' + F2 + '>NAĐI SVOJ ULOV ↘</text></svg>';
   }
   // isecak figure za plocicu u garderobi: vidi se deo tela na kom je komad
