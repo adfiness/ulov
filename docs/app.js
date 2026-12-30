@@ -1029,7 +1029,7 @@
       '<span class="rar' + (sel ? ' r' + rr : setK ? ' r4' : ' none') + '">' + (sel ? WR.RAR[rr] : setK ? 'KOMPLET ' + esc(WR.LINES[setK][0]) : 'BEZ IZBORA') + '</span>' +
       '<dl><div class="on"><dt>POENI</dt><dd>' + (g ? (PEND.total || 0) : (W.points || 0)) + '</dd></div><div><dt>IMAŠ</dt><dd>' + nOwn + '<em> / ' + ALL.length + '</em></dd></div><div><dt>CENA</dt><dd>' + (sel && !sel[5] && sel[3] ? sel[3] : '—') + '</dd></div></dl>' + cta + '</div>' +
       '<div class="wfs">' + (g ? '<span class="mute">Figura se bira uz nalog.</span>' : '<button class="btn' + (myFig() === 'm' ? ' on' : '') + '" data-act="figset" data-id="m" aria-pressed="' + (myFig() === 'm') + '">MUŠKA FIGURA</button><button class="btn' + (myFig() === 'z' ? ' on' : '') + '" data-act="figset" data-id="z" aria-pressed="' + (myFig() === 'z') + '">ŽENSKA FIGURA</button>') + '</div>' +
-      (wantLine() ? '<p class="wgoal">' + esc(wantLine()) + '</p>' : '') + (g ? '' : '<button class="btn wshare" data-act="wshare">PODELI LIKA</button>') +
+      (wantLine() ? '<p class="wgoal">' + esc(wantLine()) + '</p>' : '') + setsHtml() + (g ? '' : '<button class="btn wshare" data-act="wshare">PODELI LIKA</button>') +
       '<p class="mute">Poene dobijaš za dolazak, zadatke, svaki nov nivo u igri i sačuvane artikle. Komadi su izmišljeni i ne mogu se kupiti novcem.</p></div>' + streakStrip() + '</div><div>';
     // tri jezicka umesto jedne duge strane: telo, glava, ono sto se osvaja
     var HEAD = WR.HEADSLOTS || ['bg', 'hat', 'eye', 'neck', 'bdg'], tab = WTAB === 'head' || WTAB === 'earn' ? WTAB : 'body';
@@ -1051,6 +1051,12 @@
     return h + '</div></div>';
   }
   // cilj u garderobi: komad koji korisnik zeli; koliko jos poena i otprilike koliko dana (dolazak + tri zadatka + nivo u igri je oko 45 dnevno)
+  // napredak kompleta po liniji: koliko komada linije korisnik ima
+  function setsHtml() {
+    if (!WR || !WR.setProgress || !WR.LINES || guest()) return '';
+    var pr = WR.setProgress(OWN), ks = Object.keys(WR.LINES);
+    return '<div class="wsets" role="img" aria-label="Napredak kompleta">' + ks.map(function (k) { var x = pr[k] || { have: 0, need: 4 }; return '<div class="' + (x.full ? 'full' : '') + '" style="--lc:' + WR.LINES[k][1] + '"><small>' + esc(WR.LINES[k][0]) + '</small><b>' + x.have + '<em> / ' + x.need + '</em></b><i><u style="width:' + Math.round(100 * x.have / Math.max(1, x.need)) + '%"></u></i></div>'; }).join('') + '</div>';
+  }
   function wantIt() { var i = WR && P.want && WR.BY[P.want]; return i && !i[5] && !owns(i[0]) ? i : null; }
   function wantLine() { var i = wantIt(); if (!i || guest()) return ''; var m = i[3] - (W.points || 0); return m > 0 ? 'Cilj: ' + i[2] + ' · još ' + m + ' poena · oko ' + Math.ceil(m / 45) + ' ' + danW(Math.ceil(m / 45)) : 'Imaš poena za svoj cilj: ' + i[2]; }
   function wantNow() { var w = wantIt(); if (w && (W.points || 0) >= w[3]) return w; var a = WR.ITEMS.filter(function (i) { return !i[5] && i[3] > 0 && i[3] <= (W.points || 0) && !owns(i[0]) && !(i[6] && i[6].only && i[6].only !== myFig()); }).sort(function (x, y) { return y[3] - x[3]; }); return a[0] || null; }
