@@ -394,7 +394,7 @@
     ['top_kosulja', 'top', 'Košulja', 70, null, '', { g: 'kosulja', o: { stripe: 'rgba(60,100,170,.35)' } }],
     ['top_pruge', 'top', 'Pruge', 60, null, '', { g: 'majica', o: { fill: W, stripe: '#22386b', long: 1, rib: '#22386b' } }],
     ['top_rolka', 'top', 'Rolka', 80, null, '', { g: 'majica', o: { fill: '#b8482f', long: 1, neck: 'roll' } }],
-    ['top_trag', 'top', 'Trag', 600, null, '', { g: 'duks', o: { fill: '@trag', trim: '#ff5d8f', cord: L, tip: L, mark: L, shine: 1 }, prem: 1, line: 'trag' }],
+    ['top_trag', 'top', 'Trag', 400, null, '', { g: 'duks', o: { fill: '@trag', trim: '#ff5d8f', cord: L, tip: L, mark: L, shine: 1 }, prem: 1, line: 'trag' }],
     ['top_krop', 'top', 'Krop', 60, null, '', { g: 'majica', o: { fill: '#ff5d8f', crop: 1, rib: '#d93b6e', print: W }, only: 'z' }],
     ['top_bluza', 'top', 'Bluza', 80, null, '', { g: 'kosulja', o: { fill: '#f6efe2', dark: '#c9b89a', bow: '#8f7bff' }, only: 'z' }],
     ['top_haljina', 'top', 'Haljina', 150, null, '', { g: 'haljina', o: { belt: '#17171a' }, only: 'z' }],
@@ -414,7 +414,7 @@
     ['shoe_visoke', 'shoe', 'Visoke', 80, null, '', { g: 'visoke', o: {} }],
     ['shoe_karo', 'shoe', 'Karo', 400, null, '', { g: 'cipele', o: { fill: '@karo', cap: '#17191a', sock: L, shine: 1 }, prem: 1, line: 'karo' }],
     ['shoe_romb', 'shoe', 'Romb', 400, null, '', { g: 'cizme', o: { fill: '@romb', dark: '#7fcfea', top: '#7fcfea', sole: '#3a5560', puf: 'rgba(40,120,150,.45)', shine: 1 }, prem: 1, line: 'romb' }],
-    ['shoe_trag', 'shoe', 'Trag', 400, null, '', { g: 'visoke', o: { fill: '@trag', sole: W, line: '#ff5d8f', lace: L, patch: L, top: '#ff5d8f', shine: 1 }, prem: 1, line: 'trag' }],
+    ['shoe_trag', 'shoe', 'Trag', 250, null, '', { g: 'visoke', o: { fill: '@trag', sole: W, line: '#ff5d8f', lace: L, patch: L, top: '#ff5d8f', shine: 1 }, prem: 1, line: 'trag' }],
     ['shoe_stikle', 'shoe', 'Štikle', 90, null, '', { g: 'stikle', o: {}, only: 'z' }],
     ['shoe_salonke', 'shoe', 'Salonke', 70, null, '', { g: 'stikle', o: { fill: INK, h: 6, strap: INK, tip: '#3a3d44' }, only: 'z' }],
     ['shoe_cizmice', 'shoe', 'Čizmice', 150, null, '', { g: 'stikle', o: { fill: '#5a3d2b', boot: 1, top: '#3b2a22' }, only: 'z' }],
@@ -422,11 +422,11 @@
     ['bag_ranac', 'bag', 'Ranac', 110, null, '', { g: 'ranac', o: {} }],
     ['bag_pojas', 'bag', 'Pojas', 80, null, '', { g: 'pojas', o: {} }],
     ['bag_karo', 'bag', 'Karo', 450, null, '', { g: 'ceger', o: { fill: '@karo', metal: L, shine: 1 }, prem: 1, line: 'karo' }],
-    ['bag_trag', 'bag', 'Trag', 400, null, '', { g: 'ranac', o: { fill: '@trag', dark: '#2a1670', accent: L }, prem: 1, line: 'trag' }],
+    ['bag_trag', 'bag', 'Trag', 250, null, '', { g: 'ranac', o: { fill: '@trag', dark: '#2a1670', accent: L }, prem: 1, line: 'trag' }],
     ['glv_kozne', 'glv', 'Kožne', 90, null, '', { g: 'rukavice', o: { btn: '#d9b25f' } }],
     ['glv_vunene', 'glv', 'Vunene', 60, null, '', { g: 'rukavice', o: { fill: '#b8482f', cuff: '#e7cfa8', knit: 'rgba(0,0,0,.25)' } }],
     ['glv_romb', 'glv', 'Romb', 350, null, '', { g: 'rukavice', o: { fill: '@romb', cuff: '#7fcfea', btn: GOLD }, prem: 1, line: 'romb' }],
-    ['glv_trag', 'glv', 'Trag', 350, null, '', { g: 'rukavice', o: { fill: '@trag', cuff: '#ff5d8f', band: L }, prem: 1, line: 'trag' }]
+    ['glv_trag', 'glv', 'Trag', 300, null, '', { g: 'rukavice', o: { fill: '@trag', cuff: '#ff5d8f', band: L }, prem: 1, line: 'trag' }]
   ];
   var POSE_ITEMS = [
     ['pose_stav', 'pose', 'Stav', 0, null, '', { pose: 'stav' }],
