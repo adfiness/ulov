@@ -1238,5 +1238,14 @@ a.tt{color:var(--ink)}
 .ghzp p.ghws{margin-top:4px}.ghzp p.ghws span:first-child{color:var(--lime)}
 /* 3D likovi */
 img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canvas{display:block}
-.bfig,.bfig .fig.bhd{width:56px}.bhd{display:block;height:56px}.bhd img{display:block;width:56px;height:56px}.bhd.jump{animation:bhj .7s cubic-bezier(.3,.7,.4,1)}@keyframes bhj{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.06)}70%{transform:translateY(0) scale(.97)}}
+.bud{margin-top:14px}.bfig{overflow:visible;align-items:flex-end}
+.bfig{width:58px}.bfig .fig.bhd{width:68px;margin-left:-8px}.bhd{display:block;height:68px;margin-bottom:-6px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}.bhd img{display:block;width:68px;height:68px}
+.bin{position:relative}.bin::before{content:"";position:absolute;left:-7px;top:11px;border:6px solid transparent;border-right:7px solid rgba(0,0,0,.42);border-left:0}
+@media (max-width:699px){.dqf{gap:4px;padding:0 5px;letter-spacing:.02em}}
+@media (min-width:700px){.bud{margin-top:22px}.bfig,.bfig .fig.bhd{width:88px;margin-left:0}.bhd{height:88px;margin-bottom:-10px}.bhd img{width:88px;height:88px}.bin::before{top:14px}}
+@media (min-width:1200px){.bud{margin-top:34px}.bfig,.bfig .fig.bhd{width:104px}.bhd{height:104px;margin:-34px 0 -12px}.bhd img{width:104px;height:104px}.bin::before{top:50%;margin-top:-6px}}
+/* garderoba: lik stoji na sceni (svetlo iza, krug na podu) */
+.wfg{background:radial-gradient(62% 44% at 50% 44%,rgba(200,255,46,.2),rgba(200,255,46,0) 72%),linear-gradient(180deg,#252a28,#141616)}
+.wfg::before{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,46,.16),rgba(200,255,46,0));box-shadow:0 0 0 1.5px rgba(200,255,46,.35);pointer-events:none}
+.wfg .fig{position:relative}.bhd.jump{animation:bhj .7s cubic-bezier(.3,.7,.4,1)}@keyframes bhj{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.06)}70%{transform:translateY(0) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.bhd.jump{animation:none}}

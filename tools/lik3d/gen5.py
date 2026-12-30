@@ -7,7 +7,7 @@ def tex(vb,inner,bg=None):
     x,y,w,h=vb; k=6
     return dict(vb=vb, svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w*k}" height="{h*k}">{DEFS}'+(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{bg}"/>' if bg else '')+inner+'</svg>')
 HEADVB=(-92,-68,184,134)
-LOOK={'fox':('base','jeans','white'),'wolf':('jkt','cargo','black'),'owl':('hood','sweat','lime')}
+LOOK={'fox':('base','jeans','white'),'wolf':('jkt','cargo','black'),'owl':('hood','sweat','lime'),'rabbit':('base','jeans','white'),'lynx':('base','jeans','white'),'falcon':('base','jeans','white')}
 BOTC={'jeans':J,'cargo':'#3a3d36','sweat':'#c9ccd1'}
 import re as _re2
 def part(sp):
@@ -19,7 +19,10 @@ def part(sp):
         h=h; h=h[h.index('</clipPath>')+11:].replace('<g clip-path="url(#h%d)">'%N[0],'<g>')
         import re as _re; h=_re.sub(r'<path d="M30 -70 C70 -50 84 0 60 70 L110 70 L110 -70 Z"[^>]*/>','',h); h=_re.sub(r'<path d="M40 30 C60 30 76 26 92 30 L92 70 L20 70 C44 62 52 44 40 30Z"[^>]*/>','',h)
         return tex(HEADVB,h,c)
-    if sp=='owl':
+    if sp in EARX:
+        e=EARX[sp]; eard=e['d']; evb=e['vb']; ec=s['d'] if sp in BIRD else c; earin=e['inn'](s)
+        taild='M-22 40 C-50 50 -72 40 -74 16 C-74 6 -66 2 -60 8 C-62 22 -48 30 -26 28 Z'; tvb=(-80,-4,64,60); tin=''; tbg=c
+    elif sp=='owl':
         eard='M-66 -24 C-78 -52 -70 -74 -58 -82 C-44 -72 -32 -62 -26 -50 Z'; evb=(-80,-86,58,66); ec=s['d']
         earin=f'<path d="M-60 -34 C-66 -52 -62 -64 -56 -70 C-48 -62 -40 -56 -36 -48Z" fill="{s["l"]}"/>'
         taild='M-30 30 L-50 54 L-34 50 L-36 62 L-20 50 Z'; tvb=(-52,28,34,36); tin=''; tbg=s['d']
@@ -41,7 +44,7 @@ def part(sp):
         b2=body(sp,ft,'cheer',fb,fs,False); b2=_re.sub(r'<path d="M14 -8 Q31 -8 31 14 V26 Q31 40 17 40 H9 Q22 33 22 16 Q22 2 14 -8Z"[^>]*/>','',b2); b2=b2[b2.index('<rect x="-25" y="28"'):]
         fits.append(dict(torsob=tex((-31,-8,62,48),f'<g transform="translate(7.500 9.500) scale(-.75 .75)"><rect width="20" height="20" rx="4" fill="{L}"/><path d="M6 6 l8 8 M14.500 7.500 V14.500 H7.500" fill="none" stroke="{K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>',TOPS[ft][0]), shc={'white':W,'lime':L,'black':'#3a3e41','red':'#ff5a3c'}[fs], sol={'white':L,'lime':K,'black':L,'red':W}[fs], top=TOPS[ft][0], bot=BOTC[fb], hat=fh, torso=tex((-31,-8,62,48),b2,TOPS[ft][0]), shoe=tex((-38,66,37,21),b2,{'white':W,'lime':L,'black':'#3a3e41','red':'#ff5a3c'}[fs])))
     return dict(fits=fits, col=c, dark=s['d'], top=TOPS[top][0], bot=BOTC[bot], sp=sp,
-        head=dict(d=HEADP[sp], tb=tex(HEADVB,f'<ellipse cx="-22" cy="-42" rx="34" ry="13" fill="{s["l"]}" opacity=".55" transform="rotate(-14 -22 -42)"/><ellipse cx="-26" cy="-30" rx="90" ry="70" fill="url(#hl)"/>'+(f'<path d="M-92 26 C-60 20 -40 24 0 24 C40 24 60 20 92 26 L92 70 L-92 70 Z" fill="{s["m"]}"/>' if sp!='owl' else f'<path d="M-92 44 Q0 30 92 44 L92 70 L-92 70Z" fill="{s["m"]}"/>'),c), t7=headtex('smirk',True), t=headtex('smirk'), t2=headtex('joy'), t3=headtex('wink'), t4=headtex('wow'), t5=headtex('fire'), t6=headtex('sad')),
+        head=dict(d=HEADP[sp], tb=tex(HEADVB,f'<ellipse cx="-22" cy="-42" rx="34" ry="13" fill="{s["l"]}" opacity=".55" transform="rotate(-14 -22 -42)"/><ellipse cx="-26" cy="-30" rx="90" ry="70" fill="url(#hl)"/>'+(f'<path d="M-92 26 C-60 20 -40 24 0 24 C40 24 60 20 92 26 L92 70 L-92 70 Z" fill="{s["m"]}"/>' if sp not in BIRD and sp!='rabbit' else ('' if sp=='rabbit' else f'<path d="M-92 44 Q0 30 92 44 L92 70 L-92 70Z" fill="{s["m"]}"/>')),c), t7=headtex('smirk',True), t=headtex('smirk'), t2=headtex('joy'), t3=headtex('wink'), t4=headtex('wow'), t5=headtex('fire'), t6=headtex('sad')),
         ear=dict(d=eard, t=tex(evb,earin,ec)), torso=dict(d='M-31 14 Q-31 -8 -12 -8 H12 Q31 -8 31 14 V26 Q31 40 17 40 H-17 Q-31 40 -31 26 Z', t=tex((-31,-8,62,48),bd,TOPS[top][0])),
         shoe=dict(d='M-38 82 Q-38 66 -20 66 H-7 Q-1 66 -1 73 V82 Q-1 87 -6 87 H-33 Q-38 87 -38 82 Z', t=tex((-38,66,37,21),bd,W)),
         tail=dict(d=taild, t=tex(tvb,tin,tbg)), tag=dict(d='', t=tex((0,0,20,20),f'<rect width="20" height="20" rx="4" fill="{L}"/><path d="M6 6 l8 8 M14.500 7.500 V14.500 H7.500" fill="none" stroke="{K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>')))

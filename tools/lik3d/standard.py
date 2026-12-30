@@ -4,15 +4,34 @@ SP={
  'fox': dict(c='#ff7a2e',d='#e55a12',l='#ff9a52',m=W,md=WD,iris='#3a2418',inner=K),
  'wolf':dict(c='#8f9aa6',d='#687380',l='#b3bcc6',m='#f4f7f9',md='#dbe2e8',iris='#27506e',inner='#3a4048'),
  'owl': dict(c='#a9744a',d='#85552f',l='#c79468',m='#fbead2',md='#ecd3b0',iris='#e9a800',inner='#6b4424'),
+ 'rabbit':dict(c='#f4ece4',d='#d8cabd',l='#ffffff',m='#fffaf4',md='#efe2d6',iris='#6b3346',inner='#ffb3c4'),
+ 'lynx': dict(c='#dba55c',d='#b27a34',l='#eec688',m=W,md=WD,iris='#3f6b2a',inner=K),
+ 'falcon':dict(c='#5f7fa8',d='#405c82',l='#86a3c6',m='#fbf3e4',md='#e6dac6',iris='#f2b600',inner='#405c82'),
+}
+BIRD=('owl','falcon')
+# usi van osnovnog oblika (lisica/vuk): spoljni obris, unutrasnji crtez, okvir, tacka okretanja
+EARX={
+ 'rabbit':dict(d='M-56 -40 C-70 -84 -64 -124 -48 -130 C-30 -124 -20 -86 -22 -50 Z',vb=(-72,-134,54,96),piv='-38 -46',
+     inn=lambda s:f'<path d="M-49 -54 C-58 -86 -54 -114 -47 -119 C-37 -112 -30 -86 -31 -56 Z" fill="{s["inner"]}"/>'),
+ 'lynx':dict(d='M-60 -28 C-74 -70 -62 -100 -50 -104 C-34 -96 -16 -72 -10 -50 Z',vb=(-76,-122,70,98),piv='-36 -42',
+     inn=lambda s:f'<path d="M-53 -42 C-60 -68 -55 -83 -49 -86 C-39 -80 -29 -67 -25 -54 Z" fill="{s["inner"]}"/><path d="M-46 -50 C-48 -60 -44 -66 -40 -62 C-36 -58 -33 -54 -32 -50 Z" fill="{PK}" opacity=".85"/><path d="M-56 -96 C-60 -108 -56 -116 -52 -120 C-49 -112 -47 -104 -45 -98 Z" fill="{K}"/>'),
+ 'falcon':dict(d='M-62 -30 C-72 -48 -68 -62 -58 -68 C-46 -62 -36 -54 -30 -46 Z',vb=(-76,-72,50,46),piv='-46 -40',
+     inn=lambda s:f'<path d="M-58 -38 C-62 -48 -60 -56 -55 -60 C-48 -55 -42 -50 -38 -45Z" fill="{s["l"]}"/>'),
 }
 HEADP={
  'fox':'M0 -62 C40 -62 68 -40 70 -8 C71 4 80 8 86 14 C80 18 84 24 88 30 C78 30 78 38 76 42 C62 54 34 60 0 60 C-34 60 -62 54 -76 42 C-78 38 -78 30 -88 30 C-84 24 -80 18 -86 14 C-80 8 -71 4 -70 -8 C-68 -40 -40 -62 0 -62 Z',
  'wolf':'M0 -64 C38 -64 64 -42 67 -10 C68 2 76 4 84 8 C78 14 82 18 90 24 C80 26 80 32 84 40 C74 40 70 46 66 50 C50 58 28 62 0 62 C-28 62 -50 58 -66 50 C-70 46 -74 40 -84 40 C-80 32 -80 26 -90 24 C-82 18 -78 14 -84 8 C-76 4 -68 2 -67 -10 C-64 -42 -38 -64 0 -64 Z',
  'owl':'M0 -64 C46 -64 78 -36 78 2 C78 38 46 62 0 62 C-46 62 -78 38 -78 2 C-78 -36 -46 -64 0 -64 Z',
+ 'rabbit':'M0 -62 C42 -62 72 -40 76 -4 C80 34 48 60 0 60 C-48 60 -80 34 -76 -4 C-72 -40 -42 -62 0 -62 Z',
+ 'falcon':'M0 -66 C42 -66 72 -40 75 0 C77 38 46 62 0 62 C-46 62 -77 38 -75 0 C-72 -40 -42 -66 0 -66 Z',
 }
+HEADP['lynx']=HEADP['wolf']
 def ears(sp,expr='smirk'):
     s=SP[sp]; drop = 34 if expr=='sad' else (-6 if expr in ('wow','joy') else 0)
-    if sp=='owl':
+    if sp in EARX:
+        e=EARX[sp]; one=f'<path d="{e["d"]}" fill="{s["d"] if sp in BIRD else s["c"]}"/>'+e['inn'](s); piv=e['piv']; h=0
+        if sp in BIRD: drop=drop*.6
+    elif sp=='owl':
         one=f'<path d="M-66 -24 C-78 -52 -70 -74 -58 -82 C-44 -72 -32 -62 -26 -50 Z" fill="{s["d"]}"/><path d="M-60 -34 C-66 -52 -62 -64 -56 -70 C-48 -62 -40 -56 -36 -48Z" fill="{s["l"]}"/>'
         piv='-46 -40'; drop=drop*.6
     else:
@@ -20,11 +39,11 @@ def ears(sp,expr='smirk'):
         one=(f'<path d="M-60 -28 C-74 -70 -62 {h+4} -50 {h} C-34 {h+8} -16 -72 -10 -50 Z" fill="{s["c"]}"/><path d="M-53 -42 C-60 -68 -55 -83 -49 -86 C-39 -80 -29 -67 -25 -54 Z" fill="{s["inner"]}"/>'
              f'<path d="M-46 -50 C-48 -60 -44 -66 -40 -62 C-36 -58 -33 -54 -32 -50 Z" fill="{PK}" opacity=".85"/>')
         piv='-36 -42'
-    sh = '' if sp=='owl' else f'<path d="M-60 -28 C-74 -70 -62 {h+4} -50 {h} C-56 -84 -58 -60 -52 -40 Z" fill="{s["d"]}"/>'
+    sh = '' if (sp in BIRD or sp in EARX) else f'<path d="M-60 -28 C-74 -70 -62 {h+4} -50 {h} C-56 -84 -58 -60 -52 -40 Z" fill="{s["d"]}"/>'
     return f'<g class="earL"><g transform="rotate({-drop} {piv})">{one}</g></g><g class="earR"><g transform="scale(-1 1) rotate({-drop} {piv})">{one}{sh}</g></g>'
 N=[0]
 def eye(sp,x,kind,side):
-    s=SP[sp]; big = sp=='owl'; rx,ry = (15,16) if big else (11.5,14); cy = 10 if big else 14
+    s=SP[sp]; big = sp in BIRD; rx,ry = (15,16) if big else (11.5,14); cy = 10 if big else 14
     if kind=='joy': return f'<path d="M{x-11} {cy+4} Q{x} {cy-12} {x+11} {cy+4}" fill="none" stroke="{K}" stroke-width="5.500" stroke-linecap="round"/>'
     if kind=='wink' and side>0: return f'<path d="M{x-11} {cy} Q{x} {cy+8} {x+11} {cy-2}" fill="none" stroke="{K}" stroke-width="5.500" stroke-linecap="round"/>'
     out = f'<ellipse cx="{x}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{K}"/>'
@@ -34,21 +53,25 @@ def eye(sp,x,kind,side):
     if kind=='sad' and side<0: out += f'<path d="M{x-8} {cy+17} q-3 7 0 10 q3 -3 0 -10z" fill="#8fd3ff"/>'
     return out
 def head(sp='fox',expr='smirk',hat='',glasses=False):
-    s=SP[sp]; N[0]+=1; cid=f'h{N[0]}'; ex = 30 if sp=='owl' else 28
+    s=SP[sp]; N[0]+=1; cid=f'h{N[0]}'; ex = 30 if sp in BIRD else 28
     st=f'fill="none" stroke="{s["d"]}" stroke-width="4.600" stroke-linecap="round"'
-    by = -12 if sp=='owl' else 0
+    by = -12 if sp in BIRD else 0
     brows={'smirk':f'<path d="M-39 {-7+by} Q-28 {-12+by} -17 {-8+by}" {st}/><path d="M16 {-13+by} Q27 {-19+by} 39 {-13+by}" {st}/>',
            'joy':f'<path d="M-39 {-10+by} Q-28 {-16+by} -17 {-11+by}" {st}/><path d="M17 {-11+by} Q28 {-16+by} 39 {-10+by}" {st}/>',
            'wink':f'<path d="M-39 {-10+by} Q-28 {-16+by} -17 {-11+by}" {st}/><path d="M17 {-6+by} Q28 {-9+by} 39 {-5+by}" {st}/>',
            'sad':f'<path d="M-39 {-5+by} Q-28 {-12+by} -17 {-14+by}" {st}/><path d="M17 {-14+by} Q28 {-12+by} 39 {-5+by}" {st}/>',
            'wow':f'<path d="M-39 {-14+by} Q-28 {-21+by} -17 {-15+by}" {st}/><path d="M17 {-15+by} Q28 {-21+by} 39 {-14+by}" {st}/>',
            'fire':f'<path d="M-40 {-15+by} Q-28 {-12+by} -16 {-5+by}" {st}/><path d="M16 {-5+by} Q28 {-12+by} 40 {-15+by}" {st}/>'}[expr]
-    if sp=='owl':
+    if sp in BIRD:
         mask=(f'<circle cx="-30" cy="10" r="27" fill="{s["m"]}"/><circle cx="30" cy="10" r="27" fill="{s["m"]}"/><path d="M-60 40 Q0 20 60 40 L70 70 L-70 70Z" fill="{s["m"]}"/>'
               f'<path d="M-14 46 l6 6 6 -6 M2 46 l6 6 6 -6 M-30 50 l6 6 6 -6 M18 50 l6 6 6 -6" fill="none" stroke="{s["md"]}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>')
         nose=f'<path d="M-8 22 Q0 16 8 22 Q6 36 0 40 Q-6 36 -8 22 Z" fill="#ffb020"/><path d="M0 18 Q5 20 8 22 Q6 36 0 40Z" fill="#e58e00"/>'
         mouth={'smirk':'','wink':'','joy':f'<path d="M-6 41 Q0 50 6 41Z" fill="{K}"/>','sad':'','wow':f'<ellipse cx="0" cy="45" rx="4" ry="5" fill="{K}"/>','fire':''}[expr]
         tuft=''
+        if sp=='falcon':
+            mask=(f'<path d="M-92 30 C-60 20 -34 30 0 22 C34 30 60 20 92 30 L92 70 L-92 70Z" fill="{s["m"]}"/>'
+                  f'<path d="M-38 28 C-42 40 -40 52 -34 58 C-30 48 -28 38 -26 28Z" fill="{s["d"]}"/><path d="M38 28 C42 40 40 52 34 58 C30 48 28 38 26 28Z" fill="{s["d"]}"/>')
+            nose=f'<path d="M-8 22 Q0 16 8 22 Q7 34 0 42 Q-7 34 -8 22 Z" fill="#ffb020"/><path d="M-3 34 Q0 44 3 34Z" fill="{K}"/>'
     else:
         mask=(f'<path d="M0 2 C15 2 20 24 42 24 C58 24 72 18 92 26 L92 70 L-92 70 L-92 26 C-72 18 -58 24 -42 24 C-20 24 -15 2 0 2 Z" fill="{s["m"]}"/>'
               f'<path d="M40 30 C60 30 76 26 92 30 L92 70 L20 70 C44 62 52 44 40 30Z" fill="{s["md"]}" opacity=".7"/>')
@@ -60,6 +83,12 @@ def head(sp='fox',expr='smirk',hat='',glasses=False):
                'wow':f'<ellipse cx="0" cy="44" rx="5.500" ry="7" fill="{K}"/><ellipse cx="0" cy="47" rx="3" ry="3" fill="{PK}"/>',
                'fire':f'<path d="M-13 38 Q0 41 13 38 Q11 50 0 50 Q-11 50 -13 38Z" fill="{K}"/><path d="M-11 39 Q0 42 11 39 L10 43 Q0 46 -10 43Z" fill="#fff"/>'}[expr]
         tuft=f'<path d="M-9 -60 C-8 -72 -3 -76 0 -70 C3 -78 9 -74 9 -60 Z" fill="{s["c"]}"/>'
+        if sp=='rabbit':
+            mask=f'<ellipse cx="0" cy="40" rx="40" ry="26" fill="{s["m"]}"/>'; tuft=f'<path d="M-8 -60 C-7 -70 -2 -73 0 -68 C2 -74 8 -71 8 -60 Z" fill="{s["c"]}"/>'
+            nose=f'<path d="M-7 27 Q0 23 7 27 Q4 34 0 34 Q-4 34 -7 27 Z" fill="#ff8fa3"/>'
+            if expr in ('smirk','wink'): mouth+=f'<path d="M-4.500 42 h9 v6 q-4.500 3 -9 0z" fill="#fff" stroke="{s["d"]}" stroke-width="1"/>'
+        if sp=='lynx':
+            tuft+=f'<circle cx="-14" cy="-36" r="3.600" fill="{s["d"]}"/><circle cx="14" cy="-36" r="3.600" fill="{s["d"]}"/><circle cx="0" cy="-46" r="3.600" fill="{s["d"]}"/><circle cx="-30" cy="-44" r="3" fill="{s["d"]}"/><circle cx="30" cy="-44" r="3" fill="{s["d"]}"/>'
         if sp=='wolf': tuft+=f'<path d="M-16 -40 Q0 -20 16 -40 Q8 -52 0 -52 Q-8 -52 -16 -40Z" fill="{s["d"]}" opacity=".55"/>'
     eyes=eye(sp,-ex,expr,-1)+eye(sp,ex,expr,1)
     gl=(f'<path d="M-48 2 H-8 Q-6 2 -6 6 V16 Q-6 28 -20 28 H-34 Q-48 28 -48 14 Z" fill="{K}"/><path d="M8 2 H48 V14 Q48 28 34 28 H20 Q6 28 6 16 V6 Q6 2 8 2 Z" fill="{K}"/><path d="M-8 8 H8" stroke="{K}" stroke-width="4"/>'
@@ -71,7 +100,8 @@ def head(sp='fox',expr='smirk',hat='',glasses=False):
 def tips(sp): return '<clipPath id="tp"><rect x="-120" y="-140" width="240" height="84"/></clipPath><g clip-path="url(#tp)">'+ears(sp)+'</g>'
 def cap(): return f'<path d="M-64 -24 C-62 -62 -32 -76 0 -76 C32 -76 62 -62 64 -24 C40 -33 -40 -33 -64 -24 Z" fill="{K}"/><path d="M-12 -32 C26 -40 78 -32 96 -14 C99 -8 93 -6 88 -8 C58 -19 18 -19 -14 -17 Z" fill="{L}"/><path d="M-14 -17 C18 -19 58 -19 88 -8 C92 -6 97 -7 97 -11 C70 -24 20 -25 -13 -22Z" fill="{LD}"/><rect x="-10" y="-64" width="20" height="13" rx="4" fill="{L}"/>'
 def hand(sp,ln,thumb=False):
-    s=SP[sp]; y=ln+3
+    sp0=sp; sp='owl' if sp in BIRD else sp
+    s=SP[sp0]; y=ln+3
     if sp=='owl':
         return f'<path d="M-10 {y-6} Q-12 {y+8} -6 {y+12} L-3 {y+6} L0 {y+14} L3 {y+6} L6 {y+12} Q12 {y+8} 10 {y-6}Z" fill="{s["c"]}"/><path d="M0 {y-6} Q10 {y} 10 {y-6}Z" fill="{s["d"]}" opacity=".6"/>'
     t = (f'<rect x="-5" y="{y-22}" width="10" height="18" rx="5" fill="{s["c"]}"/>' if thumb else f'<ellipse cx="-9" cy="{y-3}" rx="5" ry="6.500" fill="{s["c"]}"/>')
@@ -80,7 +110,8 @@ def arm(sp,x,rot,col,dark,ln=30,thumb=False,cls='aL'):
     return f'<g transform="translate({x} 4)"><g class="{cls}"><g transform="rotate({rot})"><rect x="-9" y="-2" width="18" height="{ln}" rx="9" fill="{col}"{EDGE if col in ("#26292b","#2e3134") else ""}/><rect x="-9" y="{ln-12}" width="18" height="10" rx="5" fill="{dark}"/>{hand(sp,ln,thumb)}</g></g></g>'
 def tail(sp):
     s=SP[sp]
-    if sp=='owl': return f'<path d="M-30 30 L-48 52 L-34 50 L-36 60 L-22 50 Z" fill="{s["d"]}"/>'
+    if sp in ('rabbit','lynx'): return ''
+    if sp in BIRD: return f'<path d="M-30 30 L-48 52 L-34 50 L-36 60 L-22 50 Z" fill="{s["d"]}"/>'
     if sp=='wolf': return f'<path d="M-22 40 C-50 50 -72 40 -74 16 C-74 6 -66 2 -60 8 C-62 22 -48 30 -26 28 Z" fill="{s["c"]}"/><path d="M-74 16 C-74 6 -66 2 -60 8 C-61 14 -59 19 -55 23 C-64 26 -73 24 -74 16Z" fill="{s["d"]}"/>'
     return (f'<g transform="translate(-10 12) rotate(-8)"><path d="M-20 46 C-56 58 -86 38 -82 6 C-80 -8 -68 -14 -62 -6 C-70 14 -54 30 -24 32 Z" fill="{s["c"]}"/><path d="M-38 50 C-62 50 -82 32 -82 8 C-76 32 -56 42 -32 42Z" fill="{s["d"]}" opacity=".6"/>'
             f'<path d="M-82 6 C-80 -8 -68 -14 -62 -6 C-65 2 -65 10 -61 17 C-70 22 -81 18 -82 6 Z" fill="{s["m"]}"/></g>')
@@ -88,7 +119,7 @@ TOPS={'base':(W,WD),'hood':(L,LD),'jkt':('#26292b','#34383b'),'puf':('#ff5a3c','
 EDGE=' stroke="#565c60" stroke-width="1.400"'
 def body(sp,outfit='base',pose='wave',bot='jeans',shoe='white',bag=False):
     s=SP[sp]; top,td=TOPS[outfit]
-    rot={'wave':-112,'idle':-12,'cheer':-112,'thumb':-100}[pose]; lrot={'wave':8,'idle':12,'cheer':112,'thumb':10}[pose]; ln=(58 if sp=='owl' else 50) if pose=='cheer' else 30
+    rot={'wave':-112,'idle':-12,'cheer':-112,'thumb':-100}[pose]; lrot={'wave':8,'idle':12,'cheer':112,'thumb':10}[pose]; ln=(58 if sp in BIRD else 50) if pose=='cheer' else 30
     bc,bd={'jeans':(J,JD),'cargo':('#3a3d36','#2a2c27'),'sweat':('#c9ccd1','#a9adb3')}[bot]
     sc,ss={'white':(W,L),'lime':(L,K),'black':('#3a3e41',L),'red':('#ff5a3c',W)}[shoe]
     if outfit=='base': extra=f'<path d="M-6 8 l11 11 M6.500 9.500 V20 H-4" fill="none" stroke="{K}" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -112,7 +143,7 @@ def body(sp,outfit='base',pose='wave',bot='jeans',shoe='white',bag=False):
 def cheer_hands(sp,outfit):
     s=SP[sp]; top,td=TOPS[outfit]
     def one(sg):
-        hand = (f'<path d="M-13 -10 Q-16 6 -8 12 L-4 4 L0 14 L4 4 L8 12 Q16 6 13 -10Z" fill="{s["c"]}" transform="rotate(180)"/>' if sp=='owl'
+        hand = (f'<path d="M-13 -10 Q-16 6 -8 12 L-4 4 L0 14 L4 4 L8 12 Q16 6 13 -10Z" fill="{s["c"]}" transform="rotate(180)"/>' if sp in BIRD
                 else f'<circle r="14" fill="{s["c"]}"/><path d="M4 -12 A14 14 0 0 1 12 7 Q7 0 4 -12Z" fill="{s["d"]}" opacity=".55"/><path d="M-7 -3 h14 M-7 3 h14" stroke="{s["d"]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>')
         return (f'<g transform="translate({sg*44} 80)"><g class="ch{"L" if sg<0 else "R"}"><path d="M0 0 Q{sg*22} -2 {sg*30} -24" fill="none" stroke="{top}" stroke-width="24" stroke-linecap="round"/>'
                 f'<path d="M{sg*24} -12 L{sg*30} -24" fill="none" stroke="{td}" stroke-width="24" stroke-linecap="round"/><g transform="translate({sg*33} -40)">{hand}</g></g></g>')

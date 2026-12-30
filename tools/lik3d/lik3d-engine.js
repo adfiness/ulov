@@ -3,14 +3,14 @@
 (function (root) {
   'use strict';
   var doc = root.document, BASE = (function () { var s = doc.currentScript && doc.currentScript.src || ''; return s.slice(0, s.lastIndexOf('/') + 1); })();
-  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v9', LSK = 'ulov.u3c';
-  var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl' };
+  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v11', LSK = 'ulov.u3c';
+  var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl' }, SPX = { zec: 'rabbit', ris: 'lynx', soko: 'falcon' };   // SPX: za sada samo glave na tabli igre
   // koji komadi iz garderobe postoje u 3D i sta znace
   var TOP = { top_bela: 'base', top_crna: 'tee', top_duks: 'hood' }, JKT = { jkt_bomber_crni: 'jkt', jkt_bomber: 'puf' }, BOT = { bot_farmerke: 'jeans', bot_kargo: 'cargo', bot_trenerka: 'sweat' },
     SHOE = { shoe_bele: 'white', shoe_crne: 'black', shoe_visoke: 'lime', shoe_cizme: 'red' }, HAT = { hat_kacket: 'cap', hat_kapa: 'beanie' }, EYE = { eye_crne: 'gl', eye_vizir: 'vz' };
   var NAMES = { top_bela: 'Bela', top_crna: 'Crna', top_duks: 'Duks', jkt_bomber_crni: 'Jakna', jkt_bomber: 'Zimska', bot_farmerke: 'Farmerke', bot_kargo: 'Kargo', bot_trenerka: 'Trenerka', shoe_bele: 'Bele', shoe_crne: 'Crne', shoe_visoke: 'Limeta', shoe_cizme: 'Crvene', hat_kacket: 'Kačket', hat_kapa: 'Kapa', eye_crne: 'Crne', eye_vizir: 'Vizir' };
   var HAS = {}; [TOP, JKT, BOT, SHOE, HAT, EYE].forEach(function (m) { for (var k in m) HAS[k] = 1; });
-  function lookOf(av, w) { w = w || {}; return { sp: SPMAP[av] || 'fox', top: JKT[w.jkt] || TOP[w.top] || 'base', bot: BOT[w.bot] || 'jeans', shoe: SHOE[w.shoe] || 'white', hat: HAT[w.hat] || '', gl: EYE[w.eye] || '' }; }
+  function lookOf(av, w) { w = w || {}; return { sp: SPMAP[av] || SPX[av] || 'fox', top: JKT[w.jkt] || TOP[w.top] || 'base', bot: BOT[w.bot] || 'jeans', shoe: SHOE[w.shoe] || 'white', hat: HAT[w.hat] || '', gl: EYE[w.eye] || '' }; }
   function keyOf(l) { return [l.sp, l.top, l.bot, l.shoe, l.hat, l.gl].join('.'); }
 
   /*__HELPERS__*/
@@ -34,13 +34,15 @@
 
   // ---------- gradnja lika (isti kostur za sve zivotinje; razlikuju se glava, usi, rep, oci i boje)
   function build(l) {
-    var P = D.sp[l.sp], owl = l.sp === 'owl', M = { l: l, EY: [], LG: [], ears: [] }, W = new T.Group(), fox = new T.Group(), rig = new T.Group(); W.add(fox); fox.add(rig); M.W = W; M.fox = fox; M.rig = rig;
+    var P = D.sp[l.sp], owl = !!P.bird, M = { l: l, EY: [], LG: [], ears: [] }, W = new T.Group(), fox = new T.Group(), rig = new T.Group(); W.add(fox); fox.add(rig); M.W = W; M.fox = fox; M.rig = rig;
     var OR = mat(P.col), WH = mat(D.topc[l.top]), JN = mat(D.botc[l.bot]), CR = mat(P.cream), LM = mat(0xc8ff2e), BK = mat(0x1b1d1c);
     function sp(m, rx, ry, rz, x, y, z, par) { var g = new T.Mesh(new T.SphereGeometry(1, 24, 18), m); g.scale.set(rx, ry, rz); g.position.set(x, y, z); par.add(g); return g; }
     var V = function (x, y, z) { return new T.Vector3(x, y, z); };
     var bodyG = new T.Group(); bodyG.position.set(0, -64, 0); bodyG.scale.setScalar(1.24); rig.add(bodyG); M.body = bodyG;
     var tail = new T.Group(); tail.position.set(0, -36, -24); bodyG.add(tail); M.tail = tail;
     if (owl) { [-.5, 0, .5].forEach(function (a) { var f = sp(mat(P.dark), 7, 16, 3.5, Math.sin(a) * 9, -12, -10, tail); f.rotation.set(-.9, 0, -a); }); }
+    else if (P.tail === 'bob') { sp(mat(0xfffaf4), 11, 11, 11, 0, -8, -14, tail); }
+    else if (P.tail === 'stub') { sp(OR, 8, 8, 13, 0, -6, -16, tail).rotation.x = .5; sp(BK, 6.5, 6.5, 6, 0, -1, -27, tail); }
     else { var big = l.sp === 'fox', tl = tube([V(0, -2, -6), V(-8, -11, -30), V(-36, -15, -50), V(-62, -4, -57), V(-77, 20, -50), V(-73, 44, -38)], function (t) { return (5 + Math.sin(Math.pow(t, .75) * Math.PI) * (big ? 13 : 9)) * Math.min(1, t * 10 + .02) * Math.min(1, (1 - t) * 9 + .02); }, P.col, big ? 0xfff6ea : new T.Color(P.dark).getHex(), .72);
       tl.material.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor.rgb*.8;'); }; tail.add(tl); }
     var LL = 6;
@@ -81,7 +83,7 @@
       var up = new T.Mesh(new T.TorusGeometry(10 * k, 2.3, 8, 26, Math.PI * .8), KB); up.rotation.z = Math.PI * .1; up.position.set(0, -6, 6.5); up.visible = false; G.add(up);
       var tear = sp(new T.MeshBasicMaterial({ color: 0x8fd3ff }), 3, 4.6, 2.4, -6, -19 * k, 4, G); tear.visible = false; M.EY.push({ O: O, pu: pu, dn: dn, up: up, tear: tear, sd: sd }); });
     if (owl) { var bk = new T.Mesh(new T.ConeGeometry(8, 18, 20), mat(0xffb020)); bk.position.set(0, -29, zAt(0, 29) + 3); bk.rotation.x = Math.PI / 2 + .8; head.add(bk); }
-    else { var mz = ell(22, 15.5, 24, 0, 35, M.hm, hv, 0); mz.position.z = zAt(0, 35) - 12; head.add(mz); var nz = zAt(0, 35) + 11.2; sp(BK, 7.6, 5.4, 5, 0, -26.5, nz, head);
+    else { var mz = ell(22, 15.5, 24, 0, 35, M.hm, hv, 0); mz.position.z = zAt(0, 35) - 12; head.add(mz); var nz = zAt(0, 35) + 11.2; sp(P.nose ? mat(P.nose) : BK, 7.6, 5.4, 5, 0, -26.5, nz, head);
       var nh = new T.Mesh(new T.SphereGeometry(1.6, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6 })); nh.position.set(-2.2, -24.8, nz + 4.3); head.add(nh);
       [[-7, 60, 8, -.35, .8], [0, 64, 10, 0, 1], [7, 60, 8, .35, .8]].forEach(function (c) { var t = sp(OR, 5.2 * c[4], 12 * c[4], 5.2 * c[4], c[0], c[1] - 3, c[2], head); t.rotation.z = -c[3]; t.rotation.x = .25; }); }
     // kape i naocare
@@ -115,7 +117,7 @@
     M.fox.position.y = jy; M.gr.scale.x = 1 - jy / 140; M.gr.material.opacity = .4 - jy / 260;
   }
   // kadrovi: sredina po visini i potrebna sirina/visina u jedinicama modela
-  var FR = { full: [-28, 262, 300], head: [14, 236, 236], torso: [-102, 152, 152], legs: [-134, 134, 134], feet: [-146, 124, 124] };
+  var FR = { live: [-30, 212, 300], full: [-28, 262, 300], head: [14, 236, 236], torso: [-102, 152, 152], legs: [-134, 134, 134], feet: [-146, 124, 124] };
   function shot(M, kind, w, h, hideFloor) { var f = FR[kind] || FR.full, asp = w / h, tan = Math.tan(12 * Math.PI / 180), d = Math.max(f[2] / (2 * tan), f[1] / (2 * tan * asp));
     CAM.aspect = asp; CAM.position.set(0, f[0], d); CAM.lookAt(0, f[0], 0); CAM.updateProjectionMatrix(); var part = kind === 'torso' || kind === 'legs' || kind === 'feet'; M.gr.visible = !hideFloor && !part; M.head.visible = !part; M.W.visible = true; R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.clear(); R.render(S, CAM); M.W.visible = false; M.head.visible = true; }
   function blit(ctx, w, h, dw, dh) { ctx.clearRect(0, 0, dw, dh); ctx.drawImage(R.domElement, 0, 768 - h, w, h, 0, 0, dw, dh); }
@@ -137,7 +139,7 @@
   function tick(now) { var t = (now - t0) / 1000, alive = 0;
     for (var i = VIEWS.length - 1; i >= 0; i--) { var v = VIEWS[i]; if (!v.el.isConnected) { if (v.M) kill(v.M); VIEWS.splice(i, 1); continue; } alive++; if (!v.M || !v.vis) continue;
       var st = v.st; if (st.jump > 0) st.jump -= .022; if (!v.drag && !st.user) st.tyaw = Math.sin(t * .7 + v.ph) * .5; st.yaw += (st.tyaw - st.yaw) * .12; st.lx += ((v.drag ? 0 : v.px) - st.lx) * .1; st.ly += ((v.drag ? 0 : v.py) - st.ly) * .1; st.idle = !st.user;
-      pose(v.M, t + v.ph, st); var w = v.bw, h = v.bh; shot(v.M, 'full', w, h, false); blit(v.ctx, w, h, v.cv.width, v.cv.height); }
+      pose(v.M, t + v.ph, st); var w = v.bw, h = v.bh; shot(v.M, 'live', w, h, false); blit(v.ctx, w, h, v.cv.width, v.cv.height); }
     nextSnap(); if (alive || SNQ.length || snapBusy) root.requestAnimationFrame(tick); else running = false; }
   var IO = root.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) { VIEWS.forEach(function (v) { if (v.el === e.target) v.vis = e.isIntersecting; }); }); }) : null;
   function mount(el, l, o) { o = o || {}; var cv = doc.createElement('canvas'), dpr = Math.min(root.devicePixelRatio || 1, 2), cw = el.clientWidth || o.w || 160, ch = Math.round(cw * 1.6);

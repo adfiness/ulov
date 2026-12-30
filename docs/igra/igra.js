@@ -59,7 +59,7 @@
   function palBuild() {
     var W_ = window.ULOV_WEAR; if (!W_ || !W_.fig) return; var pf = {}, e;
     try { pf = JSON.parse(localStorage.getItem('ulov.prefs') || 'null') || {}; } catch (er) {}
-    try { e = PAL || document.createElement('div'); e.id = 'pal'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i>' + W_.fig(prof().avatar || 'lisica', pf.fig === 'z' || pf.fig === 'm' ? pf.fig : pf.gender === 'z' ? 'z' : 'm', myWear(), { w: 120 }) + '</i>'; PAL = e; } catch (er) { PAL = null; }
+    try { e = PAL || document.createElement('div'); e.id = 'pal'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i>' + W_.fig(prof().avatar || 'lisica', pf.fig === 'z' || pf.fig === 'm' ? pf.fig : pf.gender === 'z' ? 'z' : 'm', myWear(), { w: 256 }) + '</i>'; PAL = e; } catch (er) { PAL = null; }
   }
   function palPlace(b) {
     if (!PAL) return; var sg = $('s-game');
@@ -76,7 +76,12 @@
     var e = stage.querySelector('.tip.say'); if (!e) { e = document.createElement('div'); e.className = 'tip say'; stage.appendChild(e); }
     e.textContent = txt; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; clearTimeout(sayT); sayT = setTimeout(function () { e.remove(); }, ms || 1900);
   }
-  function pal(c) { if (!PAL || !PAL.firstChild) return; var i = PAL.firstChild; i.className = ''; if (REDUCED && c !== 'sad') return; void i.offsetWidth; i.className = c; }
+  function pal(c) { if (!PAL || !PAL.firstChild) return; var i = PAL.firstChild; i.className = ''; palFace(c); if (REDUCED && c !== 'sad') return; void i.offsetWidth; i.className = c; }
+  // 3D lik menja izraz uz raspolozenje (slika se pravi jednom po izrazu i pamti)
+  var palT = 0;
+  function palFace(c) { var U = window.ULOV_3D, f = PAL && PAL.querySelector('.u3f'); if (!U || !U.snap || !f) return; var ex = c === 'cheer' ? 1 : c === 'sad' ? 5 : c === 'hop' ? 2 : 0, w = {};
+    try { w = JSON.parse(f.getAttribute('data-w') || '{}'); } catch (e) {} var l = U.lookOf(f.getAttribute('data-av'), w), put = function (x) { U.snap(l, 'full', 256, x, function (url) { f.style.backgroundImage = 'url(' + url + ')'; }); };
+    put(ex); clearTimeout(palT); if (ex && ex !== 5) palT = setTimeout(function () { put(0); }, 1900); }
   function setZone(n) { var z = ZONES[zoneOf(n)]; document.documentElement.style.setProperty('--zc', z[1]); return z; }
   function zoneOf(n) { return Math.min(ZONES.length - 1, Math.floor((n - 1) / 10)); }
   // niz pobeda: nivoi predjeni zaredom iz prvog pokusaja; od 3 nivo pocinje sa strelom, od 5 sa strelom i bombom
@@ -546,6 +551,14 @@
   function logoArrow(x, y, s, col, q) { q = q || cx; q.strokeStyle = col; q.lineWidth = s * 0.14; q.lineCap = 'butt'; q.lineJoin = 'miter'; q.beginPath(); q.moveTo(x + s * 0.26, y + s * 0.26); q.lineTo(x + s * 0.68, y + s * 0.68); q.moveTo(x + s * 0.73, y + s * 0.30); q.lineTo(x + s * 0.73, y + s * 0.73); q.lineTo(x + s * 0.30, y + s * 0.73); q.stroke(); }
   // figure su predmeti: debljina dole, okvir, lice sa prelivom, sjaj u uglu; crtaju se jednom po vrsti i velicini
   var SPR = {}, EDGE = 0.085;
+  // glave na tabli su slike 3D likova (prave se jednom i pamte); dok ne stignu, crtaju se stare
+  (function () { var U = window.ULOV_3D; if (!U || !U.snap) return;
+    KINDS.forEach(function (K_, i) { var l = U.lookOf(K_.id, {}), old = K_.img, big = new Image(); K_.img = big;   // ikonica cilja ceka novu sliku; ako 3D ne proradi, vraca se stara
+      setTimeout(function () { if (!big.src) big.src = old.src; }, 6000);
+      var set = function (ex, slot, also) { var sync = true; try { U.snap(l, 'head', 96, ex, function (url) { var im = new Image(); if (sync) K_[slot] = im;
+        im.onload = function () { K_[slot] = im; for (var k in SPR) if (k.indexOf(i + '_') === 0) delete SPR[k]; if (also) also(im); }; im.src = url; }); } catch (e) {} sync = false; };
+      set(0, 'fg', function (im) { var c = document.createElement('canvas'); c.width = c.height = 192; var x = c.getContext('2d'); x.fillStyle = K_.bg; x.fillRect(0, 0, 192, 192); x.drawImage(im, 0, 0, 192, 192); big.src = c.toDataURL(); });
+      set(2, 'blink'); }); })();
   function shade(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); }; return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; }
   function mk(px) { var c = document.createElement('canvas'); c.width = c.height = px; return c; }
   function body(x, px, bg) {
@@ -938,7 +951,7 @@
       if (gate && !(SAVE.chest && SAVE.chest[i]) && i !== SAVE.lvl) { var gf = document.createElement('div'); gf.className = 'gift' + (cls === 'lock' ? ' lock' : ''); gf.style.left = p.x + 'px'; gf.style.top = y + 'px'; gf.style.color = ZONES[zoneOf(i)][1]; gf.innerHTML = CHESTSVG; if (zoneOf(i) === zoneOf(SAVE.lvl) && cls === 'lock') b.innerHTML += '<i>JOŠ ' + (i - SAVE.lvl + 1) + '</i>'; if (zoneOf(i) === zoneOf(SAVE.lvl)) gf.className += ' near'; inn.appendChild(gf); }
     }
     // avatar stoji iznad trenutnog nivoa; posle pobede skoci sa prethodnog
-    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; if (WR) me.innerHTML = avSvg(prof().avatar, myWear()); else me.appendChild(mc); if (SAVE.ws) { var wb = document.createElement('b'); wb.className = 'wsb'; wb.textContent = SAVE.ws; me.appendChild(wb); } me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - 56) + 'px';
+    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; var m3 = WR && WR.fig && window.ULOV_3D; if (m3) { me.className = 'me me3'; me.innerHTML = WR.fig(prof().avatar || 'lisica', 'm', myWear(), { w: 96, still: 0 }); } else if (WR) me.innerHTML = avSvg(prof().avatar, myWear()); else me.appendChild(mc); if (SAVE.ws) { var wb = document.createElement('b'); wb.className = 'wsb'; wb.textContent = SAVE.ws; me.appendChild(wb); } me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - (m3 ? 84 : 56)) + 'px';
     var mi = IMGS[prof().avatar] || IMGS.lisica, md = function () { mc.getContext('2d').drawImage(mi, 0, 0, 80, 80); }; if (mi.complete && mi.naturalWidth) md(); else mi.addEventListener('load', md); inn.appendChild(me);
     if (jump && me.animate) {
       var pp = pts[SAVE.lvl - 2], dx = pp[0] - cp[0], dy = pp[1] - cp[1], T = function (x, y, s) { return 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)' + (s || ''); };

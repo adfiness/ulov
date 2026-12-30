@@ -124,6 +124,10 @@ a{color:inherit;text-decoration:none}
 #stage.pal .tip:before{content:"";position:absolute;right:100%;bottom:14px;border:7px solid transparent;border-right-color:#f4f4f0;border-left:0}
 #s-game>#pal.wide{position:relative;left:auto;grid-area:x;align-self:stretch;min-height:0;margin:14px 0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(180deg,rgba(29,30,37,0),var(--panel) 85%);border-bottom:4px solid var(--zc)}
 #pal.wide i{height:min(92%,420px)}#pal.wide svg{filter:none}
+#pal .u3f{display:block !important;width:auto !important;max-width:none !important;height:100%;aspect-ratio:5/8;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
+#s-game>#pal.wide{background:radial-gradient(64% 42% at 50% 56%,rgba(255,255,255,.1),rgba(255,255,255,0) 72%),linear-gradient(180deg,rgba(29,30,37,0),var(--panel) 85%)}
+#pal.wide::before{content:"";position:absolute;left:14%;right:14%;bottom:6%;height:9%;border-radius:50%;box-shadow:0 0 0 2px var(--zc);opacity:.55}
+#pal.wide i{position:relative;height:min(94%,460px)}#pal.wide .u3f{filter:none}
 @media (prefers-reduced-motion:reduce){#pal i,#pal i.in,#pal i.hop,#pal i.cheer{animation:none}}
 #sub .s-lv b{color:#ff4d6d}#sub .s-ws b{color:var(--lime)}#sub u{text-decoration:none;display:none}#sub .s-ws.z{display:none}
 @media (min-width:980px) and (min-height:560px){#s-game>#sub span{order:1}#s-game>#sub .s-lv{order:3}#s-game>#sub .s-ws,#s-game>#sub .s-ws.z{order:4;display:block}#s-game>#sub span:last-child{order:2}#sub u{display:inline}}
@@ -362,6 +366,7 @@ body:before{height:100lvh;bottom:auto}
 .me{width:40px;height:40px;margin:0 0 0 -20px;border:0;box-shadow:none;animation:mebob 1.4s ease-in-out infinite}
 .me canvas{display:block;width:100%;height:100%;border:3px solid #f4f4f0;box-shadow:3px 4px 0 rgba(0,0,0,.6)}
 .me:after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top:8px solid #f4f4f0;border-bottom:0}
+.me.me3{width:60px;height:96px;margin:0 0 0 -30px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.4))}.me.me3:after{display:none}.me.me3 .fig{display:block !important;width:60px !important;height:96px}
 .zlw{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:1}
 .zl{position:absolute}.zlw:not(.live) .zl{animation-play-state:paused !important}
 .zl svg{display:block;width:100%;height:100%}

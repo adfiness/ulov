@@ -53,6 +53,13 @@ Najviše tri živa prikaza u isto vreme.
 4. Podići oznaku `VER` u motoru i verziju keša u `docs/sw.js`.
 5. Provera pre objave: šest uglova, svih šest izraza, skok, svih 16 komada odeće, i ekrani portala na 360, 390, 820 i 1440.
 
+## 5a. Stanje vrsta
+
+| Vrsta | Ceo lik u portalu | Glava na tabli igre |
+|---|---|---|
+| Lisica, vuk, sova | da | da |
+| Zec, ris, soko | ne još (telo i odeća rade, čeka pregled izgleda) | da |
+
 ## 6. Poznata ograničenja
 
 - Iz čistog profila ruka uz telo izgleda kao loptica na boku.
