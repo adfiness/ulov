@@ -369,7 +369,7 @@
       t.dying = performance.now() + dl; G.dying.push(t); G.g[p[0]][p[1]] = null; n++;
       burst(p[1], p[0], t.sp === 4 || !KINDS[t.t] ? LIME : KINDS[t.t].bg, t.to ? 4 : 7 + Math.min(5, (G.cascade || 1) - 1), dl);
     });
-    if (makeAt) { var m = at(makeAt.r, makeAt.c); if (m) { m.sp = makeAt.sp; if (makeAt.sp === 4) m.t = -1; bornFx(m); SFX.make(makeAt.sp); G.floats.push({ x: m.c, y: m.r - 0.62, t: performance.now() + 90, txt: makeAt.sp === 4 ? 'ULOV!' : makeAt.sp === 3 ? 'BOMBA!' : 'STRELA!', col: LIME, sz: 0.44 }); } }
+    if (makeAt) { var m = at(makeAt.r, makeAt.c); if (m) { m.sp = makeAt.sp; if (makeAt.sp === 4) m.t = -1; bornFx(m); SFX.make(makeAt.sp); G.floats.push({ x: m.c, y: m.r - 0.62, t: performance.now() + 240, txt: makeAt.sp === 4 ? 'ULOV!' : makeAt.sp === 3 ? 'BOMBA!' : 'STRELA!', col: LIME, sz: 0.44 }); } }
     return n;
   }
   function goalHit(k, t, n) { G.goals.forEach(function (g) { if (g.k === k && (k !== 't' || g.t === t) && g.left > 0) g.left = Math.max(0, g.left - n); }); }
@@ -708,6 +708,7 @@
     // inje preko figure na zaledjenom polju
     cx.fillStyle = 'rgba(223,244,255,.82)';
     for (key in G.ice) { ic = key.split('_'); var ix = ox + ic[1] * cs, iy = oy + ic[0] * cs, iz = cs * (G.ice[key] > 1 ? 0.3 : 0.2); cx.beginPath(); cx.moveTo(ix, iy); cx.lineTo(ix + iz, iy); cx.lineTo(ix, iy + iz); cx.moveTo(ix + cs, iy); cx.lineTo(ix + cs - iz, iy); cx.lineTo(ix + cs, iy + iz); cx.moveTo(ix, iy + cs); cx.lineTo(ix + iz, iy + cs); cx.lineTo(ix, iy + cs - iz); cx.moveTo(ix + cs, iy + cs); cx.lineTo(ix + cs - iz, iy + cs); cx.lineTo(ix + cs, iy + cs - iz); cx.fill(); }
+    if (G.hammer && !G.busy) { var ha = 0.35 + 0.3 * Math.sin(now / 160); cx.strokeStyle = 'rgba(200,255,46,' + ha.toFixed(2) + ')'; cx.lineWidth = 4; cx.strokeRect(ox + 2, oy + 2, bw - 4, bh - 4); cx.fillStyle = 'rgba(200,255,46,' + (ha * 0.12).toFixed(3) + ')'; cx.fillRect(ox, oy, bw, bh); }
     // izabrana figura (uvecana pod prstom) i predlog poteza
     if (G.sel) { var st = G.sel; cx.strokeStyle = 'rgba(244,244,240,.9)'; cx.lineWidth = 3; cx.strokeRect(ox + st.c * cs + 1.5, oy + st.r * cs + 1.5, cs - 3, cs - 3); drawTile(st, now, true); }
     if (!G.busy && !G.over && !G.sel && now - G.hintT > 5000) { if (!G.hint) G.hint = findMove(); if (G.hint) { var al = 0.4 + 0.4 * Math.sin(now / 170); cx.strokeStyle = 'rgba(200,255,46,' + al.toFixed(2) + ')'; cx.lineWidth = 3; G.hint.forEach(function (h) { cx.strokeRect(ox + h.c * cs + 2, oy + h.r * cs + 2, cs - 4, cs - 4); });
@@ -840,7 +841,7 @@
     var def = levelDef(n), hasIce = def.goals.some(function (g) { return g.k === 'ice'; }), hasBox = def.goals.some(function (g) { return g.k === 'box'; }), hasLock = Object.keys(def.locks).length > 0;
     var zi = zoneOf(n), bestSt = SAVE.stars[n] || 0, ms = '', ws = SAVE.ws || 0; setZone(n);
     if (bestSt) { ms = '<div class="ms" aria-hidden="true">'; for (var si = 0; si < 3; si++) ms += '<i class="' + (si < bestSt ? 'on' : '') + '"></i>'; ms += '</div>'; }
-    card('<div class="kick">ZONA ' + (zi + 1) + ' · ' + ZONES[zi][0] + '</div><div class="lvb' + (def.hard ? ' hard' : '') + '"><small>NIVO</small><b>' + n + '</b></div>' + (def.hard ? '<div class="hardb">TEŽAK NIVO</div>' : '') + ms + (finished() ? '<p class="zpl">LOV NA ZVEZDICE · ' + starSum() + ' / ' + MAXLVL * 3 + '</p>' : '') + '<p class="dsc">' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
+    card('<div class="kick">ZONA ' + (zi + 1) + ' · ' + ZONES[zi][0] + '</div><div class="lvb' + (def.hard ? ' hard' : '') + '"><small>NIVO</small><b>' + n + '</b></div>' + (def.hard ? '<div class="hardb">TEŽAK NIVO</div>' : n % 10 === 0 && !(SAVE.chest && SAVE.chest[n]) ? '<div class="hardb gate">KRAJ ZONE · NAGRADA ČEKA</div>' : '') + ms + (finished() ? '<p class="zpl">LOV NA ZVEZDICE · ' + starSum() + ' / ' + MAXLVL * 3 + '</p>' : '') + '<p class="dsc">' + (hasBox ? 'Razbij kutije: spoji tri iste tik pored kutije.' : hasIce ? 'Razbij led spajanjem figura na zaleđenim poljima.' : 'Skupi tražene životinje spajanjem tri ili više istih.') + (hasLock ? ' Figure pod lancem se ne pomeraju dok ih ne spojiš u nizu.' : '') + '</p>' + goalsHtml(def) +
       '<p class="mvl"><b>' + def.moves + '</b> poteza</p>' + (ws ? '<p class="wsl">' + wsPips(ws) + '<b>NIZ POBEDA ' + ws + '</b><span>' + wsText(ws) + '</span></p>' : '') + '<div class="acts"><button class="cta" data-a="go" data-n="' + n + '">KRENI</button><button class="btn" data-a="map">MAPA</button></div>');
     fillGoals(def);
   }
@@ -888,7 +889,7 @@
   function lose() {
     SFX.lose(); buzz(40);
     var left = G.goals.filter(function (g) { return g.left > 0; }).length, B = bst(), n = G.def.n, g0 = G, miss = 0; G.goals.forEach(function (g) { miss += g.left; });
-    setTimeout(function () { if (G !== g0) return; card('<div class="kick">NIVO ' + n + '</div><h2>POBEGLO</h2>' + (miss <= 3 ? '<p class="near">FALILO JE SAMO ' + miss + '</p>' : '') + (SAVE.ws ? '<p class="wsw">NIZ POBEDA ' + SAVE.ws + (B.m > 0 ? ' · +5 POTEZA GA ČUVA' : ' SE PREKIDA') + '</p>' : '') + '<div class="glist" id="gl"></div><p>Ostalo je bez poteza, a ' + (left === 1 ? 'jedan cilj nije ispunjen' : 'ciljevi nisu ispunjeni') + '.' + (B.m > 0 ? ' Možeš da nastaviš sa pet dodatnih poteza.' : '') + '</p><div class="acts">' + (B.m > 0 ? '<button class="cta" data-a="more">+5 POTEZA · IMAŠ ' + B.m + '</button>' : '') + '<button class="' + (B.m > 0 ? 'btn' : 'cta') + '" data-a="again" data-n="' + n + '">PROBAJ PONOVO · −1 ŽIVOT</button><button class="btn" data-a="quit">MAPA · −1 ŽIVOT</button></div>', 'warn');
+    setTimeout(function () { if (G !== g0) return; card('<div class="kick">NIVO ' + n + '</div><h2>POBEGLO</h2>' + heartsHtml(lives().n, 'lose') + (miss <= 3 ? '<p class="near">FALILO JE SAMO ' + miss + '</p>' : '') + (SAVE.ws ? '<p class="wsw">NIZ POBEDA ' + SAVE.ws + (B.m > 0 ? ' · +5 POTEZA GA ČUVA' : ' SE PREKIDA') + '</p>' : '') + '<div class="glist" id="gl"></div><p>Ostalo je bez poteza, a ' + (left === 1 ? 'jedan cilj nije ispunjen' : 'ciljevi nisu ispunjeni') + '.' + (B.m > 0 ? ' Možeš da nastaviš sa pet dodatnih poteza.' : '') + '</p><div class="acts">' + (B.m > 0 ? '<button class="cta" data-a="more">+5 POTEZA · IMAŠ ' + B.m + '</button>' : '') + '<button class="' + (B.m > 0 ? 'btn' : 'cta') + '" data-a="again" data-n="' + n + '">PROBAJ PONOVO · −1 ŽIVOT</button><button class="btn" data-a="quit">MAPA · −1 ŽIVOT</button></div>', 'warn');
       // sta je ostalo do cilja
       var gl = $('gl'); G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal' + (g.left === 0 ? ' ok' : ''); d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); b.textContent = g.left === 0 ? '✓' : g.left; d.appendChild(b); gl.appendChild(d); }); }, 350);
   }
@@ -1016,6 +1017,7 @@
   $('b-shf').addEventListener('click', async function () { var B = bst(); if (!G || G.busy || G.over || B.s < 1) return; audio(); B.s--; persist(); G.hammer = false; paintBst(); G.busy = true; var g0 = G; await shuffle(); if (G !== g0) return; await resolve(null); if (G !== g0) return; await finishTurn(); if (G === g0) G.busy = false; });
   async function hammerAt(r, c) {
     var t = at(r, c); if (!t) return; var B = bst(); B.h--; persist(); G.hammer = false; paintBst(); G.busy = true; G.hint = null; G.hintT = performance.now(); var g0 = G;
+    t.s = 1.3; fx({ k: 'ring', x: c + 0.5, y: r + 0.5, col: '#ffffff', r0: 1.3, r1: 0.45, w: 0.16, dur: 150 }); SFX.charge(); await wait(140); if (G !== g0) return; G.shake = 8; fx({ k: 'rays', x: c + 0.5, y: r + 0.5, col: LIME, dur: 380 });
     await fire([[r, c]]); if (G !== g0) return; await resolve(null); if (G !== g0) return; await finishTurn(); if (G !== g0) return; G.busy = false;
   }
   setInterval(function () { if ($('s-map').classList.contains('on')) paintLives(); }, 1000);
