@@ -438,7 +438,7 @@
       var cells = [];
       if (a.sp === 4 || b.sp === 4) {
         var col = a.sp === 4 ? a : b, oth = a.sp === 4 ? b : a;
-        if (oth.sp === 4) { for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) cells.push([r, c, 1]); }
+        if (oth.sp === 4) { for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) cells.push([r, c, 1]); praise('ČOPOR!'); }
         else {
           var same = allOf(oth.t);
           // ULOV sa strelom ili bombom: sve figure te vrste postaju takve posebne figure i odmah se aktiviraju
@@ -625,7 +625,7 @@
       if (now >= t.dying) { k = Math.min(1, (now - t.dying) / DIE); if (k < 0.3) { q = k / 0.3; s = 1 + 0.18 * q; fl = q; } else { q = (k - 0.3) / 0.7; s = 1.18 * (1 - q * q); a = 1 - q * q * q; fl = 1 - q; } if (t.to) { q = k * k; px += (t.to.c - px) * q; py += (t.to.r - py) * q; } }
     } else if (!REDUCED) {
       if (t.y < t.r - 0.001 && t.vy > 0.06) { sqy = 1 + Math.min(0.14, t.vy * 0.26); sqx = 1 - (sqy - 1) * 0.7; }
-      else if (t.land) { k = (now - t.land) / 380; if (k >= 1) t.land = 0; else { sqy = 1 - 0.2 * t.lv * Math.exp(-4.2 * k) * Math.cos(k * 12.5); sqx = 1 + (1 - sqy) * 0.6; py -= 0.07 * t.lv * Math.sin(Math.min(1, k * 1.7) * 3.1416); } }
+      else if (t.land) { k = (now - t.land) / 380; if (k >= 1) t.land = 0; else { sqy = 1 - 0.15 * t.lv * Math.exp(-4.2 * k) * Math.cos(k * 12.5); sqx = 1 + (1 - sqy) * 0.6; py -= 0.07 * t.lv * Math.sin(Math.min(1, k * 1.7) * 3.1416); } }
       else if (s === 1 && !lift) s = 1 + 0.012 * Math.sin(now / 560 + t.id * 1.7);
       if (t.wob) { k = (now - t.wob) / 340; if (k >= 1) t.wob = 0; else if (k > 0) px += Math.sin(k * 18.85) * (1 - k) * 0.09; }
       if (t.kt) { k = (now - t.kt) / 380; if (k >= 1) t.kt = 0; else if (k > 0) { q = Math.sin(k * 3.1416) * (1 - k * 0.5); px += t.kx * q; py += t.ky * q; } }
@@ -912,7 +912,7 @@
       bg.innerHTML = zoneArt(zi, w, zh, z[1], rng(zi * 97 + 11)); inn.appendChild(bg); zTops.push([last ? 0 : top, zh]);
       inn.appendChild(zoneLife(zi, last ? 0 : top, zh, w, z[1], rng(zi * 31 + 5), pathX));
       // naziv zone stoji ceo unutar svoje zone, tik iznad njene donje granice, na strani suprotnoj od prvog cvora
-      var lb = document.createElement('div'); lb.className = 'zone' + (mapXY(zi * 10 + 1, w).x < w / 2 ? ' r' : ''); lb.style.top = (top + 10 * step - 92) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (doneN >= zi * 10 + 10 ? '<i>OSVOJENA</i>' : doneN >= zi * 10 ? '<i>' + (doneN - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
+      var lb = document.createElement('div'); lb.className = 'zone' + (mapXY(zi * 10 + 1, w).x < w / 2 ? ' r' : ''); lb.style.top = (top + 10 * step - 92 - (zi > 0 && SAVE.lvl === zi * 10 && (mapXY(zi * 10, w).x < w / 2) === (mapXY(zi * 10 + 1, w).x >= w / 2) ? 30 : 0)) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (doneN >= zi * 10 + 10 ? '<i>OSVOJENA</i>' : doneN >= zi * 10 ? '<i>' + (doneN - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
     });
     var pts = [], jump = !REDUCED && meAt < SAVE.lvl && SAVE.lvl > 1 && !!SAVE.stars[SAVE.lvl - 1], curB = null;
     for (var i = 1; i <= n; i++) {
@@ -924,10 +924,10 @@
       else { b.innerHTML = i + '<i>' + (st ? '<u class="on"></u><u class="' + (st > 1 ? 'on' : '') + '"></u><u class="' + (st > 2 ? 'on' : '') + '"></u>' : gate ? '+' + CHEST : '') + '</i>'; b.setAttribute('data-a', 'intro'); b.setAttribute('data-n', i); b.setAttribute('aria-label', 'Nivo ' + i + (st ? ', zvezdica: ' + st : '')); }
       inn.appendChild(b);
       // kraj zone: kovceg sa nagradom ceka iznad cvora dok se zona ne osvoji
-      if (gate && !(SAVE.chest && SAVE.chest[i]) && i !== SAVE.lvl) { var gf = document.createElement('div'); gf.className = 'gift' + (cls === 'lock' ? ' lock' : ''); gf.style.left = p.x + 'px'; gf.style.top = y + 'px'; gf.style.color = ZONES[zoneOf(i)][1]; gf.innerHTML = CHESTSVG + (zoneOf(i) === zoneOf(SAVE.lvl) && cls === 'lock' ? '<b>JOŠ ' + (i - SAVE.lvl + 1) + '</b>' : ''); if (zoneOf(i) === zoneOf(SAVE.lvl)) gf.className += ' near'; inn.appendChild(gf); }
+      if (gate && !(SAVE.chest && SAVE.chest[i]) && i !== SAVE.lvl) { var gf = document.createElement('div'); gf.className = 'gift' + (cls === 'lock' ? ' lock' : ''); gf.style.left = p.x + 'px'; gf.style.top = y + 'px'; gf.style.color = ZONES[zoneOf(i)][1]; gf.innerHTML = CHESTSVG; if (zoneOf(i) === zoneOf(SAVE.lvl) && cls === 'lock') b.innerHTML += '<i>JOŠ ' + (i - SAVE.lvl + 1) + '</i>'; if (zoneOf(i) === zoneOf(SAVE.lvl)) gf.className += ' near'; inn.appendChild(gf); }
     }
     // avatar stoji iznad trenutnog nivoa; posle pobede skoci sa prethodnog
-    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; if (WR) me.innerHTML = avSvg(prof().avatar, myWear()); else me.appendChild(mc); if (SAVE.ws) { var wb = document.createElement('b'); wb.className = 'wsb'; wb.textContent = 'NIZ ' + SAVE.ws; me.appendChild(wb); } me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - 56) + 'px';
+    var cp = pts[SAVE.lvl - 1], half = curB ? curB.offsetWidth / 2 : 32, me = document.createElement('div'), mc = document.createElement('canvas'); me.className = 'me'; mc.width = mc.height = 80; if (WR) me.innerHTML = avSvg(prof().avatar, myWear()); else me.appendChild(mc); if (SAVE.ws) { var wb = document.createElement('b'); wb.className = 'wsb'; wb.textContent = SAVE.ws; me.appendChild(wb); } me.style.left = cp[0] + 'px'; me.style.top = (cp[1] - half - 56) + 'px';
     var mi = IMGS[prof().avatar] || IMGS.lisica, md = function () { mc.getContext('2d').drawImage(mi, 0, 0, 80, 80); }; if (mi.complete && mi.naturalWidth) md(); else mi.addEventListener('load', md); inn.appendChild(me);
     if (jump && me.animate) {
       var pp = pts[SAVE.lvl - 2], dx = pp[0] - cp[0], dy = pp[1] - cp[1], T = function (x, y, s) { return 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)' + (s || ''); };
