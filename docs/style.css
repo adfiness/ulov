@@ -1219,3 +1219,19 @@ a.tt{color:var(--ink)}
 .balc.askc{margin:0 0 12px;align-items:center}.askc .askb{margin-right:10px}.askc .bali span{font:600 13px var(--body);color:var(--mute)}
 @media (min-width:1200px){.balc.askc{margin-bottom:24px}}
 @media (max-width:1199px){.bal.hasq .balc{display:none}.bal.hasq{margin-top:-6px}}
+/* noc-portal (krug 8): nista isecen tekst, isti raspored i iste visine */
+.bch{white-space:normal}
+@media (min-width:1200px){.bza{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}.bch{white-space:normal;min-height:48px;line-height:1.25}.dq3{width:38%}}
+.askc .bali b{overflow-wrap:anywhere}
+.balc>i{min-width:58px;text-align:center}
+.jrow{align-items:center}
+.jt{flex-direction:row;align-items:baseline;gap:8px}.jt i{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.jlist{display:grid;grid-auto-rows:1fr}.jlist .row{min-height:60px}
+@media (min-width:1200px){.cols.jr .jlist{flex:1 0 auto}}
+.ghn.cur b{animation-name:ghp2}@keyframes ghp2{50%{transform:scale(.93)}}
+.ghn.cur{padding:0}.ghpath{padding:5px 5px 0}
+.btn.wshare.on{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+.cat b{line-height:1.3;padding-top:1px}
+.card .nm{-webkit-line-clamp:3;height:51px}.rail .nm{-webkit-line-clamp:3;height:42px}
+@media (min-width:1200px){.card .nm{height:55px}.rail .nm{height:50px}}
+.sk .nm{height:14px}
