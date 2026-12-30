@@ -1044,6 +1044,7 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .dqrow .dqc{width:18px;height:18px}.dqrow.done>.dqc::after{left:5px;top:1px;width:5px;height:10px}
 .dqrow.done>div{color:var(--mute)}
 .pill.off{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
+.pill.dn{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
 .dqsum{min-height:60px}.dqsum b{font:400 24px/1 var(--disp);flex:none}
 .dqsum.on{background-color:#20241a}
 .ghs #dqb>.grp:first-child{margin-top:16px}
@@ -1289,3 +1290,8 @@ img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canva
 .dqf{height:44px}@media (min-width:1200px){.dqf{height:48px}}
 
 a.obc{display:block;color:inherit}
+
+/* artikal na racunaru: slicni artikli idu ispod, preko cele sirine */
+.item .simwide{padding:0 16px 16px}
+@media (min-width:700px){.item .simwide{padding:0 28px 20px}}
+@media (min-width:1200px){.item .simwide{grid-column:1/-1;margin-top:8px;padding:0}.item .simwide .grid.sim{grid-template-columns:repeat(4,minmax(0,1fr))}.item .simwide .simall{max-width:520px;margin-left:auto;margin-right:auto}}
