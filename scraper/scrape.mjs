@@ -120,12 +120,11 @@ async function finish(ctx, id, store, res) {
   const counts = {};
   for (const p of profiles) {
     const list = res.items.filter((i) => i.profile === p);
-    const sc = list.map((i) => i.score).sort((x, y) => y - x);
-    const thr = Math.max(CFG.ulovMinScore, sc[Math.max(0, Math.ceil(sc.length * CFG.ulovTopShare) - 1)] ?? 100);
+    // dobar ulov je isto pravilo za sve radnje: popust od bar ulovMinOff % i ocena od bar ulovMinScore
     for (const it of list) {
       const h = history[it.id];
       h.min = Math.min(h.min, it.price); h.max = Math.max(h.max, it.price);
-      it.ulov = it.score >= thr;
+      it.ulov = (it.off || 0) >= CFG.ulovMinOff && it.score >= CFG.ulovMinScore;
     }
     list.sort((a, b) => b.score - a.score);
     counts[p] = list.length;
