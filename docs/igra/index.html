@@ -34,7 +34,12 @@ a{color:inherit;text-decoration:none}
 .stats>div{background:var(--panel);padding:9px 12px;min-width:0}
 .stats small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats b{display:block;font-family:var(--disp);font-weight:400;font-size:26px;line-height:1.15;white-space:nowrap}
-.stats .hi{background:var(--lime);color:var(--bg)}.stats .hi small{color:var(--bg);opacity:.72}
+.stats .hi{background:var(--lime);color:var(--bg)}
+.stcw{position:relative}.stcb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}.stcb u{display:block;height:100%;width:0;background:var(--lime);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.stcw em{position:absolute;right:8px;bottom:9px;font:700 9px/1.2 Montserrat,system-ui,sans-serif;font-style:normal;letter-spacing:.06em;color:var(--mute);text-align:right;max-width:52%}
+.stcx{width:84px;margin:8px auto 6px;color:var(--lime);filter:drop-shadow(0 5px 0 rgba(0,0,0,.4));animation:scx .7s cubic-bezier(.2,1.6,.3,1) both}.stcx svg{display:block;width:100%;height:auto}.stcx .cb,.stcx .cl{fill:currentColor;stroke:#0b0b0c;stroke-width:2}.stcx .ck{fill:#0b0b0c}.stcx .cs{stroke:#0b0b0c;stroke-width:2;fill:none}
+@keyframes scx{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.stcr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.stcr span{background:rgba(0,0,0,.3);padding:8px 4px;font:700 10px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.06em;color:var(--mute)}.stcr b{display:block;font:400 24px/1.1 Anton,Impact,sans-serif;color:var(--lime)}.stats .hi small{color:var(--bg);opacity:.72}
 /* mapa */
 #mapwrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;background:#0f0f11;border:1px solid var(--line)}
 #mapin{position:relative;width:100%}
@@ -86,6 +91,8 @@ a{color:inherit;text-decoration:none}
 .ptsl{font-size:13px;font-weight:600;color:#f4f4f0 !important}.ptsl b{display:inline-block;margin-right:6px;padding:2px 7px;font:400 16px/1.2 Anton,Impact,sans-serif;letter-spacing:.04em;background:#c8ff2e;color:#0b0b0c}
 @media (max-height:700px){.card:has(.chest) .rv:not(.ptsl),.card:has(.chest) .loot{display:none}.card:has(.chest) .stars{transform:scale(.8);margin-top:-8px;margin-bottom:-8px}}
 #card{max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain}
+#card{position:relative}.cmas{position:absolute;left:8px;top:8px;width:66px;height:66px;line-height:0;pointer-events:none;animation:cmin .5s .3s cubic-bezier(.2,1.5,.3,1) both}.cmas img{display:block;width:100%;height:100%}.cmas.sad{filter:saturate(.8)}
+@keyframes cmin{from{transform:translateY(14px) scale(.6);opacity:0}}@media (prefers-reduced-motion:reduce){.cmas{animation:none}}
 /* ---------- "sok": zraci iza table, sjaj ivica, prsten udara, bljesak, iskre, brojac niza ---------- */
 @media (max-width:699px){#s-game{padding-left:8px;padding-right:8px}}
 #jx-rays{position:absolute;left:50%;top:50%;width:min(150vmax,1300px);height:min(150vmax,1300px);margin:calc(min(150vmax,1300px) / -2);z-index:0;pointer-events:none;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--zc,#c8ff2e) 26%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 78%);mask:radial-gradient(closest-side,transparent 12%,#000 34%,transparent 78%);opacity:0;animation:jxrot 22s linear infinite;will-change:transform,opacity}
@@ -124,9 +131,9 @@ a{color:inherit;text-decoration:none}
 #stage.pal .tip:before{content:"";position:absolute;right:100%;bottom:14px;border:7px solid transparent;border-right-color:#f4f4f0;border-left:0}
 #s-game>#pal.wide{position:relative;left:auto;grid-area:x;align-self:stretch;min-height:0;margin:14px 0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(180deg,rgba(29,30,37,0),var(--panel) 85%);border-bottom:4px solid var(--zc)}
 #pal.wide i{height:min(92%,420px)}#pal.wide svg{filter:none}
-#pal .u3f{display:block !important;width:auto !important;max-width:none !important;height:100%;aspect-ratio:5/8;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
+#pal .u3f{position:relative;display:block !important;width:auto !important;max-width:none !important;height:100%;aspect-ratio:5/8}#pal .u3f img.pf{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}#pal .u3f img.pf.on{opacity:1}
 #s-game>#pal.wide{background:radial-gradient(64% 42% at 50% 56%,rgba(255,255,255,.1),rgba(255,255,255,0) 72%),linear-gradient(180deg,rgba(29,30,37,0),var(--panel) 85%)}
-#pal.wide::before{content:"";position:absolute;left:14%;right:14%;bottom:6%;height:9%;border-radius:50%;box-shadow:0 0 0 2px var(--zc);opacity:.55}
+#pal.wide::before{content:"";position:absolute;left:14%;right:14%;bottom:11%;height:9%;border-radius:50%;box-shadow:0 0 0 2px var(--zc);opacity:.55}
 #pal.wide i{position:relative;height:min(94%,460px)}#pal.wide .u3f{filter:none}
 @media (prefers-reduced-motion:reduce){#pal i,#pal i.in,#pal i.hop,#pal i.cheer{animation:none}}
 #sub .s-lv b{color:#ff4d6d}#sub .s-ws b{color:var(--lime)}#sub u{text-decoration:none;display:none}#sub .s-ws.z{display:none}
@@ -370,7 +377,7 @@ body:before{height:100lvh;bottom:auto}
 .zlw{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none;z-index:1}
 .zl{position:absolute}.zlw:not(.live) .zl{animation-play-state:paused !important}
 .zl svg{display:block;width:100%;height:100%}
-.zl.tree{transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+.zl.tree{transform-origin:50% 100%;animation:sway 4.6s ease-in-out infinite alternate}.zl.p3{filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .zl.ff{width:5px;height:5px;opacity:0;animation:ffm 9s ease-in-out infinite}@keyframes ffm{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}50%{transform:translate(26px,-34px);opacity:.25}75%{opacity:.9}100%{transform:translate(-18px,-72px);opacity:0}}
 .zl.cloud{height:18px;background:rgba(244,244,240,.17);animation:cloud 34s ease-in-out infinite alternate}.zl.cloud:before{content:"";position:absolute;left:18%;right:26%;top:-12px;height:12px;background:inherit}@keyframes cloud{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
 .zl.snow{width:4px;height:4px;background:#f4f4f0;opacity:0;animation:snow 7s linear infinite}@keyframes snow{0%{transform:translate(0,-20px);opacity:0}10%{opacity:.8}90%{opacity:.8}100%{transform:translate(24px,240px);opacity:0}}
@@ -397,7 +404,7 @@ body:before{height:100lvh;bottom:auto}
 <main>
 <section class="scr on" id="s-map">
   <div class="bar"><a class="ic" href="../#game" aria-label="Nazad u ULOV"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>ČOPOR</h1><div id="lives" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg><b id="lv-n">5</b><small id="lv-t"></small></div><button class="ic" id="snd" aria-label="Zvuk"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="sndw" d="M16 9c1.5 1.5 1.5 4.500 0 6M18.500 6.500c3 3 3 8 0 11"/></svg></button></div>
-  <div class="stats"><div class="hi"><small>BODOVI</small><b id="st-total">0</b></div><div><small>ZVEZDICE</small><b id="st-stars">0</b></div><div><small>NIVO</small><b id="st-lvl">1</b></div></div>
+  <div class="stats"><div class="hi"><small>BODOVI</small><b id="st-total">0</b></div><div class="stcw"><small>ZVEZDICE</small><b id="st-stars">0</b><i class="stcb" aria-hidden="true"><u id="sc-bar"></u></i><em id="sc-lab"></em></div><div><small>NIVO</small><b id="st-lvl">1</b></div></div>
   <div id="zinfo"><small id="zi-k">ZONA 1</small><b id="zi-n">ŠUMARAK</b><div class="zbar"><i id="zi-p"></i></div><p id="zi-t"></p><div id="zlist"></div></div>
   <div id="mapwrap"><div id="mapin"><svg id="mappath" preserveAspectRatio="none"></svg></div></div>
   <div class="mapfoot"><button class="btn" id="b-board">RANG LISTA</button><button class="cta" id="b-play">IGRAJ NIVO 1</button></div>

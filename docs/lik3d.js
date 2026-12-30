@@ -3,15 +3,16 @@
 (function (root) {
   'use strict';
   var doc = root.document, BASE = (function () { var s = doc.currentScript && doc.currentScript.src || ''; return s.slice(0, s.lastIndexOf('/') + 1); })();
-  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v11', LSK = 'ulov.u3c';
+  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v14', LSK = 'ulov.u3c';
   var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl' }, SPX = { zec: 'rabbit', ris: 'lynx', soko: 'falcon' };   // SPX: za sada samo glave na tabli igre
   // koji komadi iz garderobe postoje u 3D i sta znace
   var TOP = { top_bela: 'base', top_crna: 'tee', top_duks: 'hood' }, JKT = { jkt_bomber_crni: 'jkt', jkt_bomber: 'puf' }, BOT = { bot_farmerke: 'jeans', bot_kargo: 'cargo', bot_trenerka: 'sweat' },
-    SHOE = { shoe_bele: 'white', shoe_crne: 'black', shoe_visoke: 'lime', shoe_cizme: 'red' }, HAT = { hat_kacket: 'cap', hat_kapa: 'beanie' }, EYE = { eye_crne: 'gl', eye_vizir: 'vz' };
+    SHOE = { shoe_bele: 'white', shoe_crne: 'black', shoe_visoke: 'lime', shoe_cizme: 'red' }, HAT = { hat_kacket: 'cap', hat_kapa: 'beanie', hat_sumarak: 'wreath', hat_brdo: 'helmet', hat_vrh: 'halo', hat_zima: 'ushanka', hat_jesen: 'fedora' }, EYE = { eye_crne: 'gl', eye_vizir: 'vz', eye_klisura: 'gog', eye_leto: 'sun' },
+    NECK = { neck_potok: 'scarf', neck_greben: 'cape', neck_medalja: 'medal', neck_cvet: 'lei' }, BDG = { bdg_majstor: 'star' };
   var NAMES = { top_bela: 'Bela', top_crna: 'Crna', top_duks: 'Duks', jkt_bomber_crni: 'Jakna', jkt_bomber: 'Zimska', bot_farmerke: 'Farmerke', bot_kargo: 'Kargo', bot_trenerka: 'Trenerka', shoe_bele: 'Bele', shoe_crne: 'Crne', shoe_visoke: 'Limeta', shoe_cizme: 'Crvene', hat_kacket: 'Kačket', hat_kapa: 'Kapa', eye_crne: 'Crne', eye_vizir: 'Vizir' };
-  var HAS = {}; [TOP, JKT, BOT, SHOE, HAT, EYE].forEach(function (m) { for (var k in m) HAS[k] = 1; });
-  function lookOf(av, w) { w = w || {}; return { sp: SPMAP[av] || SPX[av] || 'fox', top: JKT[w.jkt] || TOP[w.top] || 'base', bot: BOT[w.bot] || 'jeans', shoe: SHOE[w.shoe] || 'white', hat: HAT[w.hat] || '', gl: EYE[w.eye] || '' }; }
-  function keyOf(l) { return [l.sp, l.top, l.bot, l.shoe, l.hat, l.gl].join('.'); }
+  var HAS = {}; [TOP, JKT, BOT, SHOE, HAT, EYE, NECK, BDG].forEach(function (m) { for (var k in m) HAS[k] = 1; });
+  function lookOf(av, w) { w = w || {}; return { sp: SPMAP[av] || SPX[av] || 'fox', top: JKT[w.jkt] || TOP[w.top] || 'base', bot: BOT[w.bot] || 'jeans', shoe: SHOE[w.shoe] || 'white', hat: HAT[w.hat] || '', gl: EYE[w.eye] || '', nk: NECK[w.neck] || '', bd: BDG[w.bdg] || '' }; }
+  function keyOf(l) { return [l.sp, l.top, l.bot, l.shoe, l.hat, l.gl, l.nk || '', l.bd || ''].join('.'); }
 
   function shape(d){var sh=new T.Shape(),tk=d.match(/[MCQHVLZ]|-?\d*\.?\d+/g),i=0,x=0,y=0,c; function n(){return parseFloat(tk[i++]);}
   while(i<tk.length){var t=tk[i]; if(/[MCQHVLZ]/.test(t)){c=t;i++;}
@@ -122,7 +123,23 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
     function dome(rx, ry, rz, y, m) { var d = new T.Mesh(new T.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), m); d.scale.set(rx, ry, rz); d.position.set(0, y, 0); head.add(d); }
     if (l.hat === 'cap') { dome(74, 43, 67, 20, BK); var br = sp(LM, 46, 4, 36, 6, 25, 66, head); br.rotation.x = .2; sp(LM, 6, 6, 6, 0, 63, 0, head); }
     if (l.hat === 'beanie') { dome(76, 50, 69, 16, mat(0xff5a3c)); var cf = new T.Mesh(new T.TorusGeometry(1, .11, 12, 56), mat(0xd8401f)); cf.scale.set(73, 66, 72); cf.rotation.x = Math.PI / 2; cf.position.y = 20; head.add(cf); sp(mat(0xfff6ea), 13, 13, 13, 0, 73, 0, head); }
-    if (l.gl) { var GM = l.gl === 'vz' ? mat(0xc8ff2e) : BK, BAR = l.gl === 'vz' ? BK : LM; [-1, 1].forEach(function (sg) { var ln = puff(rr(-21, -13, 42, 27, 10), 5, 2.5, null, GM); ln.position.set(sg * (ex - 1), -ey, zAt(sg * ex, ey) + 9); ln.rotation.y = sg * .16; head.add(ln); });
+    var tor = function (R, r, m, par, y, sx, sz) { var t = new T.Mesh(new T.TorusGeometry(R, r, 12, 48), m); t.rotation.x = Math.PI / 2; t.position.y = y; t.scale.set(sx || 1, sz || 1, 1); par.add(t); return t; };
+    if (l.hat === 'wreath') { tor(66, 5, mat(0x2f8a2f), head, 30, 1, .93); for (var wi = 0; wi < 14; wi++) { var wa = wi / 14 * Math.PI * 2, lf = sp(mat(wi % 3 ? 0x4fc04a : 0xc8ff2e), 11, 5, 6, Math.sin(wa) * 68, 32 + (wi % 2) * 5, Math.cos(wa) * 63, head); lf.rotation.set(0, wa + .6, .5); } [-.5, .2, .9].forEach(function (a) { sp(mat(0xff5a7a), 5, 5, 5, Math.sin(a) * 70, 36, Math.cos(a) * 66, head); }); }
+    if (l.hat === 'helmet') { dome(75, 46, 68, 20, mat(0x9aa3ad)); tor(73, 5, mat(0x6d7680), head, 20, 1, .92); sp(mat(0x6d7680), 5, 26, 6, 0, 44, 60, head).rotation.x = -.75;
+      [-1, 1].forEach(function (sg) { var hn = new T.Mesh(new T.ConeGeometry(11, 40, 18), mat(0xfff6ea)); hn.position.set(sg * 70, 48, 0); hn.rotation.z = -sg * .75; head.add(hn); sp(mat(0x6d7680), 12, 7, 12, sg * 62, 34, 0, head).rotation.z = -sg * .75; }); }
+    if (l.hat === 'halo') { var hl = tor(40, 5, new T.MeshBasicMaterial({ color: 0xffe36a }), head, 98, 1, 1); hl.rotation.x = Math.PI / 2 - .22; var gl2 = tor(40, 9, new T.MeshBasicMaterial({ color: 0xffe36a, transparent: true, opacity: .22 }), head, 98, 1, 1); gl2.rotation.x = Math.PI / 2 - .22; }
+    if (l.hat === 'ushanka') { dome(77, 50, 70, 16, mat(0xb3202e)); tor(74, 8, mat(0xfff6ea), head, 20, 1, .92); [-1, 1].forEach(function (sg) { sp(mat(0xb3202e), 13, 30, 24, sg * 76, 0, 0, head); sp(mat(0xfff6ea), 9, 9, 9, sg * 78, -28, 2, head); }); sp(mat(0xfff6ea), 12, 12, 12, 0, 70, 0, head); }
+    if (l.hat === 'fedora') { dome(60, 50, 56, 24, mat(0x8a5a2b)); var brm = new T.Mesh(new T.CylinderGeometry(98, 100, 5, 48), mat(0x8a5a2b)); brm.position.y = 24; brm.scale.z = .9; head.add(brm); tor(60.5, 5, mat(0xff8a2a), head, 30, 1, .93); }
+    var neck = function (m, R, r) { return tor(R || 36, r || 8, m, rig, -72, 1, .86); };
+    if (l.nk === 'scarf') { var scm = mat(0x39d0ff); neck(scm, 37, 10); var se = puff(rr(-10, -38, 20, 38, 7), 6, 2.5, null, scm); se.position.set(-18, -76, 33); se.rotation.z = .2; se.rotation.x = .12; rig.add(se); sp(mat(0x1f9ccc), 10, 3.5, 4.5, -24, -112, 41, rig); }
+    if (l.nk === 'cape') { var cpm = mat(0xff7ab8); neck(cpm, 37, 8); var cp = puff(rr(-44, -84, 88, 86, 22), 4, 2.5, null, cpm); cp.position.set(0, -70, -40); cp.rotation.x = -.22; rig.add(cp); sp(mat(0xffd23f), 8, 8, 5, 0, -76, 34, rig); }
+    if (l.nk === 'medal') { neck(mat(0x39d0ff), 36, 5); var md = new T.Mesh(new T.CylinderGeometry(14, 14, 5, 28), mat(0xffd23f)); md.rotation.x = Math.PI / 2 - .15; md.position.set(0, -104, 45); rig.add(md); sp(mat(0xfff0a0), 7, 7, 2, 0, -104, 48.5, rig); sp(mat(0x39d0ff), 4, 12, 3.5, 0, -88, 40, rig); }
+    if (l.bd === 'star') { var bdm = new T.Mesh(new T.CylinderGeometry(10, 10, 4, 5), mat(0xffd23f)); bdm.rotation.x = Math.PI / 2 - .2; bdm.rotation.z = .3; bdm.position.set(-22, -96, 42); rig.add(bdm); sp(mat(0xfff6c0), 4, 4, 2, -22, -96, 45, rig); }
+    if (l.nk === 'lei') { for (var li = 0; li < 16; li++) { var la = li / 16 * Math.PI * 2; sp(mat([0xff5a7a, 0xffd23f, 0xfff6ea, 0xc8ff2e][li % 4]), 8, 8, 8, Math.sin(la) * 38, -70 - Math.max(0, Math.cos(la)) * 12, Math.cos(la) * 33, rig); } }
+    if (l.gl === 'gog' || l.gl === 'sun') { var gsun = l.gl === 'sun', LN = new T.MeshStandardMaterial({ color: gsun ? 0x2a2014 : 0xff8a2a, roughness: .2, emissive: gsun ? 0x1a1208 : 0xc45a10, emissiveIntensity: .7 }), FRM = mat(gsun ? 0xffd23f : 0x3a3e41);
+      [-1, 1].forEach(function (sg) { var z = zAt(sg * ex, ey) + 8, rim = new T.Mesh(new T.CylinderGeometry(gsun ? 16 : 18, gsun ? 16 : 18, 7, 30), FRM); rim.rotation.x = Math.PI / 2; rim.position.set(sg * ex, -ey, z); rim.rotation.z = 0; head.add(rim); var ls = new T.Mesh(new T.CylinderGeometry(gsun ? 13 : 14.5, gsun ? 13 : 14.5, 8, 30), LN); ls.rotation.x = Math.PI / 2; ls.position.set(sg * ex, -ey, z + 1); head.add(ls); sp(new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 }), 3.5, 5, 1, sg * ex - 5, -ey + 5, z + 5.5, head); });
+      var bg2 = puff(rr(-10, -3, 20, 6, 3), 4, 1.5, null, FRM); bg2.position.set(0, -ey, zAt(0, ey) + 8); head.add(bg2); if (!gsun) tor(71, 4.5, mat(0x3a3e41), head, -ey + 4, 1, .92); }
+    else if (l.gl) { var GM = l.gl === 'vz' ? mat(0xc8ff2e) : BK, BAR = l.gl === 'vz' ? BK : LM; [-1, 1].forEach(function (sg) { var ln = puff(rr(-21, -13, 42, 27, 10), 5, 2.5, null, GM); ln.position.set(sg * (ex - 1), -ey, zAt(sg * ex, ey) + 9); ln.rotation.y = sg * .16; head.add(ln); });
       var bar = puff(rr(-50, -1.5, 100, 4, 2), 3, 1.5, null, BAR); bar.position.set(0, -ey + 13, zAt(0, ey - 12) + 10); head.add(bar); }
     var gr = new T.Mesh(new T.CircleGeometry(80, 40), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .4 })); gr.rotation.x = -Math.PI / 2; gr.position.y = -64 - 77.5 * 1.24 + 1; gr.scale.y = .32; W.add(gr); M.gr = gr;
     W.visible = false; S.add(W); return M;
@@ -203,9 +220,9 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
   var INGAME = /\/igra\//.test(root.location.pathname);
   function patch(WR) {
     var keep = function (arr, f) { for (var i = arr.length - 1; i >= 0; i--) if (!f(arr[i])) arr.splice(i, 1); };
-    keep(WR.ITEMS, function (i) { return HAS[i[0]]; }); keep(WR.EARN, function () { return false; }); keep(WR.AV, function (a) { return SPMAP[a[0]]; }); keep(WR.AVP, function () { return false; });
+    keep(WR.ITEMS, function (i) { return HAS[i[0]]; }); keep(WR.EARN, function (i) { return HAS[i[0]]; }); keep(WR.AV, function (a) { return SPMAP[a[0]]; }); keep(WR.AVP, function () { return false; });
     WR.ITEMS.forEach(function (i) { if (NAMES[i[0]]) i[2] = NAMES[i[0]]; });
-    var kindOf = { hat: 'head', eye: 'head', top: 'torso', jkt: 'torso', bot: 'legs', shoe: 'feet' };
+    var kindOf = { hat: 'head', eye: 'head', neck: 'torso', bdg: 'torso', top: 'torso', jkt: 'torso', bot: 'legs', shoe: 'feet' };
     function attrs(av, wear) { return ' data-av="' + esc(av === 'gost' ? 'lisica' : av) + '" data-w="' + esc(JSON.stringify(WR.clean(wear))) + '"'; }
     WR.svg = function (id, size, wear, cls) { size = size || 64; var l = lookOf(id, WR.clean(wear)), c = cached(keyOf(l) + '|head|' + Math.max(48, Math.min(256, size)) + '|0');
       return '<img class="' + (cls || 'av') + ' u3' + (id === 'gost' ? ' u3g' : '') + '" data-u3="head"' + attrs(id, wear) + ' width="' + size + '" height="' + size + '" alt="" src="' + (c || BLANK) + '"' + (c ? ' data-u3d="1"' : '') + '>'; };

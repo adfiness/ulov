@@ -79,9 +79,14 @@
   function pal(c) { if (!PAL || !PAL.firstChild) return; var i = PAL.firstChild; i.className = ''; palFace(c); if (REDUCED && c !== 'sad') return; void i.offsetWidth; i.className = c; }
   // 3D lik menja izraz uz raspolozenje (slika se pravi jednom po izrazu i pamti)
   var palT = 0;
-  function palFace(c) { var U = window.ULOV_3D, f = PAL && PAL.querySelector('.u3f'); if (!U || !U.snap || !f) return; var ex = c === 'cheer' ? 1 : c === 'sad' ? 5 : c === 'hop' ? 2 : 0, w = {};
-    try { w = JSON.parse(f.getAttribute('data-w') || '{}'); } catch (e) {} var l = U.lookOf(f.getAttribute('data-av'), w), put = function (x) { U.snap(l, 'full', 256, x, function (url) { f.style.backgroundImage = 'url(' + url + ')'; }); };
+  function palLook() { var U = window.ULOV_3D, f = PAL && PAL.querySelector('.u3f'), w = {}; if (!U || !U.snap) return null; try { w = myWear() || {}; } catch (e) {} return { U: U, f: f, l: U.lookOf(prof().avatar || 'lisica', w) }; }
+  function palFace(c) { var P_ = palLook(); if (!P_) return; var ex = c === 'cheer' ? 1 : c === 'sad' ? 5 : c === 'hop' ? 2 : 0,
+      put = function (x) { if (!P_.f) return; var im = P_.f.querySelectorAll('img.pf'), i; if (!im.length) { [0, 1, 5, 2].forEach(function (k) { var url = P_.U.cached(P_.U.keyOf(P_.l) + '|full|256|' + k); if (!url) return; var e = document.createElement('img'); e.className = 'pf'; e.alt = ''; e.setAttribute('data-x', k); e.src = url; P_.f.appendChild(e); }); im = P_.f.querySelectorAll('img.pf'); if (im.length < 4) { for (i = im.length - 1; i >= 0; i--) P_.f.removeChild(im[i]); return; } P_.f.style.backgroundImage = 'none'; }
+        for (i = 0; i < im.length; i++) im[i].classList.toggle('on', +im[i].getAttribute('data-x') === x); };   // izrazi su vec ucitane slike jedna preko druge: usred poteza se nista ne crta ni ne ucitava iznova
     put(ex); clearTimeout(palT); if (ex && ex !== 5) palT = setTimeout(function () { put(0); }, 1900); }
+  // izrazi lika se pripreme dok je igrac na mapi, jedan po jedan
+  var warmT = 0;
+  function palWarm() { clearTimeout(warmT); var P_ = palLook(), q = [0, 1, 5, 2]; if (!P_) return; (function next() { if (G || !q.length) return; var x = q.shift(); warmT = setTimeout(function () { if (G) return; try { P_.U.snap(P_.l, 'full', 256, x, next); } catch (e) {} }, 700); })(); }
   function setZone(n) { var z = ZONES[zoneOf(n)]; document.documentElement.style.setProperty('--zc', z[1]); return z; }
   function zoneOf(n) { return Math.min(ZONES.length - 1, Math.floor((n - 1) / 10)); }
   // niz pobeda: nivoi predjeni zaredom iz prvog pokusaja; od 3 nivo pocinje sa strelom, od 5 sa strelom i bombom
@@ -851,7 +856,10 @@
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   var cardTok = 0, HEART = '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>';
-  function card(html, cls) { var c = $('card'); c.className = 'card' + (cls ? ' ' + cls : ''); c.innerHTML = html; cardTok++; $('ov').classList.add('on'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+  function card(html, cls) { var c = $('card'), mood = /ULOVLJENO|OSVOJEN|KOVČEG|<h2[^>]*>ZONA/.test(html) ? 'cheer' : /POBEGLO|NEMA ŽIVOTA/.test(html) ? 'sad' : '';
+    // lik viri iz ugla kartice: raduje se pobedi, tuzan je kad ulov pobegne
+    if (mood && window.ULOV_3D) { var wj = '{}'; try { wj = JSON.stringify(myWear() || {}); } catch (e) {} html = '<span class="cmas ' + mood + '" aria-hidden="true"><img class="u3 ' + mood + '" data-u3="head" data-av="' + (prof().avatar || 'lisica') + '" data-w="' + wj.replace(/"/g, '&quot;') + '" width="72" height="72" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></span>' + html; }
+    c.className = 'card' + (cls ? ' ' + cls : ''); c.innerHTML = html; cardTok++; $('ov').classList.add('on'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
   function closeCard() { $('ov').classList.remove('on'); cardTok++; }
   function heartsHtml(n, mark) { var o = '<div class="hearts" aria-hidden="true">'; for (var i = 0; i < MAXL; i++) o += '<svg viewBox="0 0 24 24" class="' + (i < n ? (mark === 'lose' && i === n - 1 ? 'go' : 'on') : (mark === 'next' && i === n ? 'next' : '')) + '">' + HEART + '</svg>'; return o + '</div>'; }
   function countUp(el, to, ms, tok) {                       // rezultat se odbrojava od nule
@@ -966,11 +974,22 @@
     var zc = setZone(SAVE.lvl), zi0 = zoneOf(SAVE.lvl), zdone = Math.min(10, SAVE.lvl - 1 - zi0 * 10); $('zi-k').textContent = 'ZONA ' + (zi0 + 1) + ' OD ' + ZONES.length; $('zi-n').textContent = zc[0]; $('zi-p').style.width = (zdone * 10) + '%'; $('zi-t').textContent = zdone + ' / 10 nivoa · na kraju zone čeka nagrada: +' + CHEST + ' bodova, čekić, mešanje i +5 poteza';
     // racunar: spisak svih zona sa napretkom; klik vodi mapu do te zone
     var zl = '', zk; for (zk = ZONES.length - 1; zk >= 0; zk--) { var zd = Math.max(0, Math.min(10, doneN - zk * 10)), open = doneN >= zk * 10; zl += '<button class="zr' + (zk === zi0 ? ' cur' : '') + (open ? '' : ' lock') + '" data-z="' + zk + '" style="--c:' + ZONES[zk][1] + '"><i></i><b>' + ZONES[zk][0] + '</b><span>' + (zd >= 10 ? 'OSVOJENA' : open ? zd + ' / 10' : '<svg viewBox="0 0 24 24" aria-label="zaključana"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + '</span><u style="width:' + zd * 10 + '%"></u></button>'; } $('zlist').innerHTML = zl;
-    statUp('st-total', total()); statUp('st-stars', starSum()); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + playLvl();
+    statUp('st-total', total()); statUp('st-stars', starSum()); starChest(); palWarm(); $('st-lvl').textContent = SAVE.lvl; $('b-play').textContent = 'IGRAJ NIVO ' + playLvl();
     if (finished()) { var eb = document.createElement('div'); eb.className = 'zone endb'; eb.innerHTML = '<small>SVIH ' + MAXLVL + ' NIVOA</small>VRH OSVOJEN<i>ZVEZDICE ' + starSum() + ' / ' + MAXLVL * 3 + '</i>'; eb.style.top = '14px'; eb.style.color = LIME; inn.appendChild(eb); }
     var cy = h - 100 - (SAVE.lvl - 1) * step; wrap.scrollTop = Math.max(0, cy - wrap.clientHeight * 0.6); liveZones();
   }
   // zivot predela: drvece koje se njise, svici, oblaci, ptice, sneg, magla, zvezde; sve ide preko transform/opacity
+  var P3N = 0;
+  function prop3(kind, c1, c2) {
+    var id = 'p3' + (++P3N), hi = shade(c1, 0.32), lo = shade(c1, -0.42), G_ = function (n, a, b, c) { return '<radialGradient id="' + id + n + '" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="' + a + '"/><stop offset=".55" stop-color="' + b + '"/><stop offset="1" stop-color="' + c + '"/></radialGradient>'; },
+      df = '<defs>' + G_('a', hi, c1, lo) + G_('b', shade(c2, 0.3), c2, shade(c2, -0.4)) + '</defs>', A = 'url(#' + id + 'a)', B = 'url(#' + id + 'b)', sh = '<ellipse cx="30" cy="74" rx="22" ry="5" fill="#000" opacity=".28"/>', gl = function (x, y, rx, ry) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#fff" opacity=".22"/>'; }, o;
+    if (kind === 'tree') o = sh + '<rect x="25" y="46" width="10" height="28" rx="5" fill="' + B + '"/><circle cx="18" cy="42" r="15" fill="' + A + '"/><circle cx="42" cy="42" r="15" fill="' + A + '"/><circle cx="30" cy="26" r="21" fill="' + A + '"/>' + gl(23, 15, 8, 5);
+    else if (kind === 'pine') o = sh + '<rect x="26" y="56" width="8" height="18" rx="4" fill="' + B + '"/><path d="M30 2 Q52 34 48 46 Q46 56 30 56 Q14 56 12 46 Q8 34 30 2Z" fill="' + A + '"/><path d="M30 2 Q40 16 43 26 Q32 20 19 27 Q22 14 30 2Z" fill="#fff" opacity=".8"/>' + gl(24, 34, 6, 9);
+    else if (kind === 'shroom') o = sh + '<path d="M22 74 Q20 54 24 44 H36 Q40 54 38 74 Q30 78 22 74Z" fill="' + B + '"/><path d="M4 44 Q4 14 30 14 Q56 14 56 44 Q30 52 4 44Z" fill="' + A + '"/><circle cx="20" cy="30" r="5" fill="#fff" opacity=".85"/><circle cx="38" cy="24" r="4" fill="#fff" opacity=".85"/><circle cx="44" cy="38" r="3.500" fill="#fff" opacity=".85"/>' + gl(22, 21, 9, 4);
+    else if (kind === 'rock') o = sh + '<path d="M6 70 Q2 44 22 38 Q30 22 44 34 Q60 40 56 70 Q30 78 6 70Z" fill="' + A + '"/><path d="M34 72 Q32 56 44 54 Q58 56 56 70 Q46 76 34 72Z" fill="' + B + '"/>' + gl(24, 44, 9, 5);
+    else o = sh + '<ellipse cx="18" cy="58" rx="16" ry="15" fill="' + A + '"/><ellipse cx="44" cy="60" rx="15" ry="13" fill="' + A + '"/><ellipse cx="31" cy="48" rx="20" ry="19" fill="' + A + '"/><circle cx="22" cy="50" r="3" fill="' + c2 + '"/><circle cx="38" cy="42" r="3" fill="' + c2 + '"/><circle cx="42" cy="58" r="3" fill="' + c2 + '"/>' + gl(25, 37, 8, 5);
+    return '<svg viewBox="0 0 60 80">' + df + o + '</svg>';
+  }
   function zoneLife(zi, top, zh, w, col, r, pathX) {
     var box = document.createElement('div'), o = '', k, x, y, sz, dk = shade(col, -0.42), md = shade(col, -0.18),
       add = function (cls, x, y, st, inner) { o += '<div class="zl ' + cls + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;' + (st || '') + '">' + (inner || '') + '</div>'; },
@@ -979,8 +998,11 @@
       many = function (cnt, cls, st, m) { for (k = 0; k < cnt; k++) add(cls, r() * w, 20 + r() * (zh - 60), (st || '') + dl(m || 8)); },
       bird = '<svg viewBox="0 0 18 9"><path d="M1 1l8 6 8-6" fill="none" stroke="#0b0b0c" stroke-width="2.6" opacity=".7"/></svg>';
     box.className = 'zlw'; box.style.top = top + 'px'; box.style.height = zh + 'px'; box.style.setProperty('--w', (w + 60) + 'px');
+    // krupni zaobljeni rekviziti pored staze, po dva-tri oblika za svaku zonu
+    var PR = [[['tree', '#4fae3a', '#7a4a22'], ['bush', '#7fd02e', '#ff5a7a']], [['shroom', '#ff5a3c', '#fff0d6'], ['bush', '#9fd84a', '#ffd23f'], ['tree', '#6cc04a', '#7a4a22']], [['rock', '#8a95a3', '#6b7480'], ['bush', '#3fb08a', '#39d0ff']], [['rock', '#b86a3a', '#8a4a22'], ['rock', '#d08a4a', '#a05a2a']],
+      [['bush', '#8f6fd8', '#ffd23f'], ['tree', '#7a5ac8', '#4a3728'], ['rock', '#9a8fb0', '#6f6488']], [['tree', '#6f8f9e', '#3d4f58'], ['rock', '#7f97a6', '#5b7482']], [['pine', '#3f8f7a', '#5a3d2a'], ['rock', '#c9a0b8', '#a07a94']], [['pine', '#4a7fa8', '#4a3728'], ['rock', '#dfe9f2', '#aebccc']]][zi] || [];
+    for (k = 0; k < (w > 600 ? 16 : 11) && PR.length; k++) { var pk = PR[k % PR.length]; off(78); sz = (pk[0] === 'rock' || pk[0] === 'bush' ? 44 : 62) + r() * 26; add(pk[0] === 'rock' ? 'p3' : 'tree p3', x - sz * 0.375, y - sz, 'width:' + (sz * 0.75).toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;' + dl(5), prop3(pk[0], pk[1], pk[2])); }
     if (zi === 0) {
-      for (k = 0; k < 9; k++) { off(74); sz = 46 + r() * 26; add('tree', x - sz * 0.33, y - sz, 'width:' + (sz * 0.66).toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;' + dl(5), '<svg viewBox="0 0 40 60" preserveAspectRatio="none"><rect x="17" y="44" width="6" height="16" fill="#3b2a17"/><polygon points="1,47 20,15 39,47" fill="' + dk + '"/><polygon points="5,30 20,0 35,30" fill="' + md + '"/><polygon points="20,0 35,30 20,30" fill="' + col + '" opacity=".55"/><polygon points="20,15 39,47 20,47" fill="' + md + '" opacity=".7"/></svg>'); }
       many(10, 'ff', 'background:' + col + ';', 9);
     } else if (zi === 1) {
       add('sun', w * 0.84 - 72, 110 - 72, 'color:' + col + ';'); many(8, 'ff', 'background:#f4f4f0;', 9); many(4, 'ff', 'background:' + col + ';', 9);
@@ -1034,6 +1056,16 @@
     var e = $(id), from = statV[id]; statV[id] = v; if (REDUCED || from == null || v <= from) { e.textContent = v; return; }
     var t0 = performance.now() + 350, tok = v; e.textContent = from;
     (function step(now) { if (statV[id] !== tok) return; var k = Math.max(0, Math.min(1, (now - t0) / 700)); e.textContent = Math.round(from + (v - from) * ease(k)); if (k < 1) requestAnimationFrame(step); else bump(id); })(t0);
+  }
+  // zvezdani kovceg: na svakih 20 zvezdica stize po jedan cekic, mesanje i +5 poteza
+  var SCN = 20;
+  function starChest() {
+    var sum = starSum(), bar = $('sc-bar'), lab = $('sc-lab'); if (SAVE.sc == null) { SAVE.sc = Math.floor(sum / SCN); persistSoon(); }
+    var into = sum - SAVE.sc * SCN, max = MAXLVL * 3, done = SAVE.sc * SCN >= max - (max % SCN);
+    if (bar) bar.style.width = (done ? 100 : Math.max(0, Math.min(100, into / SCN * 100))) + '%'; if (lab) lab.textContent = done ? 'SVI KOVČEZI OTVORENI' : 'KOVČEG ZA ' + Math.max(0, SCN - into) + ' ★';
+    if (into < SCN || done || $('ov').classList.contains('on')) return;
+    SAVE.sc++; var B = bst(); B.h++; B.s++; B.m++; persist(); paintBst(); into -= SCN; if (bar) bar.style.width = Math.min(100, into / SCN * 100) + '%'; if (lab) lab.textContent = 'KOVČEG ZA ' + Math.max(0, SCN - into) + ' ★'; SFX.win && SFX.praise && SFX.praise();
+    setTimeout(function () { card('<div class="kick">' + SAVE.sc * SCN + ' ZVEZDICA</div><div class="stcx">' + CHESTSVG + '</div><h2>ZVEZDANI KOVČEG</h2><p>Skupio si još ' + SCN + ' zvezdica. Stiglo je:</p><div class="stcr"><span><b>+1</b>ČEKIĆ</span><span><b>+1</b>MEŠANJE</span><span><b>+1</b>+5 POTEZA</span></div><div class="acts"><button class="cta" data-a="map">UZMI</button></div>', 'win'); confetti(30); }, 500);
   }
   function goMap() { closeCard(); G = null; show('s-map'); drawMap(); paintLives(); }
   function noLives() {
