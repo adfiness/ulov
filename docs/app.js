@@ -92,7 +92,7 @@
   function qHas(tok, r) { var sh = r.length <= 3; for (var i = 0; i < tok.length; i++) if (tok[i].indexOf(r) === 0 && (sh ? /^([aeiou]|om|ama|ica|ice)?$/.test(tok[i].slice(r.length)) : tok[i].length - r.length <= 6)) return true; return false; }
   function qMatch(it, w) { var t = qTok(it), c = QCAT ? qCatTok(it) : null; for (var i = 0; i < w.length; i++) if (!qHas(t, w[i]) && !(c && qHas(c, w[i]))) return false; return true; }
   function visible(noSearch) {
-    var Q = noSearch ? null : qParse(); if (Q && !Q.on) Q = null; var q = Q ? Q.w : [];
+    var Q = noSearch ? null : qParse(); if (Q && !Q.on) Q = null; var q = Q ? Q.w : [], both = P.view === 'b', dup = {};
     return S.data.items.filter(function (it) {
       if (!inView(it.profile) || S.hidden[it.id] || P.storesOff[it.store] || P.catsOff[it.cat]) return false;
       if (P.scOff[it.store] && P.scOff[it.store][it.cat]) return false;
@@ -102,6 +102,7 @@
       if (Q && Q.size) { if (!fitSize(it, Q.size)) return false; } else { var ms = mySizes(it); if (ms && !ms.length) return false; }   // velicina iz upita ima prednost nad sacuvanim velicinama
       if (Q && Q.max && it.price > Q.max) return false;
       if (q.length && !qMatch(it, q)) return false;
+      if (both && it.url) { if (dup[it.url]) return false; dup[it.url] = 1; }   // uniseks artikal je u oba pola: u prikazu OBOJE samo jednom
       return true;
     });
   }
@@ -245,10 +246,12 @@
   var BRAND_FIRST = { sportvision: 1, buzz: 1, tike: 1, extrasports: 1 };
   var BRAND_MULTI = ['NEW BALANCE', 'UNDER ARMOUR', 'THE NORTH FACE', 'SERGIO TACCHINI', 'JUICY COUTURE', 'CALVIN KLEIN', 'TOMMY HILFIGER', 'TOMMY JEANS', 'HELLY HANSEN', 'LE COQ SPORTIF', 'ALPHA INDUSTRIES', 'JACK WOLFSKIN', 'JACK & JONES', 'ON RUNNING', 'DR. MARTENS', 'DR MARTENS', 'EA7 EMPORIO ARMANI', 'EMPORIO ARMANI', 'KARL KANI', 'ICE PEAK'];
   var BRAND_ALIAS = { NEW: 'NEW BALANCE', UNDER: 'UNDER ARMOUR', THE: 'THE NORTH FACE', SERGIO: 'SERGIO TACCHINI', JUICY: 'JUICY COUTURE' };   // pravila sacuvana pre ispravke brenda
+  // isti brend pod jednim imenom; reci koje nisu brend se ne nude kao brend
+  var BRAND_FIX = { ACCCESSORIES: '', ACCESSOIRES: '', ACCESSORIES: '', BHPC: 'BEVERLY HILLS POLO CLUB', ONCLOUD: 'ON', 'ON RUNNING': 'ON', 'DR MARTENS': 'DR. MARTENS' };
   function brandOf(it) {
     var b = it.brand;
     if (!b && BRAND_FIRST[it.store]) { var up = String(it.name || '').toUpperCase(); b = up.split(' ')[0]; for (var i = 0; i < BRAND_MULTI.length; i++) if (up.indexOf(BRAND_MULTI[i] + ' ') === 0 || up === BRAND_MULTI[i]) { b = BRAND_MULTI[i]; break; } }
-    b = String(b || '').trim(); return b.length > 1 ? b.toUpperCase() : '';
+    b = String(b || '').trim().toUpperCase(); if (BRAND_FIX[b] != null) b = BRAND_FIX[b]; return b.length > 1 ? b : '';
   }
   // "dobar ulov" je isto pravilo za sve radnje: popust od bar 50% i ocena od bar 60 (cena niska za svoju kategoriju ili velika usteda)
   var ULOV_OFF = 50, ULOV_SCORE = 60;
@@ -526,6 +529,7 @@
       (gone ? '' : '<div class="row"><label for="tgt">Prati cenu<small>kad padne na ovu cenu ili niže, ' + tellWhere() + '</small></label><input id="tgt" inputmode="numeric" placeholder="RSD" data-id="' + esc(it.id) + '" value="' + esc(S.watch[it.id] || '') + '"></div>' +
       '<div class="pick tq">' + [10, 20, 30].map(function (pc) { var v = tgtFor(it, pc), on = S.watch[it.id] === v; return '<button class="sz' + (on ? ' on' : '') + '" data-act="tq" data-id="' + esc(it.id) + '|' + pc + '" aria-pressed="' + on + '"><span>−' + pc + '% · ' + rsd(v) + '</span></button>'; }).join('') + '</div>') +
       '<div class="three"><button class="btn' + (S.saved[it.id] ? ' on' : '') + '" data-act="save" data-id="' + esc(it.id) + '">' + HEART + (S.saved[it.id] ? 'SAČUVANO' : 'SAČUVAJ') + '</button><button class="btn" data-act="share" data-id="' + esc(it.id) + '">' + SHARE + 'PODELI</button><button class="btn" data-act="hide" data-id="' + esc(it.id) + '" data-back="1">' + XICON + 'SAKRIJ</button></div>' +
+      (P.done ? '' : '<div class="row"><div>Šta je ULOV<small>pregled sniženja u radnjama u Srbiji koji pokazuje samo ono što ima u tvojoj veličini; kupuje se u radnji, ne ovde</small></div><a class="btn sm" href="#">POGLEDAJ SVE</a></div>') +
       '<p class="mute fine">' + (gone ? 'Ovaj artikal više ne nalazimo među sniženjima radnje, pa ne znamo sadašnju cenu ni veličine.' : 'Cena i veličine su pročitane sa sajta radnje ' + ago(S.data.updated) + ' i mogu da se promene. Pre kupovine proveri ih u radnji.') + ' ULOV nije povezan sa radnjom ' + esc(storeName(it.store)) + '. <a href="#about">Više o ULOV-u</a></p>' +
       (gone ? (function () { try { return similar(it); } catch (e) { return ''; } })() : elsewhereHtml(it) + details(it) + priceHist(it) + similar(it)) + '</div></div>';
   }
@@ -758,8 +762,16 @@
       if (target > 0) (function step(t) { var k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(target * e); if (k < 1) requestAnimationFrame(step); })(t0);
     }
   }
+  // filteri, redosled i pretraga zive u adresi liste: prezive osvezavanje i mogu da se posalju ("#c-obuca?kind=cipele&max=5000")
+  var QLIST = /^(|best|new|c-[a-z]+|r-\d+)$/, QH = null, FKEYS = ['kind', 'store', 'brand', 'size', 'max', 'off', 'ulov', 'fresh', 'gen'];
+  function qsRead(raw) { var o = {}; raw.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i < 1) return; try { o[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) {} }); return o; }
+  function qsApply(o) { var f = F0(); FKEYS.forEach(function (k) { if (o[k] == null) return; f[k] = (k === 'max' || k === 'off') ? (parseInt(o[k], 10) || 0) : (k === 'ulov' || k === 'fresh') ? o[k] === '1' : String(o[k]).slice(0, 60); }); F = f; if (o.sort && SORTS.some(function (x) { return x[0] === o.sort; })) S.sort = o.sort; if (o.q != null) S.q = String(o.q).slice(0, 80); }
+  function qsMake(base) { var a = []; FKEYS.forEach(function (k) { if (F[k]) a.push(k + '=' + encodeURIComponent(F[k] === true ? 1 : F[k])); }); if (S.sort && S.sort !== 'score' && S.sort !== 'new') a.push('sort=' + S.sort); if (base === '' && qOn()) a.push('q=' + encodeURIComponent(S.q.trim())); else if (base === '') a = []; return a.join('&'); }
+  function qsSync(base) { var want = '#' + base, q = qsMake(base); if (q) want += '?' + q; if (want === '#') want = location.hash === '' ? '' : '#'; if (location.hash !== want && !(want === '#' && location.hash === '')) { try { history.replaceState(history.state, '', location.pathname + location.search + want); } catch (e) {} lastHash = location.hash; } QH = location.hash; }
   function route(animate) {
-    var h = location.hash.replace(/^#/, ''), tab = 'home', html;
+    var rawH = location.hash.replace(/^#/, ''), rq = rawH.indexOf('?'), listBase = null;
+    if (rq >= 0 && QLIST.test(rawH.slice(0, rq))) { if (location.hash !== QH) qsApply(qsRead(rawH.slice(rq + 1))); rawH = rawH.slice(0, rq); }
+    var h = rawH, tab = 'home', html;
     try { h = decodeURIComponent(h); } catch (e0) { h = ''; }
     if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
     if (h.indexOf('p=') === 0 && PACK) { PACK.invite(h.slice(2)); location.replace('#pack'); return; }   // link poziva u copor
@@ -788,6 +800,7 @@
     if (h === '' || h === 'best' || h === 'new') { try { localStorage.setItem('ulov.gift', new Date().toDateString()); } catch (e) {} }
     if (h === 'best' || h === 'new') dqHit('vidi');
     if (h.indexOf('i-') === 0) { var dit = byId(h.slice(2)); if (dit && dit.off >= 50) dqHit('u50'); var as0 = store.get('alseen', {}), asc = false; al.forEach(function (a) { if (a.it.id === h.slice(2) && !as0[alKey(a)]) { as0[alKey(a)] = 1; asc = true; } }); if (asc) store.set('alseen', as0); }   // pogledana snizenja: igra jednom dnevno dopuni zivote
+    if (P.done && QLIST.test(h)) qsSync(h); else QH = location.hash;
     $app.innerHTML = html;
     var T = [['home', '', 'ULOV', '<path d="M5.5 5.5L16.5 16.5M18 7V18H7" stroke-width="2.5"/>'],
       ['saved', 'saved', 'SAČUVANO', '<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/>'],
@@ -1849,7 +1862,7 @@
     ['ŠTA LOVIŠ', 'ŠTA LOVIŠ', 'Izaberi ponudu i veličine. Prikazujemo samo ono što ima u tvom broju.'],
     ['KO LOVI', 'IZABERI SVOG LOVCA', 'On te dočekuje na početnoj i nosi ono što osvojiš. Možeš ga promeniti kad god hoćeš.']], OBN = OBT.length;
   function obBest(its) { var seen = {}; return its.filter(function (i) { if (!i.ulov || i.group === 'none' || seen[i.name] || seen['s:' + i.store]) return false; seen[i.name] = 1; seen['s:' + i.store] = 1; return true; }).slice(0, 3); }
-  function ob3(best, cls) { return best.length === 3 ? '<div class="ob3' + (cls ? ' ' + cls : '') + '">' + best.map(function (it) { return '<div class="obc"><div class="ph stripes">' + img(it) + (it.off > 0 ? '<span class="off">−' + it.off + '%</span>' : '') + '</div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD</div></div>'; }).join('') + '</div>' : ''; }
+  function ob3(best, cls) { return best.length === 3 ? '<div class="ob3' + (cls ? ' ' + cls : '') + '">' + best.map(function (it) { return '<a class="obc" href="#i-' + encodeURIComponent(it.id) + '"><div class="ph stripes">' + img(it) + (it.off > 0 ? '<span class="off">−' + it.off + '%</span>' : '') + '</div><div class="nm">' + esc(it.name) + '</div><div class="pr">' + rsd(it.price) + ' RSD</div></a>'; }).join('') + '</div>' : ''; }
   // prvo korist (sta lovis, sa pravim ulovima i zivim brojem), pa lik; posle toga pravo na pocetnu, gde lik javi prvi ulov
   function setup() {
     var st = Math.max(0, Math.min(OBN - 1, OB)), T = OBT[st], av = (A.prof && A.prof.avatar) || 'lisica', body = '', its = visible(true), n = its.length;
@@ -1876,7 +1889,7 @@
   function done() {
     if (P.done) jrSeed();
     route(true);
-    var wait = seen() ? 0 : Math.max(0, (everSeen() ? 700 : 2300) - (Date.now() - t0));
+    var wait = seen() ? 0 : Math.max(0, (everSeen() ? 400 : 1500) - (Date.now() - t0));
     setTimeout(function () { var i = document.getElementById('intro'); if (i) { i.classList.add('out'); setTimeout(function () { i.remove(); }, 400); } setTimeout(budWave, 350); }, wait);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { dqGame(); if (P.dq && P.dq.d !== today() && P.done && (location.hash === '' || location.hash === '#' || location.hash === '#game')) rerender(); } });
     window.addEventListener('pageshow', function (e) { if (e.persisted) { dqGame(); rerender(); } });

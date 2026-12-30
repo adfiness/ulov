@@ -1282,3 +1282,10 @@ img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canva
 @media (min-width:1200px){.crail{flex-wrap:wrap;overflow:visible;margin-bottom:20px}}
 
 @media (min-width:1200px){.crail a{flex:1 1 auto;justify-content:center}}
+
+/* mete za prst: prekidaci i sitni linkovi dobijaju vecu povrsinu za tap, bez promene izgleda */
+.tg::after{content:"";position:absolute;left:-6px;right:-6px;top:-8px;bottom:-8px}
+.balm,.obacc a,.fine a{position:relative}.balm::after,.obacc a::after,.fine a::after{content:"";position:absolute;left:-8px;right:-8px;top:-14px;bottom:-14px}
+.dqf{height:44px}@media (min-width:1200px){.dqf{height:48px}}
+
+a.obc{display:block;color:inherit}

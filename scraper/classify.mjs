@@ -45,3 +45,14 @@ export function classify(name, storeCat) {
   return id || first(c) || 'ostalo';
 }
 export const groupOf = (ucat) => GROUP[ucat] || 'none';
+
+// Ciscenje naziva pre upisa: cirilica u latinicu, poznate greske u kucanju. Naziv ostaje onakav kakav ga radnja pise, samo citljiv i pretraziv.
+const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'đ', е: 'e', ж: 'ž', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'ć', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'č', џ: 'dž', ш: 'š' };
+const TYPOS = [[/halijn/gi, 'haljin'], [/dukserca/gi, 'dukserica'], [/farmereke/gi, 'farmerke']];
+export function tidyName(name) {
+  let n = String(name || '').replace(/[\u0400-\u04FF]/g, (ch) => { const lo = ch.toLowerCase(), t = CYR[lo]; if (!t) return ch; return ch === lo ? t : t[0].toUpperCase() + t.slice(1); });
+  for (const [re, to] of TYPOS) n = n.replace(re, (m) => (m[0] === m[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to));
+  return n.replace(/\s+/g, ' ').trim();
+}
+// Decji artikli ne idu u ponudu za odrasle (ULOV prati musku i zensku ponudu).
+export function isKids(name) { return /\b(kids?|junior|jr|decij[aeiu]|dečij[aeiu]|decj[aeiu]|dečj[aeiu]|za decu|za bebe|infant|toddler)\b/i.test(String(name || '')); }

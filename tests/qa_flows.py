@@ -541,7 +541,7 @@ def test_hero_counts_new_good(t):
     c = t.ctx({'prefs': prefs('m'), 'lastVisit': 1798549102272 - 3600e3 * 5}); pg = t.page(c)
     tx = pg.inner_text('.hero .t'); n = int(pg.inner_text('.hero .n'))
     ok('OD PROŠLE POSETE' in tx and 'DOBRIH ULOVA' in tx and 'DANAŠNJI' not in tx, 'natpis heroja: %r' % tx)
-    pg.click('.hero'); t.settle(pg); ok(pg.evaluate('location.hash') == '#new', 'heroj vodi na NOVO')
+    pg.click('.hero'); t.settle(pg); ok(pg.evaluate('location.hash').split('?')[0] == '#new', 'heroj vodi na NOVO')
     shown = int(re.sub(r'\D', '', pg.inner_text('.back p').split(' art')[0])); ok(0 < shown <= n, 'broj na heroju (%d) i lista koju otvara (%d kartica posle spajanja boja) se ne slazu' % (n, shown))
     ok('dobar ulov' in pg.inner_text('.fact').lower(), 'lista iza heroja treba da bude suzena na dobre ulove')
 
