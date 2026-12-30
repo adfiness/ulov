@@ -69,6 +69,13 @@
     var hh = Math.round(Math.min(132, band - 10)), ww = Math.round(hh * 120 / 224); if (PAL.parentNode !== stage) stage.appendChild(PAL); PAL.className = '';
     PAL.style.cssText = 'height:' + hh + 'px;width:' + ww + 'px;bottom:' + Math.max(0, Math.round((band - hh) / 2) - 2) + 'px'; stage.classList.add('pal'); stage.style.setProperty('--palw', (ww + 10) + 'px');
   }
+  // lik komentarise igru u oblacicu pored sebe (samo gde stoji ispod table)
+  var sayT = 0;
+  function say(txt, ms) {
+    if (!PAL || PAL.parentNode !== stage || !stage.classList.contains('pal') || stage.querySelector('.tip:not(.say)')) return;
+    var e = stage.querySelector('.tip.say'); if (!e) { e = document.createElement('div'); e.className = 'tip say'; stage.appendChild(e); }
+    e.textContent = txt; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; clearTimeout(sayT); sayT = setTimeout(function () { e.remove(); }, ms || 1900);
+  }
   function pal(c) { if (!PAL || !PAL.firstChild) return; var i = PAL.firstChild; i.className = ''; if (REDUCED && c !== 'sad') return; void i.offsetWidth; i.className = c; }
   function setZone(n) { var z = ZONES[zoneOf(n)]; document.documentElement.style.setProperty('--zc', z[1]); return z; }
   function zoneOf(n) { return Math.min(ZONES.length - 1, Math.floor((n - 1) / 10)); }
@@ -264,7 +271,7 @@
     var def = levelDef(n);
     G = { def: def, g: [], ice: {}, moves: def.moves, score: 0, goals: def.goals.map(function (g) { return { k: g.k, t: g.t, n: g.n, left: g.n }; }), busy: false, sel: null, over: false, parts: [], floats: [], shake: 0, hintT: performance.now() + 1200, hint: null, cascade: 0, dying: [], beams: [], fx: [], dl: {}, idleT: 0 };
     for (var key in def.ice) G.ice[key] = def.ice[key];
-    closeCard(); combo(0); HEAT = 0; $('goals').innerHTML = ''; G.zc = setZone(n)[1]; fillFresh();
+    closeCard(); combo(0); HEAT = 0; var os = stage.querySelector('.tip.say'); if (os) os.remove(); $('goals').innerHTML = ''; G.zc = setZone(n)[1]; fillFresh();
     for (var bk in def.boxes) { var bp = bk.split('_'), bt = G.g[+bp[0]][+bp[1]]; bt.t = -2; bt.sp = 5; bt.hp = def.boxes[bk]; }
     for (var lk in def.locks) { var lp = lk.split('_'); G.g[+lp[0]][+lp[1]].lock = 1; }
     for (var fx = 0; fx < 40 && (!findMove() || findGroups().length); fx++) { for (var rr = 0; rr < ROWS; rr++) for (var cc = 0; cc < COLS; cc++) { var q = G.g[rr][cc]; if (q.sp !== 5) q.t = randT(); } }
@@ -276,7 +283,7 @@
     var now0 = performance.now(), gS = G, sg = $('s-game');
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) { var t = G.g[r][c]; t.y = r - ROWS - 0.6 - (ROWS - 1 - r) * 0.22; if (!REDUCED) t.fd = now0 + 60 + c * 36 + (ROWS - 1 - r) * 20; }
     sg.classList.remove('enter'); void sg.offsetWidth; sg.classList.add('enter'); setTimeout(function () { if (G === gS) sg.classList.remove('enter'); }, 1300);
-    G.busy = true; settle().then(function () { if (G !== gS) return; G.busy = false; if (G.hintT > 0) G.hintT = performance.now(); stamp('KRENI!', 'go'); SFX.go(); if (G.bonus.length) setTimeout(function () { if (G !== gS) return; G.bonus.forEach(function (q) { if (G.g[q.r][q.c] === q) bornFx(q); }); SFX.make(1); toast('NIZ POBEDA ' + G.ws); }, 260); });
+    G.busy = true; settle().then(function () { if (G !== gS) return; G.busy = false; if (G.hintT > 0) G.hintT = performance.now(); stamp('KRENI!', 'go'); SFX.go(); if (G.bonus.length) setTimeout(function () { if (G !== gS) return; G.bonus.forEach(function (q) { if (G.g[q.r][q.c] === q) bornFx(q); }); SFX.make(1); toast('NIZ POBEDA ' + G.ws); }, 260); else if (G.def.hard) say('Težak nivo. Čuvaj posebne figure.', 2600); });
   }
   function layout() {
     var b = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -435,7 +442,7 @@
     swapData(a, b); if (dg && !REDUCED) { a.x += dg[0]; a.y += dg[1]; } tween(a, 190, 0.17); tween(b, 190, -0.08); SFX.swap(); await settle(); if (G !== g1) return;
     var special = isSp(a) || isSp(b), groups = findGroups();
     if (!special && !groups.length) { swapData(a, b); tween(a, 170, 0.08); tween(b, 170, -0.04); a.wob = b.wob = performance.now() + 150; SFX.bad(); buzz(30); await settle(); await wait(180); if (G === g1) free(); return; }
-    G.moves--; hud(); if (G.moves === 5 && G.def.moves > 8) { stamp('JOŠ 5 POTEZA', 'warn5'); SFX.warn(); } var tp = document.querySelector('.tip'); if (tp && G.moves < G.def.moves - 1) tp.remove();
+    G.moves--; hud(); if (G.moves === 5 && G.def.moves > 8) { stamp('JOŠ 5 POTEZA', 'warn5'); SFX.warn(); say('Još 5 poteza. Biraj pažljivo.', 2400); } var tp = document.querySelector('.tip:not(.say)'); if (tp && G.moves < G.def.moves - 1) tp.remove();
     if (special) {
       var cells = [];
       if (a.sp === 4 || b.sp === 4) {
@@ -810,7 +817,8 @@
     if ($('mv').textContent !== String(G.moves)) { $('mv').textContent = G.moves; if (G.moves < G.def.moves) bump('moves'); } $('moves').classList.toggle('low', G.moves <= 4 && !G.won); if (G.dsc == null) { G.dsc = G.score; $('g-score').textContent = G.score; } $('g-lvl').textContent = G.def.n; $('g-lives').textContent = lives().n; $('g-ws').textContent = SAVE.ws || 0; $('g-ws').parentNode.classList.toggle('z', !SAVE.ws);
     var box = $('goals'); box.classList.toggle('g3', G.goals.length > 2);
     if (box.childNodes.length !== G.goals.length) { box.innerHTML = ''; G.goals.forEach(function (g) { var d = document.createElement('div'); d.className = 'goal'; d.appendChild(icon(g.k === 't' ? g.t : g.k, 32)); var b = document.createElement('b'); d.appendChild(b); box.appendChild(d); }); }
-    G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; if (g.left === 0 && !g.dn) { g.dn = 1; if (G.moves < G.def.moves || G.score) { retrig(d, 'fin'); SFX.goal(); } } });
+    G.goals.forEach(function (g, i) { var d = box.childNodes[i]; d.classList.toggle('ok', g.left === 0); d.lastChild.textContent = g.left === 0 ? '✓' : g.left; if (g.left === 0 && !g.dn) { g.dn = 1; if (G.moves < G.def.moves || G.score) { retrig(d, 'fin'); SFX.goal(); if (G.goals.some(function (q) { return q.left > 0; })) say('Jedan cilj je gotov!'); } } });
+    var lf = 0; G.goals.forEach(function (g) { lf += g.left; }); if (lf > 0 && lf <= 3 && G.nearN !== lf && G.moves > 0 && G.moves < G.def.moves) { G.nearN = lf; say(lf === 1 ? 'Još samo jedno!' : 'Još samo ' + lf + '!'); }
   }
   function stamp(t, cls) { if (REDUCED) return; var e = document.createElement('div'); e.className = 'praise stamp ' + (cls || ''); e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); }
   function praise(t) { var e = document.createElement('div'); e.className = 'praise'; e.textContent = t; stage.appendChild(e); setTimeout(function () { e.remove(); }, 950); SFX.praise(); juice(4, ROWS / 2 - 0.5, COLS / 2 - 0.5, G && G.zc || LIME); }
