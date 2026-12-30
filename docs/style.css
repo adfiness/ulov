@@ -1236,3 +1236,7 @@ a.tt{color:var(--ink)}
 @media (min-width:1200px){.card .nm{height:55px}.rail .nm{height:50px}}
 .sk .nm{height:14px}
 .ghzp p.ghws{margin-top:4px}.ghzp p.ghws span:first-child{color:var(--lime)}
+/* 3D likovi */
+img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canvas{display:block}
+.bfig,.bfig .fig.bhd{width:56px}.bhd{display:block;height:56px}.bhd img{display:block;width:56px;height:56px}.bhd.jump{animation:bhj .7s cubic-bezier(.3,.7,.4,1)}@keyframes bhj{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.06)}70%{transform:translateY(0) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.bhd.jump{animation:none}}

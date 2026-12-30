@@ -48,7 +48,7 @@
       rpc: function (name, args) {
         window.__sbCalls.push('rpc:' + name);
         if (name === 'buy_item') {   // kao server: cena sa strane servera, jednom po komadu, skida poene
-          var PR = { hat_kapa: 150, bdg_zvezda: 50, hat_kruna: 600, bg_zalazak: 200 }, c = cloud(); c.pts = c.pts == null ? 110 : c.pts; c.own = c.own || [];
+          var PR = { hat_kapa: 150, top_crna: 50, eye_vizir: 250, hat_kacket: 200 }, c = cloud(); c.pts = c.pts == null ? 110 : c.pts; c.own = c.own || [];
           var pr = PR[args.p_item]; if (!pr) return Promise.resolve({ data: null, error: { message: 'nepoznat komad' } });
           if (c.own.indexOf(args.p_item) < 0) { if (c.pts < pr) return Promise.resolve({ data: null, error: { message: 'nema dovoljno poena' } }); c.pts -= pr; c.own.push(args.p_item); saveCloud(c); }
           return ok([{ points: c.pts, earned: 110, streak: 1 }]);

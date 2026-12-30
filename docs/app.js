@@ -1767,7 +1767,7 @@
   function bud() {
     if (!WR) return '';
     var q = dq(), ch = budChips(q), n = dqN(q);
-    return '<div class="bud" id="bud"><a class="bfig" href="#wardrobe" aria-label="Tvoj lik · otvori garderobu">' + figure(myAv(), myWear() || {}, { w: 46, cls: Date.now() < BUDJ ? 'jump' : '' }) + '</a>' +
+    return '<div class="bud" id="bud"><a class="bfig" href="#wardrobe" aria-label="Tvoj lik · otvori garderobu">' + '<span class="fig bhd' + (Date.now() < BUDJ ? ' jump' : '') + '">' + avatar(myAv(), 56, myWear() || {}) + '</span></a>' +
       '<div class="bin"><div class="btop"><div class="bza" role="list" aria-label="Za tebe">' + ch.map(function (c) { return '<a role="listitem" class="bch' + (c.c ? ' ' + c.c : '') + '" href="' + esc(c.h) + '"' + (c.a ? ' data-act="' + c.a + '"' : '') + '>' + esc(c.t) + '</a>'; }).join('') + '</div><span class="bside"><b class="bcnt" aria-label="Gotovo zadataka: ' + n + ' od 3">' + n + '/3</b>' + (ch.length > 1 ? '<span class="bdots" aria-hidden="true">' + ch.map(function (c, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') + '</span>' : '') + '</span></div><div class="dq3">' + q.ids.map(dqField).join('') + '</div></div></div>';
   }
   // na telefonu se vidi jedna po jedna poruka (cela, bez secenja); same se smenjuju, a mogu i prstom
@@ -1782,8 +1782,8 @@
   // prvi ulazak u danu: lik mahne (poskoci) kad se uvodni ekran skloni
   function budWave() {
     if (store.get('budDay', '') === today() || REDUCED) return;
-    store.set('budDay', today()); BUDJ = Date.now() + 4300;
-    var f = document.querySelector('#bud .fig'); if (f) f.classList.add('jump');
+    var f = document.querySelector('#bud .fig'); if (!f) return;   // traka jos nije na ekranu (prvo podesavanje): mahne kad se pojavi
+    store.set('budDay', today()); BUDJ = Date.now() + 4300; f.classList.add('jump');
   }
 
   /* ---------- prvi minut: podesavanje kao kratka prica u cetiri koraka ---------- */
