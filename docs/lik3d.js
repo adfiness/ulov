@@ -199,7 +199,8 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
     if (o.interactive) { var lx = 0, mv = 0; cv.style.cursor = 'grab';
       cv.addEventListener('pointerdown', function (e) { v.drag = true; lx = e.clientX; mv = 0; v.st.user = true; });
       root.addEventListener('pointermove', function (e) { if (!el.isConnected) return; var r = cv.getBoundingClientRect(); v.px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)); v.py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .35) * 2)); if (!v.drag) return; var d = e.clientX - lx; lx = e.clientX; mv += Math.abs(d); v.st.tyaw = Math.max(-.55, Math.min(.3, v.st.tyaw + d * .012)); }, { passive: true });
-      root.addEventListener('pointerup', function () { if (v.drag) { v.drag = false; if (mv < 6 && v.st.jump <= 0) v.st.jump = 1; } }, { passive: true }); }
+      root.addEventListener('pointerup', function () { if (v.drag) { v.drag = false; if (mv < 6 && v.st.jump <= 0) v.st.jump = 1; } }, { passive: true });
+      root.addEventListener('pointercancel', function () { v.drag = false; }, { passive: true }); }   // skrol prstom preko lika prekida prevlacenje bez pointerup
     load(function () { texs(need(l), function () { if (!el.isConnected) return; v.M = build(l); tick0(); }); }); return v; }
 
   // ---------- popunjavanje mesta u stranici: <img data-u3="head|full|tile"> i <span data-u3="live">

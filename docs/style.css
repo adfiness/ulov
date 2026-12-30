@@ -1314,3 +1314,15 @@ a.obc{display:block;color:inherit}
 
 /* lupa u zaglavlju liste: pretraga je dostupna sa svake liste */
 .back a.b.sbtn{margin-left:auto;margin-right:0;flex:none;justify-content:flex-end}
+
+/* kvacice (S, C, Z sa kvacicom) su secene jer je red bio nizak uz overflow:hidden */
+.me .min b,.me.link .min b,.wfi>b{line-height:1.5}
+.ghz b{line-height:1.5}
+/* racunar: traka i mreza kategorija imaju jednake kolone i pune redove; dugmad za najmanji popust iste sirine */
+@media (min-width:1200px){
+  .crail{display:grid;grid-template-columns:repeat(var(--cn,8),minmax(0,1fr));overflow:visible}
+  .crail a{justify-content:center;padding:0 8px;min-width:0}
+  .cats{display:grid;grid-template-columns:repeat(var(--cn,4),minmax(0,1fr))}
+  .cats .cat{flex:none}
+}
+@media (min-width:700px){.row>.pick{display:grid;grid-auto-flow:column;grid-auto-columns:58px;gap:6px}.row>.pick .sz{min-width:0;width:100%;padding:0}}

@@ -24,6 +24,8 @@ const T = [
   ['Lopta za fudbal Puma Big cat ball', '', 'ostalo'],
   // "ranc" usred reci nije ranac
   ['ICEPEAK Jakna BRANCH', 'jakne', 'jakne'], ['Pantalone sa francuskim džepovima', '', 'pantalone'], ['LOTTO Dukserica FRANCESCA FZ HD', '', 'duksevi'], ['Icepeak Branch', 'jakne', 'jakne'], ['KRONOS Ranac Men', '', 'torbe'], ['Rančevi za školu', '', 'torbe'],
+  // glavna imenica je ispred predloga; reci dodataka ne hvataju deo reci
+  ['Pantalone na preklop sa kaišem', '', 'pantalone'], ['Midi kaput sa efektnim krznom i kaišem', '', 'jakne'], ['Majica Slipknot', '', 'majice'], ['adidas Kaiser Liga 2', 'kopacke', 'obuca'], ['Kožni kaiš', '', 'dodaci'], ['Džemper sa rajsferšlusom', '', 'dzemperi'], ['Top sa šljokicama', 'kosulje i bluze', 'majice'], ['adidas Top Sala Competition II', 'patike', 'obuca'], ['Čarape za patike', '', 'ves'], ['OnCloud Dukserica Zero Jacket PAF', '', 'duksevi'], ['Padded jacket with zip', '', 'jakne'], ['Buttoned waistcoat', 'sakoi', 'jakne'],
 ];
 for (const [name, cat, want] of T) assert.equal(classify(name, cat), want, name + ' -> ' + classify(name, cat) + ', treba ' + want);
 console.log('classify: OK (' + T.length + ')');
