@@ -117,6 +117,8 @@ jobs:
         run: |
           if [ -z "$SUPABASE_SERVICE_KEY" ]; then echo "obavestenja: tajna nije podesena, preskacem"; exit 0; fi
           node scraper/notify.mjs || true
+      - name: Tekst objave ULOV dana
+        run: node scraper/objava.mjs || echo "objava: preskoceno"
       - name: Sacuvaj podatke
         run: |
           git config user.name "ulov-bot"
