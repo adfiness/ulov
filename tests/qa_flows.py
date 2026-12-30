@@ -407,6 +407,7 @@ def test_journal(t):
     for tid in ('patike', 'ulov1', 'u50', 'u10k', 'zbirka', 'niz3', 'komplet'): ok(tid not in j['u'], 'zvanje %s ne sme da se osvoji bez potvrdjenog ulova' % tid)
     ok(len(pg.query_selector_all('.ttg .tt')) == 16 and len(pg.query_selector_all('.ttg .tt.got')) == 2, 'mreza zvanja')
     pg.click('.tt.got[data-id=strpljiv]'); t.settle(pg)
+    t.nav(pg, 'i-' + five[0]['id']); ok('Cilj dostignut' in txt(pg) and pg.query_selector('.row.ask [data-act=share]'), 'dostignut cilj: poziv da se ulov podeli'); t.nav(pg, 'journal')
     ok('STRPLJIV LOVAC' in pg.inner_text('#nav .nfoot'), 'zvanje se ne vidi pored nadimka u navigaciji')
     t.nav(pg, 'account'); ok('STRPLJIV LOVAC' in pg.inner_text('.pf .pftg'), 'zvanje se ne vidi na profilu')
     # odlazak u radnju: trag + pitanje; tek odgovor DA pravi ulov i ustedu
@@ -547,6 +548,7 @@ def test_hero_counts_new_good(t):
 
 def test_no_setup_wall_for_game(t):
     c = t.ctx(); pg = t.page(c, 'game'); ok('ČOPOR' in txt(pg) and 'PODESI SVOJ ULOV' not in txt(pg), 'igra mora da radi bez podesavanja')
+    ok(pg.evaluate("getComputedStyle(document.getElementById('nav')).display") != 'none' and len(pg.query_selector_all('#nav a')) >= 5, 'igrac bez podesavanja treba da ima navigaciju')
     t.nav(pg, 'wardrobe'); ok('GARDEROBA' in txt(pg), 'garderoba bez podesavanja')
     t.nav(pg, 'best'); ok('PODESI SVOJ ULOV' in txt(pg), 'lista snizenja trazi podesavanje'); ok(not pg.errs, pg.errs)
 

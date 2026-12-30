@@ -467,6 +467,7 @@
       (gone ? '<div class="row"><div>Više nije na listi sniženja<small>cena iznad je poslednja koju smo videli</small></div></div>' : sizes) +
       (!gone && want.length && !mine.length && it.group !== 'none' ? '<div class="row"><div>Nema tvoje veličine ' + esc(want.join('/')) + '<small>' + ((P.sw || {})[it.id] ? 'čekaš je · kad stigne, ' + tellWhere() + ' i u PRAĆENJU' : 'tapni JAVI MI · kad stigne, ' + tellWhere() + ' i u PRAĆENJU') + '</small></div><button class="btn sm' + ((P.sw || {})[it.id] ? '' : ' on') + '" data-act="szwatch" data-id="' + esc(it.id) + '">' + ((P.sw || {})[it.id] ? 'NE ČEKAJ' : 'JAVI MI') + '</button></div>' : '') +
       (jr().q[it.id] ? askRow(it.id) : '') +
+      (!gone && S.watch[it.id] && it.price <= S.watch[it.id] ? '<div class="row ask"><div>Cilj dostignut<small>cena je stigla do ' + rsd(S.watch[it.id]) + ' RSD koje si postavio</small></div><button class="btn sm" data-act="share" data-id="' + esc(it.id) + '">PODELI ULOV</button></div>' : '') +
       '<div class="row"><label for="tgt">Prati cenu<small>kad padne na ovu cenu ili niže, ' + tellWhere() + '</small></label><input id="tgt" inputmode="numeric" placeholder="RSD" data-id="' + esc(it.id) + '" value="' + esc(S.watch[it.id] || '') + '"></div>' +
       '<div class="pick tq">' + [10, 20, 30].map(function (pc) { var v = tgtFor(it, pc), on = S.watch[it.id] === v; return '<button class="sz' + (on ? ' on' : '') + '" data-act="tq" data-id="' + esc(it.id) + '|' + pc + '" aria-pressed="' + on + '"><span>−' + pc + '% · ' + rsd(v) + '</span></button>'; }).join('') + '</div>' +
       (inStore(it.store) ? '<div class="row warn" style="margin-top:0"><div>Kupuje se samo u radnji<small>' + esc(storeName(it.store)) + ' nema online prodaju. Cena je sa njihovog sajta, a da li ima tvoje veličine proveri u radnji.</small></div></div>' : '') +
@@ -707,7 +708,7 @@
     try { h = decodeURIComponent(h); } catch (e0) { h = ''; }
     if (/^(access_token|error)=/.test(h)) { if (/^error=/.test(h)) { A.msg = 'Link iz mejla je istekao. Zatraži novi kod.'; h = 'account'; } else h = ''; }
     if (h.indexOf('p=') === 0 && PACK) { PACK.invite(h.slice(2)); location.replace('#pack'); return; }   // link poziva u copor
-    document.body.classList.toggle('nonav', !P.done);
+    document.body.classList.toggle('nonav', !P.done && h !== 'game' && h !== 'wardrobe' && h !== 'pack');   // ko dodje samo da igra ima navigaciju; ostali tabovi vode na prvi minut
     // igra, garderoba i copor rade i bez podesavanja (ko dodje samo da igra ne dobija zid velicina); podesavanje trazi tek lista snizenja
     if (!P.done && h !== 'account' && h !== 'about' && h !== 'pack' && h !== 'game' && h !== 'wardrobe' && h.indexOf('w=') !== 0 && h.indexOf('i-') !== 0) { $app.innerHTML = setup(); $nav.innerHTML = ''; if (animate) enter(); return; }
     var al = alerts(); jrScan(al); dqGame();
