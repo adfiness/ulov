@@ -55,7 +55,7 @@ returns int language sql immutable set search_path = '' as $$
     when 'top_kosulja' then 70
     when 'top_pruge' then 60
     when 'top_rolka' then 80
-    when 'top_trag' then 600
+    when 'top_trag' then 400
     when 'top_krop' then 60
     when 'top_bluza' then 80
     when 'top_haljina' then 150
@@ -75,7 +75,7 @@ returns int language sql immutable set search_path = '' as $$
     when 'shoe_visoke' then 80
     when 'shoe_karo' then 400
     when 'shoe_romb' then 400
-    when 'shoe_trag' then 400
+    when 'shoe_trag' then 250
     when 'shoe_stikle' then 90
     when 'shoe_salonke' then 70
     when 'shoe_cizmice' then 150
@@ -83,11 +83,11 @@ returns int language sql immutable set search_path = '' as $$
     when 'bag_ranac' then 110
     when 'bag_pojas' then 80
     when 'bag_karo' then 450
-    when 'bag_trag' then 400
+    when 'bag_trag' then 250
     when 'glv_kozne' then 90
     when 'glv_vunene' then 60
     when 'glv_romb' then 350
-    when 'glv_trag' then 350
+    when 'glv_trag' then 300
     when 'pose_stav' then 0
     when 'pose_dzep' then 0
     when 'pose_sef' then 80
@@ -204,7 +204,7 @@ revoke all on function public.set_look(jsonb) from public, anon;
 grant execute on function public.set_look(jsonb) to authenticated;
 
 -- nagrade: poeni za prvi prelazak nivoa (10 po nivou, najvise 15 nivoa dnevno), dnevna nagrada niza
--- (5, 10, 15, 20, 25, 30, pa 50 sedmog dana, i tako ukrug) i komadi koji se osvajaju.
+-- (5, 10, 15, 20, 25, 30, pa 50 sedmog dana; od osmog dana ciklus 20, 20, 20, 20, 20, 30, 50) i komadi koji se osvajaju.
 -- Bezbedno je zvati vise puta: svaka nagrada se daje jednom.
 create or replace function public.claim_rewards()
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -238,7 +238,7 @@ begin
 
   -- 2) dnevna nagrada niza: samo ako je danas vec upisan dolazak (award 'visit'), jednom dnevno
   if w.last_day = d and w.streak >= 1 then
-    day_gain := (array[5, 10, 15, 20, 25, 30, 50])[((w.streak - 1) % 7) + 1];
+    day_gain := case when w.streak <= 7 then (array[5, 10, 15, 20, 25, 30, 50])[w.streak] else (array[20, 20, 20, 20, 20, 30, 50])[((w.streak - 1) % 7) + 1] end;
     insert into public.ledger (user_id, day, kind, amount) values (u, d, 'daily', day_gain) on conflict do nothing;
     get diagnostics n = row_count;
     if n = 0 then day_gain := 0; end if;
