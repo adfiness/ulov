@@ -68,6 +68,7 @@
     }).join('');
     return '<div class="grp">' + sn.s.name + ' · još ' + sn.left + (sn.left === 1 ? ' dan' : ' dana') + '</div><div class="pk-season">' + tiers + '</div><p class="mute pk-p">' + (c.guest ? 'Dani se broje i sada. Komad ulazi u garderobu kad napraviš nalog; posle sezone ne može ni da se kupi ni da se osvoji.' : 'Svaki dan kad dođeš u sezoni se broji. Ovi komadi ne mogu da se kupe, a posle sezone ni da se osvoje.') + '</p>';
   }
+  function clan(n) { var m = n % 100, k = n % 10; return k === 1 && m !== 11 ? ' član' : k >= 2 && k <= 4 && (m < 12 || m > 14) ? ' člana' : ' članova'; }
   function hubHtml(c) {
     var d = ST.data, sub = c.guest ? 'grupa od 2 do 5 članova: zajednički niz i želje' : ST.off ? 'još nije uključen na serveru' : d ? 'danas ' + d.members.filter(function (m) { return m.today; }).length + ' od ' + d.members.length + ' · niz ' + d.streak + (d.streak === 1 ? ' dan' : ' dana') + (function () { var x = d.members.filter(function (m) { return !m.today && !m.me; })[0]; return x ? ' · podseti: ' + c.esc(x.nick) : ' · svi su tu'; })() : 'napravi ga ili uđi kodom: zajednički niz i zajedničke želje';
     return seasonHtml(c) + '<a class="row pk-link" href="#pack"><div>' + (d ? c.esc(d.name) : 'Moj čopor') + '<small>' + sub + '</small></div><span class="pill">' + (d ? 'OTVORI' : 'POGLEDAJ') + '</span></a>';
@@ -116,7 +117,7 @@
   }
   function topHtml(c) {
     var t = ST.top; if (!t || !t.length) return '';
-    return '<div class="grp">ČOPORI NA VRHU</div><div class="list">' + t.slice(0, 5).map(function (p, i) { return '<div class="row pk-top"><span class="bn">' + (i + 1) + '</span><div style="min-width:0;flex:1"><span class="clip">' + c.esc(p.name) + '</span><small>' + p.n + ' članova · niz ' + p.streak + '</small></div><b>' + c.rsd(p.total) + '</b></div>'; }).join('') + '</div>';
+    return '<div class="grp">ČOPORI NA VRHU</div><div class="list">' + t.slice(0, 5).map(function (p, i) { return '<div class="row pk-top"><span class="bn">' + (i + 1) + '</span><div style="min-width:0;flex:1"><span class="clip">' + c.esc(p.name) + '</span><small>' + p.n + clan(p.n) + ' · niz ' + p.streak + '</small></div><b>' + c.rsd(p.total) + '</b></div>'; }).join('') + '</div>';
   }
   function run(c, name, args) {
     if (ST.busy || !c.sb || !c.user) return; ST.busy = true; ST.msg = ''; c.rerender();
