@@ -119,7 +119,7 @@ a{color:inherit;text-decoration:none}
 #pal i.sad{animation:none;transform:rotate(5deg) translateY(3%) scaleY(.96);filter:grayscale(.7) brightness(.8);transition:transform .5s,filter .5s}
 @keyframes palidle{50%{transform:scaleY(1.018) scaleX(.992)}}
 @keyframes palin{from{transform:translateY(40%) scaleY(.7);opacity:0}}
-@keyframes palhop{0%{transform:scale(1.06,.9)}35%{transform:translateY(-16%) scale(.95,1.07)}70%{transform:translateY(0) scale(1.07,.92)}100%{transform:none}}
+@keyframes palhop{0%{transform:scale(1.06,.9)}35%{transform:translateY(-8%) scale(.96,1.05)}70%{transform:translateY(0) scale(1.07,.92)}100%{transform:none}}
 #stage.pal .tip{left:var(--palw,70px);right:2px;transform:none;max-width:none;animation-name:tipin2}@keyframes tipin2{from{opacity:0;transform:translateY(10px)}}
 #stage.pal .tip:before{content:"";position:absolute;right:100%;bottom:14px;border:7px solid transparent;border-right-color:#f4f4f0;border-left:0}
 #s-game>#pal.wide{position:relative;left:auto;grid-area:x;align-self:stretch;min-height:0;margin:14px 0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(180deg,rgba(29,30,37,0),var(--panel) 85%);border-bottom:4px solid var(--zc)}
@@ -129,7 +129,8 @@ a{color:inherit;text-decoration:none}
 @media (min-width:980px) and (min-height:560px){#s-game>#sub span{order:1}#s-game>#sub .s-lv{order:3}#s-game>#sub .s-ws,#s-game>#sub .s-ws.z{order:4;display:block}#s-game>#sub span:last-child{order:2}#sub u{display:inline}}
 .lvb.hard{background:var(--warn)}
 #stage.pal .tip.say{right:auto;max-width:calc(100% - var(--palw,70px) - 2px);animation:tipin2 .25s ease-out both}
-#stage .tip.low{left:0;right:0;bottom:-58px;transform:none;max-width:none;min-height:48px;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:none;animation-name:tipin2}#stage .tip.low:before{display:none}
+#stage .tip.low{left:0;right:0;top:-29px;bottom:auto;height:25px;padding:0 8px;transform:none;max-width:none;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:none;font-size:11px;white-space:nowrap;animation-name:tipin2}#stage .tip.low:before{display:none}#s-game:has(.tip.low) #sub{visibility:hidden}
+#pal.wide .tip{left:10px;right:10px;top:10px;bottom:auto;transform:none;max-width:none;animation-name:tipin2}
 .card .rec{display:inline-block;margin:0 6px 0 0;padding:3px 7px 2px;background:var(--lime);color:#0b0b0c;font:400 15px/1.2 Anton,Impact,sans-serif;letter-spacing:.05em}
 .stats b{transform-origin:0 50%}
 .scr.on{animation:scrin .22s ease-out}@keyframes scrin{from{opacity:0;transform:translateY(8px)}}

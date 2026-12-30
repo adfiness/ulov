@@ -66,7 +66,7 @@
     if (window.matchMedia && matchMedia('(min-width:980px) and (min-height:560px)').matches) { if (PAL.parentNode !== sg) sg.appendChild(PAL); PAL.className = 'wide'; PAL.style.cssText = ''; stage.classList.remove('pal'); return; }
     var band = b.height - (oy + cs * ROWS) - 8;
     if (band < 92) { if (PAL.parentNode) PAL.parentNode.removeChild(PAL); stage.classList.remove('pal'); return; }
-    var hh = Math.round(Math.min(132, band - 10)), ww = Math.round(hh * 120 / 224); if (PAL.parentNode !== stage) stage.appendChild(PAL); PAL.className = '';
+    var hh = Math.round(Math.min(132, band - 22)), ww = Math.round(hh * 120 / 224); if (PAL.parentNode !== stage) stage.appendChild(PAL); PAL.className = '';
     PAL.style.cssText = 'height:' + hh + 'px;width:' + ww + 'px;bottom:' + Math.max(0, Math.round((band - hh) / 2) - 2) + 'px'; stage.classList.add('pal'); stage.style.setProperty('--palw', (ww + 10) + 'px');
   }
   // lik komentarise igru u oblacicu pored sebe (samo gde stoji ispod table)
@@ -219,7 +219,7 @@
   /* ---------- nivoi: izvedeni iz broja nivoa, uvek isti za sve ---------- */
   function rng(seed) { var s = (seed * 2654435761) >>> 0; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return (s % 100000) / 100000; }; }
   var COLS = 7, ROWS = 8, MAXLVL = 80;
-  var MOVADJ = { 13: -5, 46: -3, 73: -3, 48: 4, 59: 3, 60: 4, 72: 4 }, HARD = { 48: 1, 51: 1, 54: 1, 60: 1, 61: 1, 63: 1, 67: 1, 68: 1, 69: 1, 72: 1 }, SOFT = { 48: 1, 60: 1 };   // SOFT: bez dvostrukog leda uz ivicu table (tamo je odlucivala sreca)
+  var MOVADJ = { 13: -5, 46: -3, 73: -3, 48: 4, 59: 3, 60: 4, 67: 2, 72: 4 }, HARD = { 48: 1, 51: 1, 54: 1, 60: 1, 61: 1, 63: 1, 67: 1, 68: 1, 69: 1, 72: 1 }, SOFT = { 48: 1, 60: 1 };   // SOFT: bez dvostrukog leda uz ivicu table (tamo je odlucivala sreca)
   function levelDef(n) {
     var r = rng(n * 7 + 3), kinds = n <= 2 ? 4 : n <= 9 ? 5 : 6, goals = [], ice = [];
     var pick = function (k) { var a = []; while (a.length < k) { var t = Math.floor(r() * kinds); if (a.indexOf(t) < 0) a.push(t); } return a; };
@@ -834,7 +834,7 @@
   }
   // kratak savet na dnu table kad se nesto pojavi prvi put
   var TIPS = { 1: 'Prevuci figuru da spojiš tri iste', 2: 'Četiri u nizu prave strelu', 3: 'Spajaj na ledu da ga razbiješ', 4: 'Ugao ili T pravi bombu', 5: 'Pet u nizu pravi ULOV', 13: 'Spajaj tik pored kutije da je razbiješ', 22: 'Figura pod lancem se ne pomera: spoji je u nizu' };
-  function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip' + (stage.getBoundingClientRect().height - (oy + cs * ROWS) < 64 && $('bst').getBoundingClientRect().top > stage.getBoundingClientRect().bottom - 4 ? ' low' : ''); e.textContent = TIPS[n]; stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
+  function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip' + (stage.getBoundingClientRect().height - (oy + cs * ROWS) < 64 && $('bst').getBoundingClientRect().top > stage.getBoundingClientRect().bottom - 4 ? ' low' : ''); e.textContent = TIPS[n]; if (PAL && PAL.className === 'wide' && PAL.parentNode) { e.className = 'tip'; PAL.appendChild(e); } else stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   var cardTok = 0, HEART = '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>';
