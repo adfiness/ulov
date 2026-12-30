@@ -1404,10 +1404,10 @@
         ['settings', 'PODEŠAVANJA', 'veličine, radnje, obaveštenja']].map(function (x) { return '<a class="pfe" href="#' + x[0] + '"><b>' + x[1] + (x[3] ? '<i class="dot" aria-label="novo"></i>' : '') + '</b><small>' + x[2] + '</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>'; }).join('') + '</div>' +
       '<div class="cols acc"><div>';
     var avs = '<div class="avgrid' + (WR && WR.AVP && WR.AVP.length === 4 ? ' av16' : '') + '">' + AV.map(function (a) {
-      return '<button class="avb' + (myAv() === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 64) + '</button>';
+      return '<button class="avb' + (myAv() === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 160) + '</button>';
     }).join('') + (WR && WR.AVP ? WR.AVP.map(function (a) {
       var has = owns('av_' + a[0]);
-      return '<button class="avb prem' + (myAv() === a[0] ? ' on' : '') + (has ? '' : ' lock') + '" data-act="' + (has ? 'avatar' : 'avlock') + '" data-id="' + a[0] + '" aria-label="' + esc(a[1]) + (has ? '' : ', osvaja se: ' + esc(WR.source('av_' + a[0]))) + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 64) + (has ? '' : '<svg class="lk" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="3" y="10" width="16" height="11" fill="currentColor"/></svg>') + '</button>';
+      return '<button class="avb prem' + (myAv() === a[0] ? ' on' : '') + (has ? '' : ' lock') + '" data-act="' + (has ? 'avatar' : 'avlock') + '" data-id="' + a[0] + '" aria-label="' + esc(a[1]) + (has ? '' : ', osvaja se: ' + esc(WR.source('av_' + a[0]))) + '" aria-pressed="' + (myAv() === a[0]) + '">' + avatar(a[0], 160) + (has ? '' : '<svg class="lk" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="3" y="10" width="16" height="11" fill="currentColor"/></svg>') + '</button>';
     }).join('') : '') + '</div>';
     if (g) {
       h += '<div class="grp" style="margin-top:0">TVOJ LOVAC</div>' + avs + dqBlock() + '</div><div>';
@@ -1534,7 +1534,7 @@
   }
   function accountAct(act, id) {
     if (act === 'avlock') { toast('Retki ulov · osvaja se: ' + (WR ? WR.source('av_' + id) : '')); return true; }
-    if (act === 'avatar') { if (WR && WR.BY['av_' + id] && !owns('av_' + id)) return true; A.prof = A.prof || { nick: '', avatar: 'lisica' }; A.prof.avatar = id; store.set('profile', A.prof); return true; }
+    if (act === 'avatar') { A.prof = A.prof || { nick: '', avatar: 'lisica' }; if (A.prof.avatar !== id) { A.prof.avatar = id; store.set('profile', A.prof); var an = AV.filter(function (x) { return x[0] === id; })[0]; toast('Tvoj lovac: ' + (an ? an[1] : id)); } return true; }
     if (act === 'othermail') { A.step = ''; A.code = ''; A.msg = ''; return true; }
     if (act === 'login' || act === 'signup' || act === 'sendlink') {
       var ee = document.getElementById('email'), em = String((ee && ee.value) || A.email || '').trim().toLowerCase(), pe = document.getElementById('pass'), pw = pe ? pe.value : (A.pass || '');
@@ -1929,7 +1929,7 @@
     } else {
       body = '<div class="obst"><div class="obfig">' + figure(av, {}, { w: 104 }) + '</div><div class="obwho"><small>TVOJ LOVAC</small><b>' + esc(name) + '</b>' +
         '<p class="obnote">Nosi ono što kupiš poenima i osvojiš u igri.</p></div></div>' +
-        '<div class="grp">ŽIVOTINJA</div><div class="avgrid obav">' + AV.map(function (a) { return '<button class="avb' + (av === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (av === a[0]) + '">' + avatar(a[0], 64) + '</button>'; }).join('') + '</div>';
+        '<div class="grp">ŽIVOTINJA</div><div class="avgrid obav">' + AV.map(function (a) { return '<button class="avb' + (av === a[0] ? ' on' : '') + '" data-act="avatar" data-id="' + a[0] + '" aria-label="' + a[1] + '" aria-pressed="' + (av === a[0]) + '">' + avatar(a[0], 160) + '</button>'; }).join('') + '</div>';
     }
     var prog = '<div class="obp" role="img" aria-label="Korak ' + (st + 1) + ' od ' + OBN + '">' + OBT.map(function (x, k) { return '<i class="' + (k < st ? 'done' : k === st ? 'cur' : '') + '"></i>'; }).join('') + '</div>';
     return '<div class="setup ob s' + st + '"><div class="sintro"><div class="brand big">' + LOGO + '<b>ULOV</b></div>' + prog + '<p class="obk">PODESI SVOJ ULOV · ' + (st + 1) + ' / ' + OBN + ' · ' + T[0] + '</p><h1>' + T[1] + '</h1><p class="mute">' + T[2] + '</p></div><div class="sform">' + loadErr() + body +
