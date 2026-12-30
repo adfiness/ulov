@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "scrape": "node scraper/scrape.mjs",
-    "test": "node tests/classify.test.mjs && node tests/notify_brand.test.mjs && node tests/guard.test.mjs"
+    "test": "node tests/classify.test.mjs && node tests/notify_brand.test.mjs && node tests/guard.test.mjs && node tests/objava.test.mjs"
   },
   "dependencies": {
     "playwright": "^1.49.0",
