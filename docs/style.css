@@ -1295,3 +1295,11 @@ a.obc{display:block;color:inherit}
 .item .simwide{padding:0 16px 16px}
 @media (min-width:700px){.item .simwide{padding:0 28px 20px}}
 @media (min-width:1200px){.item .simwide{grid-column:1/-1;margin-top:8px;padding:0}.item .simwide .grid.sim{grid-template-columns:repeat(4,minmax(0,1fr))}.item .simwide .simall{max-width:520px;margin-left:auto;margin-right:auto}}
+
+/* ukus: cetiri dugmeta na artiklu (2 x 2), red ZA TEBE na pocetnoj */
+.three.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three.four .btn{height:48px}
+.three.four .btn.lk.on{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+.three.four .btn.lk.on svg{fill:none}
+.tastefine{margin-top:8px}
+.fyq{margin:-2px 0 10px}
