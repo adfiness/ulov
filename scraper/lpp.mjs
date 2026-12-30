@@ -50,14 +50,10 @@ export async function tailInfo(page) {
 }
 
 async function open(page, url) {
-  // sajt ponekad privremeno odbije (403/429/451): sacekaj pa probaj ponovo, do tri puta
-  let st = 0;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    st = resp ? resp.status() : 0;
-    if (![403, 429, 451].includes(st)) break;
-    await sleep(40000 + attempt * 30000);
-  }
+  // kad sajt odbije (403/429/451), stajemo odmah: nema ponovnih pokusaja
+  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const st = resp ? resp.status() : 0;
+  if ([403, 429, 451].includes(st)) return st;
   await page.waitForSelector('article', { timeout: 15000 }).catch(() => {});
   return st;
 }

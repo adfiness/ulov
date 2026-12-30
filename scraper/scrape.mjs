@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreItems } from './score.mjs';
 import { classify, groupOf, tidyName, isKids } from './classify.mjs';
+import { Robots, storeOrigins } from './robots.mjs';
 import { shrinkGuard, cleanName } from './guard.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,52 +20,29 @@ const now = Date.now();
 
 async function runStore(browser, id, store) {
   const engine = (await import(`./${store.engine}.mjs`)).default;
+  const UA = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/${browser.version()} Safari/537.36 ULOV-bot/1.0 (+https://github.com/adfiness/ulov)`;
   const ctx = await browser.newContext({
     locale: 'sr-RS', timezoneId: 'Europe/Belgrade', viewport: { width: 1366, height: 900 },
-    userAgent: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/${browser.version()} Safari/537.36 ULOV-bot/1.0 (+https://github.com/adfiness/ulov)`,
+    userAgent: UA,
   });
-  // slike nam ne trebaju za citanje: brze je i laksie za sajt
-  await ctx.route('**/*', (r) => (['media', 'font'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
+  // robots.txt radnje: razmak izmedju zahteva koji sajt trazi i putanje koje zabranjuje
+  const origins = storeOrigins(store), robots = new Robots(UA, log), denied = new Set();
+  let unknown = false;
+  for (const o of origins) { const rb = await robots.get(o); if (rb.unknown) unknown = true; if (rb.delay) { store.delayMs = Math.max(store.delayMs || 0, Math.ceil(rb.delay * 1000)); store.concurrency = 1; } }
+  if (store.concurrency === 1 && store.delayMs >= 5000) log(`${store.name}: robots.txt trazi razmak ${store.delayMs / 1000} s, citam jednu po jednu stranu`);
+  // slike nam ne trebaju za citanje (brze je i lakse za sajt); zahtevi ka zabranjenim putanjama se ne salju
+  await ctx.route('**/*', async (r) => {
+    const rq = r.request(), type = rq.resourceType();
+    if (['media', 'font'].includes(type)) return r.abort();
+    if (['document', 'xhr', 'fetch'].includes(type)) { let o = ''; try { o = new URL(rq.url()).origin; } catch (e) {}
+      if (origins.includes(o) && !(await robots.allowed(rq.url()))) { const k = o + new URL(rq.url()).pathname.split('/').slice(0, 3).join('/'); if (!denied.has(k)) { denied.add(k); log(`${store.name}: robots.txt zabranjuje ${k}, preskacem`); } return r.abort(); } }
+    return r.continue();
+  });
   let res = { items: [], cats: [], blocked: false };
-  try { res = await engine(ctx, id, store, CFG, log); }
+  if (unknown) { log(`${store.name}: robots.txt nije dostupan, ovaj put ne citam`); }
+  else try { res = await engine(ctx, id, store, CFG, log); }
   catch (e) { log(`${store.name}: greska ${e.message.split('\n')[0]}`); }
   try { return await finish(ctx, id, store, res); } finally { await ctx.close(); }
-}
-
-// Opis i sastav sa strane proizvoda, samo za najbolje ulove i samo jednom po artiklu (cuva se uz istoriju).
-async function readDetails(ctx, store, list, history) {
-  const todo = list.filter((i) => i.ulov && !history[i.id].d).slice(0, store.detailsPerRun ?? 40);
-  if (!todo.length) return 0;
-  const page = await ctx.newPage(); let done = 0;
-  for (const it of todo) {
-    try {
-      const resp = await page.goto(it.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-      const st = resp ? resp.status() : 0;
-      if ([403, 429, 451].includes(st)) break;
-      if (st !== 200) continue;
-      await page.waitForTimeout(1500);
-      await page.getByText(/^\s*(materijal i odr[zž]avanje|sastav)\s*$/i).first().click({ timeout: 2500 }).catch(() => {});
-      await page.waitForTimeout(700);
-      const d = await page.evaluate(() => {
-        let t = '';
-        for (const x of document.querySelectorAll('script[type="application/ld+json"]')) { try { const j = JSON.parse(x.textContent); if (j['@type'] === 'Product' && j.description) t = String(j.description); } catch {} }
-        if (t.replace(/\s+/g, ' ').trim().length < 25) t = (document.querySelector('meta[name=description]') || {}).content || t;
-        const body = (document.body.innerText || '').split(/drugi kupci su tako[dđ]e izabrali/i)[0];
-        const m = [];
-        for (const raw of body.split('\n')) {
-          const l = raw.trim().replace(/\s+/g, ' ');
-          if (l.length < 6 || l.length > 90 || !/\d{1,3}\s?%/.test(l) || /rsd|popust|jeftinij|^-|kupon|kod|newsletter|bilten/i.test(l)) continue;
-          if (!m.includes(l)) m.push(l);
-          if (m.length >= 4) break;
-        }
-        return { t: t.replace(/\s+/g, ' ').trim().slice(0, 320), m };
-      });
-      history[it.id].d = d; done++;
-    } catch { /* strana se nije otvorila: probacemo sledeci put */ }
-    await page.waitForTimeout(store.delayMs || 900);
-  }
-  await page.close();
-  return done;
 }
 
 async function finish(ctx, id, store, res) {
@@ -130,8 +108,9 @@ async function finish(ctx, id, store, res) {
     }
     list.sort((a, b) => b.score - a.score);
     counts[p] = list.length;
-    if (store.engine === 'lpp') { const n = await readDetails(ctx, store, list, history).catch(() => 0); if (n) log(`${store.name} ${p}: procitano opisa ${n}`); }
-    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand, d: history[i.id].d && (history[i.id].d.t || history[i.id].d.m.length) ? history[i.id].d : undefined,
+    // strane proizvoda se ne otvaraju i opisi se ne kopiraju: citamo samo liste snizenja
+    for (const i of list) if (history[i.id].d) delete history[i.id].d;
+    const slim = list.map((i) => ({ id: i.id, cat: i.cat, name: i.name, url: i.url, img: i.img, price: i.price, old: i.old, sizes: i.sizes, changedAt: i.changedAt, off: i.off, score: i.score, low: i.low, ulov: i.ulov, brand: i.brand,
       // istorija cene za prikaz u aplikaciji: [sat, cena], samo kad se cena menjala
       first: Math.round(history[i.id].first / 36e5), min: history[i.id].min, hist: history[i.id].pts.length > 1 ? history[i.id].pts.map(([t, p]) => [Math.round(t / 36e5), p]) : undefined }));
     fs.mkdirSync(DATA, { recursive: true });

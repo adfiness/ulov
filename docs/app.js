@@ -550,12 +550,12 @@
   function status() {
     var ids = Object.keys(S.data.stores), now = Date.now(), bad = 0;
     var rows = ids.map(function (id) {
-      var st = S.data.stores[id], age = now - (st.updated || 0), old = st.stale || st.blocked || age > 9 * 3600e3, n = (st.counts.m || 0) + (st.counts.z || 0); if (old) bad++;
+      var st = S.data.stores[id], age = now - (st.updated || 0), old = st.stale || st.blocked || age > 20 * 3600e3, n = (st.counts.m || 0) + (st.counts.z || 0); if (old) bad++;
       var tag = st.blocked ? 'BLOKIRANO' : old ? 'STARI PODACI' : 'SVEŽE';
       return '<div class="row strow"><div style="min-width:0"><span class="clip">' + esc(st.name) + '</span><small>' + art(n) + (st.counts.m != null && st.counts.z != null ? ' · m ' + rsd(st.counts.m) + ' · ž ' + rsd(st.counts.z) : '') + (st.inStore ? ' · samo u radnji' : '') + '</small></div><div class="stend"><b>' + ago(st.updated) + '</b><span class="wtag' + (old ? ' warn' : '') + '">' + tag + '</span></div></div>';
     }).join('');
     var tot = 0; ids.forEach(function (id) { var c = S.data.stores[id].counts; tot += (c.m || 0) + (c.z || 0); });
-    return top('STANJE RADNJI', 'provera ide na svaka tri sata', 'settings') +
+    return top('STANJE RADNJI', 'provera ide tri puta dnevno', 'settings') +
       '<div class="sum3"><div><small>RADNJI</small><b>' + ids.length + '</b></div><div><small>ZASTARELO</small><b>' + bad + '</b></div><div class="on"><small>ARTIKALA</small><b>' + rsd(tot) + '</b></div></div>' +
       '<div class="list">' + rows + '</div><p class="mute" style="font-size:12px">Ako radnja odbije čitanje, u aplikaciji ostaju poslednji dobri podaci i ovde piše da su stari.</p>';
   }
@@ -568,7 +568,7 @@
         ['Nismo radnja', 'Ništa ne prodajemo i ne naplaćujemo. Kupuješ na sajtu radnje ili u radnji, po njihovim uslovima.'],
         ['Nismo povezani sa radnjama', 'Nazivi radnji i brendova pripadaju njihovim vlasnicima i navedeni su samo da se zna odakle je ponuda.']]) +
       sec('CENE I PODACI', [
-        ['Cene mogu da zastare', 'Provera ide na oko tri sata. Između dve provere cena ili veličina mogu da se promene; merodavno je ono što piše u radnji.'],
+        ['Cene mogu da zastare', 'Provera ide tri puta dnevno. Između dve provere cena ili veličina mogu da se promene; merodavno je ono što piše u radnji.'],
         ['Ocena „dobar ulov"', 'Isto pravilo za sve radnje: popust od bar 50% i cena niska u odnosu na slične artikle u istoj radnji, ili velika ušteda u dinarima. Staru cenu navodi radnja. To je naša procena, ne preporuka radnje.'],
         ['Slike i linkovi', 'Slike se prikazuju direktno sa sajta radnje, a link vodi na stranu artikla u toj radnji.'],
         ['Radnja želi da je uklonimo', 'Javi se preko kontakta ispod i uklanjamo je iz pregleda.']]) +
@@ -717,7 +717,7 @@
     h += '<div class="cols st"><div><div class="grp" style="margin-top:0">RADNJE</div><div class="two" style="margin:8px 0"><button class="btn" data-act="storeall">UKLJUČI SVE</button><button class="btn" data-act="storenone">ISKLJUČI SVE</button></div><div class="list">' + ids.map(function (id) {
       var r = rep[id] || {}, n = views().reduce(function (a, v) { return a + ((r.counts || {})[v] || 0); }, 0), offN = Object.keys(P.scOff[id] || {}).length, sel = S.selStore === id;
       return '<div class="row srow' + (sel ? ' sel' : '') + '"><button class="spick" data-act="storesel" data-id="' + esc(id) + '" aria-expanded="' + sel + '"><b>' + esc(storeName(id)) + '</b><small>' +
-        (r.blocked ? 'sajt je odbio proveru, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : art(n) + (r.inStore ? ' · samo u radnji' : '')) + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id, 'Prati radnju ' + storeName(id)) + '</div>' +
+        (r.blocked ? 'provera nije prošla, stari podaci' : r.stale ? 'provera nije uspela, stari podaci' : art(n) + (r.inStore ? ' · samo u radnji' : '')) + (offN ? ' · ' + offN + ' kat. isključeno' : '') + '</small></button>' + tog(!P.storesOff[id], 'storetog', id, 'Prati radnju ' + storeName(id)) + '</div>' +
         (sel ? storeDetail(id, 'm') : '');
     }).join('') + '</div>';
     if ((S.data.planned || []).length) h += '<div class="grp">USKORO</div><div class="list">' + S.data.planned.map(function (p) { return '<div class="row"><div>' + esc(p.name) + '<small>u pripremi</small></div><span class="mute" style="font-size:12px;font-weight:700">USKORO</span></div>'; }).join('') + '</div>';
@@ -734,7 +734,7 @@
       var on = !P.catsOff[u[0]];
       return '<button class="cp' + (on ? ' on' : '') + '" data-act="cattog" data-id="' + u[0] + '" aria-pressed="' + on + '"><span>' + esc(u[1]) + '</span><small>' + cn[u[0]] + '</small></button>';
     }).join('') + '</div>';
-    var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><a class="row" href="#status"><div>Poslednja provera cena<small>ide na svaka tri sata · vidi stanje po radnjama</small></div><b>' + ago(S.data.updated) + '</b></a>' +
+    var stanjeHtml = '<div class="grp">STANJE</div><div class="list"><a class="row" href="#status"><div>Poslednja provera cena<small>ide tri puta dnevno · vidi stanje po radnjama</small></div><b>' + ago(S.data.updated) + '</b></a>' +
       pushRow() + (PK ? '<div class="row"><div>Nedeljni pregled<small>jednom nedeljno pet najjačih ulova u tvojoj veličini, kao obaveštenje</small></div>' + tog(P.weekly !== false, 'weekly', '', 'Nedeljni pregled') + '</div>' : '<div class="row"><div>Nedeljni pregled<small>stiže kad obaveštenja budu uključena; do tada su novosti u PRAĆENJU</small></div></div>') + '</div>';
     h += '<div class="grp">PRIKAZ</div><div class="list"><div class="row"><div>Najmanji popust<small>sakrij sve ispod ovog procenta</small></div><div class="pick" style="margin:0">' +
       [0, 20, 30, 40, 50].map(function (v) { return '<button class="sz' + (P.minOff === v ? ' on' : '') + '" data-act="minoff" data-id="' + v + '">' + (v ? v + '%' : 'sve') + '</button>'; }).join('') + '</div></div>' +

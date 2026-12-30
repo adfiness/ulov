@@ -1,6 +1,6 @@
 # ULOV – lovac na sniženja
 
-Aplikacija koja na svaka 3 sata proverava sniženja u radnjama i pokazuje šta je dobra kupovina u tvojoj veličini.
+Aplikacija koja tri puta dnevno proverava sniženja u radnjama i pokazuje šta je dobra kupovina u tvojoj veličini.
 
 Uživo: https://adfiness.github.io/ulov/
 
@@ -16,11 +16,11 @@ Uživo: https://adfiness.github.io/ulov/
   - `score.mjs` – ocena "ulova".
   - `recon.mjs` – izviđanje novog sajta pre pisanja čitača.
 - `data/history/` – istorija cena po radnji (i opisi artikala).
-- `.github/workflows/scrape.yml` – raspored: na svaka 3 sata, plus ručno pokretanje.
+- `.github/workflows/scrape.yml` – raspored: tri puta dnevno, plus ručno pokretanje.
 
 ## Kako se računa "ulov"
 
-Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija najboljih oko 7% ponude svake radnje. Pragovi su u `scraper/config.json` (`ulovTopShare`, `ulovMinScore`).
+Svaki artikal dobija ocenu 0–100 iz: procenta popusta, cene u odnosu na slične artikle u istoj kategoriji, uštede u dinarima i toga da li je cena najniža otkad je pratimo. Oznaku ULOV dobija artikal sa popustom od bar 50% i ocenom od bar 60, isto za sve radnje. Pragovi su u `scraper/config.json` (`ulovMinOff`, `ulovMinScore`).
 
 ## Ručno pokretanje
 
@@ -38,3 +38,12 @@ Kartica **Actions** → *ULOV provera cena* → **Run workflow**.
 ## Ako radnja ne vrati ništa
 
 Sajtovi ponekad odbiju adrese sa kojih GitHub čita (odgovor 403 ili 451). Tada stari podaci ostaju, a radnja je u aplikaciji označena kao zastarela do sledeće uspešne provere. U ispisu koraka `node scraper/scrape.mjs` piše adresa, status i broj artikala.
+
+
+## Kako čitač radi
+
+- Čita samo javne liste sniženja, tri puta dnevno, i predstavlja se kao `ULOV-bot`.
+- Poštuje `robots.txt` svake radnje: ne šalje zahteve ka zabranjenim putanjama i drži razmak koji sajt traži (`scraper/robots.mjs`).
+- Ne otvara stranice pojedinačnih proizvoda i ne kopira opise.
+- Kad sajt odbije zahtev (403/429/451), staje bez ponovnih pokušaja; stari podaci ostaju do sledeće provere.
+- Radnja se isključuje poljem `enabled: false` u `scraper/config.json`.

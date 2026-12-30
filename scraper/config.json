@@ -736,7 +736,7 @@
       "name": "Tom Tailor",
       "engine": "tomtailor",
       "kind": "moda",
-      "enabled": true,
+      "enabled": false, "note": "robots.txt zabranjuje /api/ koji ovaj citac koristi; iskljuceno 30.12.2026.",
       "origin": "https://www.tom-tailor.rs",
       "delayMs": 1200,
       "sections": [

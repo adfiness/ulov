@@ -2,8 +2,7 @@ name: ULOV provera cena
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # na svaka 3 sata
-    - cron: "47 1-22/3 * * *"  # rezerva sat i po kasnije: radi samo ako je redovna provera izostala
+    - cron: "17 4,12,20 * * *"   # tri puta dnevno (05:17, 13:17, 21:17 po Beogradu zimi): manje opterecenje za sajtove radnji
   workflow_dispatch:           # i rucno, dugmetom "Run workflow"
     inputs:
       store:
