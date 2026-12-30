@@ -479,7 +479,8 @@ def test_buddy_home(t):
     sh = shoes(1)[0]
     c = t.ctx({'prefs': prefs('m'), 'saved': {sh['id']: sv('sportvision', 'm', sh, price=sh['price'] + 400)}}, w=390, h=844); pg = t.page(c)
     ok(pg.query_selector('#bud .bfig .fig'), 'cela figura lika na pocetnoj')
-    ok('Pala cena' in pg.inner_text('#bud .bch.hot') and '−400 RSD' in pg.inner_text('#bud .bza'), 'lik treba da kaze sta se desilo: %r' % pg.inner_text('#bud .bza'))
+    ok(pg.query_selector('.bal .balc .ph') and 'POJEFTINILO' in pg.inner_text('.bal') and '−400' in pg.inner_text('.bal'), 'pad cene na sacuvanom treba da bude kartica sa slikom na pocetnoj: %r' % (pg.inner_text('.bal') if pg.query_selector('.bal') else ''))
+    hb = pg.evaluate("[document.querySelector('.hero').getBoundingClientRect().bottom, document.querySelector('.bal').getBoundingClientRect().top, document.querySelector('.rail').getBoundingClientRect().top]"); ok(hb[1] < hb[0] <= hb[2], 'redosled: tvoje promene, heroj, najjaci ulov: %s' % hb)
     pg.wait_for_timeout(900); ok(pg.query_selector('#bud .fig.jump'), 'prvi ulazak u danu: lik mahne')
     m = pg.evaluate("(()=>{const r=document.querySelector('.rail a .ph').getBoundingClientRect(),h=document.querySelector('.hero').getBoundingClientRect(),n=document.getElementById('nav').getBoundingClientRect();return [h.bottom,r.top,r.bottom,n.top]})()")
     ok(m[0] < m[3] and m[2] <= m[3] + 1, 'glavni broj i prva snizenja moraju da stanu na prvi ekran 390x844: %s' % m)
