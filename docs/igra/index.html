@@ -128,6 +128,10 @@ a{color:inherit;text-decoration:none}
 #sub .s-lv b{color:#ff4d6d}#sub .s-ws b{color:var(--lime)}#sub u{text-decoration:none;display:none}#sub .s-ws.z{display:none}
 @media (min-width:980px) and (min-height:560px){#s-game>#sub span{order:1}#s-game>#sub .s-lv{order:3}#s-game>#sub .s-ws,#s-game>#sub .s-ws.z{order:4;display:block}#s-game>#sub span:last-child{order:2}#sub u{display:inline}}
 .lvb.hard{background:var(--warn)}
+.scr.on{animation:scrin .22s ease-out}@keyframes scrin{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.scr.on{animation:none}}
+.hardb.gate{color:var(--zc);box-shadow:inset 0 0 0 2px var(--zc)}
+.card.warn .hearts{margin:8px 0 10px}.card.warn .hearts svg{width:24px;height:24px}
 .hardb{display:inline-block;margin:10px auto 0;padding:5px 10px 4px;background:#0b0b0c;color:var(--warn);box-shadow:inset 0 0 0 2px var(--warn);font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1}
 .card p.wsl{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:3px;margin:8px 0 0;padding:8px 10px;background:#14151b;box-shadow:inset 0 0 0 1px #34353f,inset 3px 0 0 var(--lime);text-align:left;line-height:1.2}
 .card p.wsl b{font:400 17px/1.1 Anton,Impact,sans-serif;letter-spacing:.05em;color:var(--lime) !important;margin:0}
