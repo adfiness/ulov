@@ -1232,3 +1232,8 @@ a.tt{color:var(--ink)}
 .cols.jr .jshare{margin-top:14px}.cols.jr .jshare+.cta.end{margin-top:8px}
 @media (min-width:1200px){.row.away{margin-bottom:24px}}
 @media (max-width:374px){.cat b{font-size:15px;letter-spacing:.02em}}
+/* noc-portal (krug 6): lik ne trosi kadrove kad nije na ekranu; garderoba na racunaru: leva kolona prati skrol */
+.bud.zz .fig *{animation-play-state:paused !important}
+@media (min-width:1200px) and (min-height:860px){.cols.wd>div:first-child{position:sticky;top:20px}}
+@media (min-width:1200px) and (max-height:859px){.cols.wd .wf{position:sticky;top:20px;z-index:2}}
+.wf .btn.wshare,.wf .wgoal{grid-column:1/-1}

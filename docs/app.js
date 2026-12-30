@@ -6,6 +6,7 @@
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem('ulov.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) {
+      ALC = null;
       try { localStorage.setItem('ulov.' + k, JSON.stringify(v)); } catch (e) {}
       if (SYNCED[k] && typeof applying !== 'undefined' && !applying) { try { localStorage.setItem('ulov.mod', String(Date.now())); } catch (e2) {} if (typeof push === 'function') push(); }
     }
@@ -78,10 +79,7 @@
       return true;
     });
   }
-  function byId(id) {
-    for (var i = 0; i < S.data.items.length; i++) if (S.data.items[i].id === id) return S.data.items[i];
-    return S.saved[id] || null;
-  }
+  function byId(id) { return liveById(id) || S.saved[id] || null; }
   // na ekranu artikla trazimo vecu sliku; ako je radnja nema, vraca se ona iz liste
   function imgBig(it) {
     if (!it.img) return '';
@@ -115,14 +113,19 @@
     e.appendChild(sp); e.appendChild(bt); e.className = 'on act'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 6000);
   }
   // dogadjaji za korisnika: dostignute ciljne cene i sacuvani artikli koji su pojeftinili
+  var ALC = null;
   function alerts() {
+    if (ALC) return ALC.slice();
     var out = [];
     Object.keys(S.watch).forEach(function (id) { var it = liveById(id); if (it && it.price <= S.watch[id]) out.push({ kind: 'cilj', it: it, was: S.watch[id] }); });
     Object.keys(S.saved).forEach(function (id) { var it = liveById(id), old = S.saved[id]; if (it && old && it.price < old.price && !S.watch[id]) out.push({ kind: 'pad', it: it, was: old.price }); });
     Object.keys(P.sw || {}).forEach(function (id) { var it = liveById(id); if (it) { var ms = mySizes(it); if (ms && ms.length) out.push({ kind: 'vel', it: it, was: it.price }); } });
-    return out;
+    ALC = out; setTimeout(function () { ALC = null; }, 0);
+    return out.slice();
   }
-  function liveById(id) { for (var i = 0; i < S.data.items.length; i++) if (S.data.items[i].id === id) return S.data.items[i]; return null; }
+  // trazenje artikla po oznaci ide preko mape (pravi se iznova samo kad se promeni broj ucitanih artikala), ne prolaskom kroz sve artikle
+  var IDX = null, IDXN = -1;
+  function liveById(id) { var a = S.data.items; if (IDXN !== a.length) { IDX = {}; for (var i = 0; i < a.length; i++) IDX[a[i].id] = a[i]; IDXN = a.length; } return IDX[id] || null; }
   function details(it) {
     var d = it.d, h = '';
     if (!d) return '';
@@ -448,7 +451,7 @@
     var it = byId(id), og = P.gender === 'm' ? 'z' : 'm';
     if (!it && !IG[og] && !S.error) { IG[og] = 1; loadGender(og).then(function () { if (location.hash.indexOf('#i-') === 0) rerender(); }); return top('ARTIKAL') + empty('SAMO TREN', 'Tražim artikal…'); }
     if (!it) return top('ARTIKAL') + empty('NEMA GA', S.error ? 'Podaci nisu učitani. Proveri internet vezu.' : 'Ovaj artikal više nije na sniženju.');
-    var gone = !S.data.items.some(function (x) { return x.id === id; });
+    var gone = !liveById(id);
     var labels = [];
     if (it.low) labels.push('NAJNIŽA CENA DOSAD');
     if (it.ulov) labels.push('DOBAR ULOV');
@@ -741,7 +744,10 @@
       T.map(function (t) { return '<a href="#' + t[1] + '" class="' + (t[0] === tab ? 'on' : '') + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[3] + '</svg><span>' + t[2] + '</span>' + (t[0] === 'watch' && nAl ? '<i class="dot">' + nAl + '</i>' : '') + '</a>'; }).join('') +
       '<a class="nfoot" href="#account"><span class="nme">' + meAv(40) + '<span><b>' + esc(myNick()) + '</b><small>' + (ttl ? ttl : A.user ? rank().name + ' · ' + (W.points || 0) + ' poena' : PEND.total ? PEND.total + ' POENA ČEKA →' : 'PRIJAVI SE →') + '</small></span></span><small>' + (P.gender === 'm' ? 'Muškarci' : 'Žene') + ' · ' + esc(mine || 'sve veličine') + '</small><small>' + (ttl && A.user ? rsd(W.points || 0) + ' poena · ažurirano ' : ttl && PEND.total ? PEND.total + ' poena čeka · ažurirano ' : 'Ažurirano ') + ago(S.data.updated) + '</small></a>';
     if (animate) enter();
+    budWatch();
   }
+  var BIO = null;
+  function budWatch() { var b = document.getElementById('bud'); if (BIO) BIO.disconnect(); if (!b || !window.IntersectionObserver) return; BIO = BIO || new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('zz', !e.isIntersecting); }); }); BIO.observe(b); }
   var lastHash = location.hash, lastY = 0, SCR = {}, hops = 0;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('scroll', function () { lastY = window.scrollY; }, { passive: true });
