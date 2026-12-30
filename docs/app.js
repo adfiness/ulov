@@ -82,22 +82,51 @@
   var QC = { s: null, v: null };
   function qParse() {
     var raw = (S.qalt && S.qaltFor === S.q ? S.qalt : S.q).trim(); if (QC.s === raw) return QC.v;
-    var t = norm(raw).replace(/(\d)[.,](\d{3})\b/g, '$1$2').split(/\s+/).filter(Boolean), o = { on: raw.length >= 2, w: [], size: '', max: 0, kids: /\b(dec|deca|decij|decj|bebe|beba|bebi|devojcic|decak|junior|kids)/.test(norm(raw)), gen: '' }, i, k, n;
+    var t = norm(raw).replace(/(\d)[.,](\d{3})\b/g, '$1$2').split(/\s+/).filter(Boolean), o = { on: raw.length >= 2, w: [], size: '', max: 0, kids: /\b(dec|deca|decij|decj|bebe|beba|bebi|devojcic|decak|junior|kids)/.test(norm(raw)), gen: '', col: '' }, i, k, n;
     for (i = 0; i < t.length; i++) { k = t[i];
       if ((k === 'do' || k === 'ispod' || k === 'max') && /^\d{3,6}$/.test(t[i + 1] || '')) { o.max = +t[++i]; continue; }
       if (/^\d{3,6}$/.test(k) && +k >= 300 && /^(rsd|din|dinara)$/.test(t[i + 1] || '')) { o.max = +k; i++; continue; }   // goli broj je deo naziva (New Balance 574), ne cena
       if (/^(xxs|xs|s|m|l|xl|xxl|2xl|xxxl|3xl|4xl)$/.test(k)) { o.size = k === 'xxxl' ? '3XL' : k === '2xl' ? 'XXL' : k.toUpperCase(); continue; }
       if (/^\d{2}([.,]5)?$/.test(k) && (n = parseFloat(k.replace(',', '.'))) >= 20 && n <= 52) { o.size = k.replace(',', '.'); continue; }
+      if (QCOLOR.test(k) && (n = k === 'bez' ? (/be[zž]\b/.test(raw.toLowerCase()) && raw.toLowerCase().indexOf('bež') >= 0 || i === t.length - 1 || i === 0 ? 'bez' : '') : colorWord(k) || colorWord(k.replace(/[aeiou]$/, 'a')))) { o.col = n; continue; }   // "bez" je boja (bež) samo kad je napisano sa ž ili stoji na pocetku ili kraju; "majica bez rukava" je predlog
       if (/^(musk[aieo]|muskarc[aei]|muskarac)$/.test(k)) { o.gen = 'm'; continue; } if (/^(zensk[aieo]|zen[aeu]|zena)$/.test(k)) { o.gen = 'z'; continue; }
       if (QSTOP[k]) continue; o.w.push(qStem(k)); }
-    if (!o.w.length && !o.size && !o.max) o.on = false;
+    if (!o.w.length && !o.size && !o.max && !o.col) o.on = false;
     if (P.view === 'b' || o.gen === P.gender) o.gen = '';   // pol iz upita vazi samo kad je drugaciji od ponude koju korisnik inace gleda
     QC = { s: raw, v: o }; return o;
   }
   function qOn() { return qParse().on; }
   /* pretraga koja prasta: kad upit ne nadje nista, rec koju ne poznajemo zamenimo najblizom iz ponude (adiddas -> adidas) ili poznatim izgovorom (najk -> nike) */
   var QALIAS = { najk: 'nike', najki: 'nike', najke: 'nike', adidasice: 'adidas', njubalans: 'new balance', nju: 'new', balans: 'balance', konvers: 'converse', rebok: 'reebok', ribok: 'reebok', lakost: 'lacoste', timberlend: 'timberland', skecers: 'skechers', cempion: 'champion', dzordan: 'jordan', levis: 'levi', tomi: 'tommy', hilfiger: 'hilfiger', ges: 'guess', gess: 'guess', riplej: 'replay', kelvin: 'calvin', klajn: 'klein', nort: 'north', fejs: 'face', anderarmor: 'under armour', hudi: 'duks', dzemper: 'dzemper' };
-  var QCOLOR = /^(crn|bel|crven|plav|zelen|siv|braon|smed|roze|roza|pink|zut|bez|teget|narandzast|ljubicast|bordo|krem)[a-z]{0,3}$/;
+  /* BOJA. Radnje je retko pisu u nazivu, ali je cesto nose u linku: LPP radnje (Reserved, House, Cropp, Mohito, Sinsay) kao oznaku na kraju
+     (…-99x crna, -00x bela, -59x teget; prve dve cifre su porodica boje, provereno na stranama artikala 30.12.2026), a Deichmann, CCC i Calliope kao rec.
+     Gde boju ne mozemo da utvrdimo, artikal je nema i pretraga po boji ga ne prikazuje (to pise iznad rezultata). */
+  var COLORS = [['crna', 'crna', /^(crn[aeiou]?|black|nero|nera|ultrablack)$/], ['bela', 'bela', /^(bel[aeiou]|white|bianc[oa]|offwhite|ecru|panna)$/], ['siva', 'siva', /^(siv[aeiou]|grey|gray|grigi[oa]|antracit|melange|melanz)$/],
+    ['plava', 'plava', /^(plav[aeiou]|blue|blu|navy|teget|azzurr[oa]|denim)$/], ['crvena', 'crvena i bordo', /^(crven[aeiou]|red|ross[oa]|bordo|burgundy|bordeaux)$/], ['zelena', 'zelena', /^(zelen[aeiou]|green|verde|khaki|kaki|maslinast[aeiou]|oliv[ae]?)$/],
+    ['braon', 'braon', /^(braon|smedj?[aeiou]|smed[aeiou]|brown|marrone|cioccolato|caffe|camel|kamel|tortora)$/], ['bez', 'bež i krem', /^(bez|bezh|beige|krem|nude|taupe)$/], ['roze', 'roze', /^(roze|roza|roz[aeiou]|pink|rosa)$/],
+    ['zuta', 'žuta', /^(zut[aeiou]|yellow|giall[oa])$/], ['narandzasta', 'narandžasta', /^(narandzast[aeiou]|orange|arancio)$/], ['ljubicasta', 'ljubičasta', /^(ljubicast[aeiou]|purple|viola|lila)$/]];
+  var LPPCOL = { lpp: 1, reserved: 1, house: 1, cropp: 1, mohito: 1, sinsay: 1 }, COLSTORES = { reserved: 1, house: 1, cropp: 1, mohito: 1, sinsay: 1, deichmann: 1, ccc: 1, calliope: 1 };
+  function lppColor(code) {   // npr. "99x", "09m", "55j"
+    if (code === 'mlc') return 'sarena';
+    var m = /^(\d)(\d)([a-z])$/.exec(code); if (!m) return '';
+    var n = +(m[1] + m[2]); if (m[3] === 'm' && n !== 99 && n !== 0) return 'siva';   // melanz
+    if (n === 99) return 'crna'; if (n <= 1) return 'bela'; if (n === 2 || n === 8 || (n >= 80 && n <= 82)) return 'bez'; if (n === 9 || n === 90) return 'siva';
+    if (n >= 10 && n <= 19) return 'zuta'; if (n >= 20 && n <= 29) return 'narandzasta'; if (n >= 30 && n <= 32) return 'roze'; if (n >= 33 && n <= 39) return 'crvena';
+    if (n >= 40 && n <= 49) return 'ljubicasta'; if (n >= 50 && n <= 59) return 'plava'; if (n >= 70 && n <= 79) return 'zelena'; if (n === 83) return 'crvena'; if (n === 88 || n === 89 || n === 93) return 'braon'; if (n === 91) return 'zelena';
+    return '';
+  }
+  function colorWord(w) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][2].test(w)) return COLORS[i][0]; return ''; }
+  function colorOf(it) {
+    var t = norm(it.name).split(/[^a-z0-9]+/), i, c;
+    for (i = 0; i < t.length; i++) if (t[i] !== 'bez' && (c = colorWord(t[i]))) return c;          // "bez" u nazivu je predlog (bez rukava), ne boja
+    var u = String(it.url || '').toLowerCase().replace(/[?#].*$/, '').replace(/\/+$/, '');
+    if (LPPCOL[it.store]) { var m = /-([0-9a-z]{3})$/.exec(u); return m ? lppColor(m[1]) : ''; }
+    if (it.store === 'deichmann' || it.store === 'ccc' || it.store === 'calliope') { var seg = norm(decodeURIComponent(u.slice(u.lastIndexOf('/') + 1))).split(/[^a-z0-9]+/); for (i = seg.length - 1; i >= 0; i--) if ((c = colorWord(seg[i]))) return c; }
+    return '';
+  }
+  function colStores() { var all = Object.keys(S.data.stores), n = all.filter(function (k) { return COLSTORES[k]; }).length; return n + ' od ' + all.length; }
+  function colorLabel(id) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i][0] === id) return COLORS[i][1]; return id === 'sarena' ? 'šarena' : id; }
+  var QCOLOR = /^(crn|bel|crven|plav|zelen|siv|braon|smed|roze|roza|pink|zut|bez|teget|narandzast|ljubicast|bordo|krem|maslinast|kaki|lila)[a-z]{0,3}$/;
   var QV = null, QVN = -1;
   function qVocab() { var a = S.data.items; if (QV && QVN === a.length) return QV; QV = {}; for (var i = 0; i < a.length; i++) { var t = qTok(a[i]); for (var j = 0; j < t.length; j++) if (t[j].length >= 3 && !/\d/.test(t[j])) QV[t[j]] = (QV[t[j]] || 0) + 1; } QVN = a.length; return QV; }
   function lev(a, b, max) { if (Math.abs(a.length - b.length) > max) return 9; var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var q = [i], mn = i; for (j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) q[j] = Math.min(q[j], p2[j - 2] + 1); if (q[j] < mn) mn = q[j]; } if (mn > max) return 9; var p2 = p; p = q; } return p[b.length]; }
@@ -136,6 +165,7 @@
       if ((it.off || 0) < P.minOff) return false;
       if (Q && Q.size) { if (!fitSize(it, Q.size)) return false; } else { var ms = mySizes(it); if (ms && !ms.length) return false; }   // velicina iz upita ima prednost nad sacuvanim velicinama
       if (Q && Q.max && it.price > Q.max) return false;
+      if (Q && Q.col && it.col !== Q.col) return false;
       if (q.length && !qMatch(it, q)) return false;
       if (both && it.url) { if (dup[it.url]) return false; dup[it.url] = 1; }   // uniseks artikal je u oba pola: u prikazu OBOJE samo jednom
       return true;
@@ -470,9 +500,9 @@
     h += loadErr();
     if (qOn()) { var Q = qParse(), bits = []; if (Q.gen) { bits.push(Q.gen === 'm' ? 'muška ponuda' : 'ženska ponuda'); if (!GLOAD[Q.gen]) { GLOAD[Q.gen] = 1; loadGender(Q.gen).then(function () { rerender(); }); return h + skel(4); } if (!Q.size) bits.push('sve veličine, dodaj svoju u upit'); } if (Q.size) bits.push('veličina ' + Q.size); if (Q.max) bits.push('do ' + rsd(Q.max) + ' RSD');
       if (!items.length) { var msg = Q.kids ? 'Dečju odeću i obuću još ne pratimo. ULOV za sada pokriva mušku i žensku ponudu.' : Q.size && Q.w.length ? 'Nema toga u veličini ' + Q.size + (Q.max ? ' do ' + rsd(Q.max) + ' RSD' : '') + '. Probaj bez veličine ili sa većom cenom.' : Q.max && Q.w.length ? 'Nema toga do ' + rsd(Q.max) + ' RSD. Probaj sa većom cenom.' : 'Nema ničeg za „' + esc(S.q.trim()) + '“. Probaj drugu reč (jakna, patike, duks), brend ili ime radnje.';
-        var qc0 = qColor(); if (qc0 && qc0.rest && !Q.kids) return h + empty('NEMA REZULTATA', 'Boju znamo samo kad piše u nazivu artikla, a nijedan naziv ne sadrži „' + esc(qc0.word) + '“. Pogledaj sve bez boje.', '<button class="btn on" data-act="qset" data-id="' + esc(qc0.rest) + '">PRIKAŽI „' + esc(qc0.rest.toUpperCase()) + '“</button><button class="btn" data-act="qclear">OBRIŠI PRETRAGU</button>');
+        var qc0 = qColor(); if (Q.col && qc0 && qc0.rest && !Q.kids) return h + empty('NEMA REZULTATA', 'Nema toga u boji ' + esc(colorLabel(Q.col)) + (Q.size ? ' i veličini ' + esc(Q.size) : '') + '. Boju znamo za ' + colStores() + ' radnji, pa pogledaj i sve bez boje.', '<button class="btn on" data-act="qset" data-id="' + esc(qc0.rest) + '">PRIKAŽI „' + esc(qc0.rest.toUpperCase()) + '“</button><button class="btn" data-act="qclear">OBRIŠI PRETRAGU</button>');
         return h + empty('NEMA REZULTATA', msg, '<button class="btn" data-act="qclear">OBRIŠI PRETRAGU</button><a class="btn" href="#best">NAJJAČI ULOV</a>'); }
-      var qc = qColor(); if (qc) bits.push('boju tražimo samo u nazivu artikla');
+      var qc = qColor(); if (Q.col) bits.push('boja ' + colorLabel(Q.col) + ' · boju znamo za ' + colStores() + ' radnji');
       return h + listing('REZULTATI', items, null, (S.qalt ? 'nema ničeg za „' + S.q.trim() + '“ · prikazujem „' + S.qalt + '“' + (bits.length ? ' · ' : '') : bits.length ? 'tražiš: ' : '') + bits.join(' · ')) + (qc && qc.rest && items.length < 12 ? '<button class="btn simall" data-act="qset" data-id="' + esc(qc.rest) + '">PRIKAŽI SVE ZA „' + esc(qc.rest.toUpperCase()) + '“ →</button>' : ''); }
     if (!items.length && S.loading) return h + skel(6);
     if (!items.length) return h + empty('NEMA ULOVA', S.loading ? 'Učitavam artikle…' : S.error || S.failed ? 'Artikli trenutno ne mogu da se učitaju. Proveri internet vezu pa pokušaj ponovo.' : S.data.items.length ? 'Za izabrane veličine i radnje trenutno nema artikala. Proveri <a class="lime" href="#settings">podešavanja</a>.' : 'Još nema podataka. Prva provera cena stiže za najviše do sledeće provere.');
@@ -561,7 +591,7 @@
     else { arr.sort(function (a, b) { return b.score - a.score; }); if (!F.store && !F.brand) arr = diversify(arr.slice(0, 400)).concat(arr.slice(400)); }
     var nAll = fCount(F), n = nAll - (F.kind ? 1 : 0), keys = ['gen', 'store', 'brand', 'size', 'max', 'off', 'ulov', 'fresh'].filter(function (k) { return F[k]; });   // vrsta ima svoj red dugmica, pa nije i medju oznakama filtera
     var shown = fold(arr).length;                 // isti broj kao na dugmetu PRIKAŽI: jedan model u vise boja je jedna kartica
-    return (qnote != null ? '<div class="sec"><h2>' + esc(title) + '</h2><span class="mute">' + art(shown) + '</span></div>' + (qnote ? '<p class="qn">' + esc(qnote) + '</p>' : '') : top(title, art(shown) + ' u tvojoj veličini', back)) +
+    return (qnote != null ? '<div class="sec"><h2>' + esc(title) + '</h2><span class="mute">' + art(shown) + '</span></div>' + (qnote ? '<p class="qn">' + esc(qnote) + '</p>' : '') : top(title, art(shown) + ' u tvojoj veličini', back).replace(/<\/div>$/, '<a class="b sbtn" href="#" data-act="gosearch" aria-label="Pretraga"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f4f4f0" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg></a></div>')) +
       (SZHINT && CURH.indexOf('c-') === 0 ? '<a class="row warn szhint" href="#settings"><div>Vidiš samo deo ponude<small>izabrao si slovne veličine, a farmerke i pantalone se vode po broju</small></div><span class="pill">DODAJ BROJ</span></a>' : '') +
       '<div class="fbar">' + fsel('sort', 'POREDAJ', SORTS, S.sort, true) +
       '<button class="fbtn' + (n ? ' on' : '') + '" data-act="fopen" aria-haspopup="dialog"><span>FILTERI</span><b>' + (n ? n + (n === 1 ? ' izabran' : ' izabrana') : 'svi artikli') + '</b><i aria-hidden="true">' + (n || '') + '</i></button></div>' +
@@ -690,9 +720,9 @@
         ['Prikazuje samo ono što kupac može da obuče', 'Kupac unese svoje veličine i vidi samo vaša sniženja koja postoje u njegovom broju. Zato na vaš sajt stiže neko ko već zna šta hoće.'],
         ['Vidi se u vašoj analitici', 'Svaki link nosi oznaku utm_source=ulov, pa posete sa ULOV-a vidite odvojeno od ostalih.']]) +
       sec('ŠTA ČITAMO, A ŠTA NE', [
-        ['Čitamo', 'Javne strane sniženja: naziv, cenu, staru cenu, dostupne veličine, adresu slike i link. Tri puta dnevno, uz poštovanje pravila iz robots.txt i pauze koju sajt traži.'],
+        ['Čitamo', 'Liste sniženja koje vaš sajt prikazuje svakom posetiocu, kao stranu ili kao podatke iz kojih sajt tu stranu pravi: naziv, cenu, staru cenu, dostupne veličine, adresu slike i link. Tri puta dnevno, uz poštovanje pravila iz robots.txt i pauze koju sajt traži.'],
         ['Ne čitamo', 'Strane pojedinačnih artikala, opise, recenzije, korpu ni bilo šta iza prijave. Zaštitu od robota ne zaobilazimo: ako nas sajt odbije, prestajemo.'],
-        ['Slike', 'Ne čuvamo ih. Prikazuju se direktno sa vašeg sajta, kao kad kupac otvori vašu stranu.'],
+        ['Slike', 'Ne čuvamo ih i ne menjamo ih. Pregledač kupca ih učitava direktno sa vašeg servera, u manjoj veličini kad je sajt nudi.'],
         ['Vaše ime i znak', 'Ime radnje stoji samo da se zna odakle je ponuda. Uz svaki artikal piše da ULOV nije povezan sa radnjom.']]) +
       '</div><div>' +
       sec('VAŠA KONTROLA', [
@@ -1041,6 +1071,7 @@
     if (accountAct(act, id)) { rerender(); return; }
     if (act === 'save') { if (S.saved[id]) { var svWas = S.saved[id], svId = id; delete S.saved[id]; jrUnsaved(id); if (location.hash.indexOf('#saved') === 0) undoToast('Uklonjeno iz sačuvanog', function () { S.saved[svId] = svWas; store.set('saved', S.saved); rerender(); }); } else { var it = byId(id); if (it) { S.saved[id] = it; pop = id; jrSaved(it); award('save'); if (guest() && Object.keys(S.saved).length === 3) NUDGE = { t: 'Sačuvao si 3 artikla', s: 'Sada su samo na ovom uređaju. Sa nalogom ih imaš svuda i ne gube se.' }; } } store.set('saved', S.saved); }
     else if (act === 'navback') { goBack(); return; }
+    else if (act === 'gosearch') { location.hash = '#'; setTimeout(function () { var qi = document.getElementById('q'); if (qi) { window.scrollTo(0, 0); qi.focus(); } }, 380); return; }
     else if (act === 'toobv') { location.hash = '#settings'; setTimeout(function () { var ob = document.getElementById('obv'); if (ob) ob.scrollIntoView({ block: 'start' }); }, 420); return; }
     else if (act === 'like') { var lIt = liveById(id) || byId(id); if (lIt) { var was = (P.lk || {})[id] && P.lk[id].v > 0; lkSet(lIt, was ? 0 : 1); if (!was) award('like'); if (!was) toast(taste().n < 2 ? 'Zapamćeno · oceni još jedan pa stižu predlozi' : 'Zapamćeno · predlozi su na početnoj'); } }
     else if (act === 'hide') { var hIt = liveById(id); if (hIt) lkSet(hIt, -1); S.hidden[id] = 1; store.set('hidden', S.hidden); var hid = id, unhide = function () { delete S.hidden[hid]; store.set('hidden', S.hidden); if (hIt) lkSet(hIt, 0); rerender(); }; if (b.getAttribute('data-back')) { goBack(); setTimeout(function () { undoToast('Artikal je sakriven', unhide); }, 60); return; } setTimeout(function () { undoToast('Artikal je sakriven', unhide); }, 0); }
@@ -2105,7 +2136,7 @@
     var jobs = Object.keys(S.data.stores).filter(function (id) { return S.data.stores[id].profiles.indexOf(g) >= 0 && !S.loaded[id + '-' + g]; }).map(function (id) {
       S.loaded[id + '-' + g] = 1;
       return getJson('data/' + id + '-' + g + '.json', S.data.stores[id].updated || S.data.updated || 0).then(function (d) { S.okd[id + '-' + g] = 1;
-        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); it.eq = sizeEq(it); it.low = !!(it.low && it.first && Date.now() / 36e5 - it.first > 14 * 24); it.brand = brandOf(it); it.name = String(it.name || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); it.mk = modelKey(it); it.name = clearName(it); S.data.items.push(it); });
+        (d.items || []).forEach(function (it) { it.store = id; it.profile = g; it.group = (UC[it.cat] || { group: 'none' }).group; it.sizes = normSizes(it.sizes); it.eq = sizeEq(it); it.col = colorOf(it); it.low = !!(it.low && it.first && Date.now() / 36e5 - it.first > 14 * 24); it.brand = brandOf(it); it.name = String(it.name || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); it.mk = modelKey(it); it.name = clearName(it); S.data.items.push(it); });
       }).catch(function () { delete S.loaded[id + '-' + g]; if (g === P.gender) S.failed = (S.failed || 0) + 1; });
     });
     if (!jobs.length) return Promise.resolve();

@@ -1311,3 +1311,6 @@ a.obc{display:block;color:inherit}
 /* gost na telefonu: prijava je prva, lovac i zadaci ispod */
 @media (max-width:1199px){.cols.acc.gst{display:flex;flex-direction:column}.cols.acc.gst>div:nth-child(2){order:-1;margin-top:0}.cols.acc.gst>div:first-child{margin-top:22px}}
 .pask{margin:0 0 12px}
+
+/* lupa u zaglavlju liste: pretraga je dostupna sa svake liste */
+.back a.b.sbtn{margin-left:auto;margin-right:0;flex:none;justify-content:flex-end}
