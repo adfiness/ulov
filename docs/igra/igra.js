@@ -825,7 +825,7 @@
   }
   // kratak savet na dnu table kad se nesto pojavi prvi put
   var TIPS = { 1: 'Prevuci figuru da spojiš tri iste', 2: 'Četiri u nizu prave strelu', 3: 'Spajaj na ledu da ga razbiješ', 4: 'Ugao ili T pravi bombu', 5: 'Pet u nizu pravi ULOV', 13: 'Spajaj tik pored kutije da je razbiješ', 22: 'Figura pod lancem se ne pomera: spoji je u nizu' };
-  function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip'; e.textContent = TIPS[n]; stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
+  function tip(n) { var old = document.querySelector('.tip'); if (old) old.remove(); if (!TIPS[n] || (SAVE.stars[n] || 0) > 0) return; var e = document.createElement('div'); e.className = 'tip' + (stage.getBoundingClientRect().height - (oy + cs * ROWS) < 64 && $('bst').getBoundingClientRect().top > stage.getBoundingClientRect().bottom - 4 ? ' low' : ''); e.textContent = TIPS[n]; stage.appendChild(e); G.tut = n <= 2; if (n <= 2) G.hintT = -1e9; }
   var toastT;
   function toast(t) { var e = $('toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;background:#c8ff2e;color:#0b0b0c;font:400 22px Anton,Impact,sans-serif;letter-spacing:.05em;padding:12px 18px 10px;pointer-events:none;transition:opacity .25s;white-space:nowrap'; document.body.appendChild(e); } e.textContent = t; e.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(function () { e.style.opacity = 0; }, 1100); }
   var cardTok = 0, HEART = '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>';
@@ -914,7 +914,7 @@
       bg.innerHTML = zoneArt(zi, w, zh, z[1], rng(zi * 97 + 11)); inn.appendChild(bg); zTops.push([last ? 0 : top, zh]);
       inn.appendChild(zoneLife(zi, last ? 0 : top, zh, w, z[1], rng(zi * 31 + 5), pathX));
       // naziv zone stoji ceo unutar svoje zone, tik iznad njene donje granice, na strani suprotnoj od prvog cvora
-      var lb = document.createElement('div'); lb.className = 'zone' + (mapXY(zi * 10 + 1, w).x < w / 2 ? ' r' : ''); lb.style.top = (top + 10 * step - 92 - (zi > 0 && SAVE.lvl === zi * 10 && (mapXY(zi * 10, w).x < w / 2) === (mapXY(zi * 10 + 1, w).x >= w / 2) ? 30 : 0)) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (doneN >= zi * 10 + 10 ? '<i>OSVOJENA</i>' : doneN >= zi * 10 ? '<i>' + (doneN - zi * 10) + ' / 10</i>' : '<i>ZAKLJUČANA</i>'); inn.appendChild(lb);
+      var lb = document.createElement('div'); lb.className = 'zone' + (mapXY(zi * 10 + 1, w).x < w / 2 ? ' r' : ''); lb.style.top = (top + 10 * step - 92 - (zi > 0 && SAVE.lvl === zi * 10 && (mapXY(zi * 10, w).x < w / 2) === (mapXY(zi * 10 + 1, w).x >= w / 2) ? 30 : 0)) + 'px'; lb.style.color = z[1]; lb.innerHTML = '<small>ZONA ' + (zi + 1) + '</small>' + z[0] + (doneN >= zi * 10 + 10 ? '<i>OSVOJENA</i>' : doneN >= zi * 10 ? '<i>' + (doneN - zi * 10) + ' / 10</i>' : '<i>OD NIVOA ' + (zi * 10 + 1) + '</i>'); inn.appendChild(lb);
     });
     var pts = [], jump = !REDUCED && meAt < SAVE.lvl && SAVE.lvl > 1 && !!SAVE.stars[SAVE.lvl - 1], curB = null;
     for (var i = 1; i <= n; i++) {
