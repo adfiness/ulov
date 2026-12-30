@@ -287,7 +287,7 @@ def test_display_prefs(t):
     pg.click('[data-act=minoff][data-id="50"]'); t.settle(pg); ok(ls(pg, 'prefs')['minOff'] == 50, 'najmanji popust')
     t.nav(pg, 'c-majice'); o = pg.eval_on_selector_all('.card .off', "e=>e.map(x=>parseInt(x.textContent.replace(/\\D/g,'')))"); ok(o and min(o) >= 50, 'najmanji popust ne filtrira listu: %s' % o[:5])
     t.nav(pg, 'settings'); pg.click('[data-act=onlyulov]'); t.settle(pg); ok(ls(pg, 'prefs')['onlyUlov'] is True, 'samo dobri ulovi')
-    pg.click('[data-act=weekly]'); t.settle(pg); ok(ls(pg, 'prefs')['weekly'] is False, 'nedeljni pregled')
+    ok(not pg.query_selector('[data-act=weekly]') and 'stiže kad obaveštenja budu uključena' in txt(pg), 'nedeljni pregled bez kanala ne sme da ima prekidač')
     pg.click('[data-act=cattog][data-id=majice]'); t.settle(pg); t.nav(pg, ''); ok(not pg.query_selector('a.cat[href="#c-majice"]'), 'iskljucena kategorija je i dalje na pocetnoj'); ok(not pg.errs, pg.errs)
 
 def wpick(t, pg, iid):

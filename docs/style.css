@@ -1267,3 +1267,18 @@ img.u3{display:block;object-fit:contain}img.u3g{filter:grayscale(.75)}.u3f canva
 
 .item .btn.wide{box-sizing:border-box;max-width:100%;padding:0 10px;text-align:center}
 @media (max-width:699px){.item .ph{max-height:47vh}}
+
+.qn{margin:-4px 0 10px;font-size:12px;font-weight:600;color:var(--lime)}
+
+/* vrsta artikla: red dugmica ispod filtera, klizi vodoravno na telefonu */
+.kinds{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kinds::-webkit-scrollbar{display:none}
+.kinds button{flex:none;height:44px;padding:0 14px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:700 12px var(--body);letter-spacing:.04em;white-space:nowrap}
+.kinds button i{font-style:normal;font-weight:600;color:var(--mute);margin-left:4px}.kinds button.on{border-color:var(--lime);background:rgba(200,255,46,.1);color:var(--lime)}.kinds button.on i{color:var(--lime)}
+
+/* pocetna: kategorije kao jedan red koji klizi, odmah ispod pretrage */
+.crail{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.crail::-webkit-scrollbar{display:none}
+.crail a{flex:none;display:flex;align-items:center;height:44px;padding:0 14px;border:1px solid var(--line2);color:var(--ink);font:700 12px var(--body);letter-spacing:.04em;white-space:nowrap}.crail a i{font-style:normal;font-weight:600;color:var(--mute);margin-left:6px}
+@media (hover:hover){.crail a:hover{border-color:var(--lime);color:var(--lime)}}
+@media (min-width:1200px){.crail{flex-wrap:wrap;overflow:visible;margin-bottom:20px}}
+
+@media (min-width:1200px){.crail a{flex:1 1 auto;justify-content:center}}
