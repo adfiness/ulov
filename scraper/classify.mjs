@@ -11,7 +11,7 @@ const RULES = [
   // pribor za obucu nije obuca (rastezalo, ulosci, pertle, sprej)
   ['dodaci', /rastezal|ulos\w* za obuc|ulozak za obuc/],
   ['obuca', /patik|kopack|cipel|cizm|sandal|papuc|baletank|mokasin|espadril|japank|gleznjac|salonk|stikl|loafer|sneaker/],
-  ['torbe', /torb|ranac|ranc|novcanik|neseser|kofer|tasn|ceger/],
+  ['torbe', /torb|ranac|\branc|novcanik|neseser|kofer|tasn|ceger/],   // "ranc" samo na pocetku reci: Branch, Francesca i "francuski dzepovi" nisu rancevi
   ['ves', /donji ves|aktivni ves|bokseric|bokserk|gacic|grudnjak|pidzam|spavacic|bade mantil|brushalter|tange|\bslip|potkosulj|\bbodi\b|carap|hulahop|sokne/],
   ['kupaci', /kupac|bikini/],
   ['dodaci', /\bkapa|\bcap\b|grejac|kacket|\bsal\b|salov|rukavic|\bkais|naocar|maram|sesir|kravat|masna|nakit|ogrlic|mindus|narukvic|prsten|\bsat\b|rajf|snal|beretk|privezak|\bmaska|kisobran|parfem|ogrlica|bros/],

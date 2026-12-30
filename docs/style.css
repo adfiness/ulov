@@ -1294,16 +1294,20 @@ a.obc{display:block;color:inherit}
 /* artikal na racunaru: slicni artikli idu ispod, preko cele sirine */
 .item .simwide{padding:0 16px 16px}
 @media (min-width:700px){.item .simwide{padding:0 28px 20px}}
-@media (min-width:1200px){.item .simwide{grid-column:1/-1;margin-top:8px;padding:0}.item .simwide .grid.sim{grid-template-columns:repeat(4,minmax(0,1fr))}.item .simwide .simall{max-width:520px;margin-left:auto;margin-right:auto}}
+@media (min-width:1200px){.item .simwide{grid-column:1/-1;margin-top:8px;padding:24px 0 0;position:relative;z-index:3;background:var(--bg)}.item .simwide .grid.sim{grid-template-columns:repeat(4,minmax(0,1fr))}.item .simwide .simall{max-width:520px;margin-left:auto;margin-right:auto}}
 
 /* ukus: cetiri dugmeta na artiklu (2 x 2), red ZA TEBE na pocetnoj */
 .three.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .three.four .btn{height:48px}
-.three.four .btn.lk.on{background:var(--lime);color:var(--bg);border-color:var(--lime)}
-.three.four .btn.lk.on svg{fill:none}
+.three.four .btn.tlk.on{background:var(--lime);color:var(--bg);border-color:var(--lime)}
+.three.four .btn.tlk.on svg{fill:none}
 .tastefine{margin-top:8px}
 .fyq{margin:-2px 0 10px}
 
 /* napomena uz velicine i na listi farmerki */
 .sznote{margin:8px 0 0;font-size:12px;line-height:1.45;color:#ffb057}
 .szhint{margin:0 0 12px}
+
+/* gost na telefonu: prijava je prva, lovac i zadaci ispod */
+@media (max-width:1199px){.cols.acc.gst{display:flex;flex-direction:column}.cols.acc.gst>div:nth-child(2){order:-1;margin-top:0}.cols.acc.gst>div:first-child{margin-top:22px}}
+.pask{margin:0 0 12px}

@@ -160,7 +160,12 @@ async function main() {
   for (const s of subs) {
     if (!PUSH_OK.test(s.endpoint || '')) { skipped++; continue; }                        // saljemo samo poznatim servisima za obavestenja, nikad na proizvoljnu adresu
     const prof = profs.get(s.user_id); if (!prof) continue;
-    const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0, h), msg = message(a, storeName);
+    const a = alertsFor(prof, items, s.sent || {}, now, s.digest_at ? Date.parse(s.digest_at) : 0, h);
+    // korisnik bira vrste obavestenja u podesavanjima (prefs.p.nf); iskljucena vrsta se ne salje, ali se belezi kao vidjena da ne stigne kasnije odjednom
+    const nf = (prof.prefs && prof.prefs.p && prof.prefs.p.nf) || {};
+    if (nf.cena === false) a.list = [];
+    if (nf.novo === false) { a.fresh = 0; a.rules = []; }
+    const msg = message(a, storeName);
     if (a.list.length) for (const k of Object.keys(a.mark)) if (k.startsWith('r:') && (s.sent || {})[k] != null) delete a.mark[k];   // vest o ceni ide prva; pravila se javljaju u sledecoj proveri
     if (!msg && Object.keys(a.mark).length) { await db('push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'PATCH', body: JSON.stringify({ sent: { ...(s.sent || {}), ...a.mark } }) }).catch(() => {}); continue; }   // samo zapamti pocetak novih pravila
     if (!msg) continue;

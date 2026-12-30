@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var doc = root.document, BASE = (function () { var s = doc.currentScript && doc.currentScript.src || ''; return s.slice(0, s.lastIndexOf('/') + 1); })();
-  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v16', LSK = 'ulov.u3c';
+  var T, D, R, S, CAM, TX = {}, state = 0, waiters = [], VIEWS = [], SNQ = [], MEM = {}, VER = 'v17', LSK = 'ulov.u3c';
   var SPMAP = { lisica: 'fox', vuk: 'wolf', sova: 'owl', zec: 'rabbit', ris: 'lynx', soko: 'falcon' }, SPX = {};   // SPX: za sada samo glave na tabli igre
   // koji komadi iz garderobe postoje u 3D i sta znace
   var TOP = { top_bela: 'base', top_crna: 'tee', top_duks: 'hood' }, JKT = { jkt_bomber_crni: 'jkt', jkt_bomber: 'puf' }, BOT = { bot_farmerke: 'jeans', bot_kargo: 'cargo', bot_trenerka: 'sweat' },
@@ -167,7 +167,7 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
     M.fox.position.y = jy; M.gr.scale.x = 1 - jy / 140; M.gr.material.opacity = .4 - jy / 260;
   }
   // kadrovi: sredina po visini i potrebna sirina/visina u jedinicama modela
-  var FR = { live: [-30, 212, 300], full: [-28, 262, 300], head: [14, 236, 236], torso: [-102, 152, 152], legs: [-134, 134, 134], feet: [-146, 124, 124] };
+  var FR = { live: [-30, 264, 300], full: [-28, 262, 300], head: [14, 236, 236], torso: [-102, 152, 152], legs: [-134, 134, 134], feet: [-146, 124, 124] };
   function shot(M, kind, w, h, hideFloor) { var f = FR[kind] || FR.full, asp = w / h, tan = Math.tan(12 * Math.PI / 180), d = Math.max(f[2] / (2 * tan), f[1] / (2 * tan * asp));
     CAM.aspect = asp; CAM.position.set(0, f[0], d); CAM.lookAt(0, f[0], 0); CAM.updateProjectionMatrix(); var part = kind === 'torso' || kind === 'legs' || kind === 'feet'; M.gr.visible = !hideFloor && !part; M.head.visible = !part; M.W.visible = true; R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.clear(); R.render(S, CAM); M.W.visible = false; M.head.visible = true; }
   function blit(ctx, w, h, dw, dh) { ctx.clearRect(0, 0, dw, dh); ctx.drawImage(R.domElement, 0, 768 - h, w, h, 0, 0, dw, dh); }
@@ -198,7 +198,7 @@ function circ(r){var s=new T.Shape(); s.absarc(0,0,r,0,Math.PI*2,false); return 
     VIEWS.push(v); if (IO) IO.observe(el);
     if (o.interactive) { var lx = 0, mv = 0; cv.style.cursor = 'grab';
       cv.addEventListener('pointerdown', function (e) { v.drag = true; lx = e.clientX; mv = 0; v.st.user = true; });
-      root.addEventListener('pointermove', function (e) { if (!el.isConnected) return; var r = cv.getBoundingClientRect(); v.px = ((e.clientX - r.left) / r.width - .5) * 2; v.py = ((e.clientY - r.top) / r.height - .35) * 2; if (!v.drag) return; var d = e.clientX - lx; lx = e.clientX; mv += Math.abs(d); v.st.tyaw += d * .012; }, { passive: true });
+      root.addEventListener('pointermove', function (e) { if (!el.isConnected) return; var r = cv.getBoundingClientRect(); v.px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)); v.py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .35) * 2)); if (!v.drag) return; var d = e.clientX - lx; lx = e.clientX; mv += Math.abs(d); v.st.tyaw = Math.max(-.55, Math.min(.3, v.st.tyaw + d * .012)); }, { passive: true });
       root.addEventListener('pointerup', function () { if (v.drag) { v.drag = false; if (mv < 6 && v.st.jump <= 0) v.st.jump = 1; } }, { passive: true }); }
     load(function () { texs(need(l), function () { if (!el.isConnected) return; v.M = build(l); tick0(); }); }); return v; }
 

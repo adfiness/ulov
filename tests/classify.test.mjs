@@ -22,6 +22,8 @@ const T = [
   ['Krznene papuče Stich', '', 'obuca'],
   ['Prsluk s asimetričnim kopčanjem', '', 'jakne'],
   ['Lopta za fudbal Puma Big cat ball', '', 'ostalo'],
+  // "ranc" usred reci nije ranac
+  ['ICEPEAK Jakna BRANCH', 'jakne', 'jakne'], ['Pantalone sa francuskim džepovima', '', 'pantalone'], ['LOTTO Dukserica FRANCESCA FZ HD', '', 'duksevi'], ['Icepeak Branch', 'jakne', 'jakne'], ['KRONOS Ranac Men', '', 'torbe'], ['Rančevi za školu', '', 'torbe'],
 ];
 for (const [name, cat, want] of T) assert.equal(classify(name, cat), want, name + ' -> ' + classify(name, cat) + ', treba ' + want);
 console.log('classify: OK (' + T.length + ')');
