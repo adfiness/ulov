@@ -24,3 +24,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: node --check docs/app.js && node --check docs/igra/igra.js && node --check docs/sw.js
+      # fajl posla sa neispravnim YAML-om se uopste ne pokrene (tako je citac stajao 30 sati), pa se ovde proverava svaki
+      - name: Ispravnost fajlova poslova
+        run: |
+          python3 -c "import yaml,glob,sys; [yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]; print('poslovi ispravni')"
